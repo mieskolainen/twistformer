@@ -1,0 +1,213 @@
+% Hadronic top tagging with jet constituent four-momenta
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\pdfminorversion=7
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tgpagella,tgheros}
+\usepackage[left=16mm,right=16mm,top=13mm,bottom=14mm,nohead,footskip=8mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,array,booktabs,tabularx,longtable}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.markings,decorations.pathmorphing}
+\usepackage[font={small,sf},labelfont=bf,labelsep=period,position=bottom,skip=4pt,list=false,hypcap=false]{caption}
+\usepackage{titlesec}
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage{hyperref,bookmark}
+\renewcommand{\bibsection}{\section{References}}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\hyphenation{TWISTGRAPH}
+\newcommand{\compiledate}{\number\day\space\ifcase\month\or
+  January\or February\or March\or April\or May\or June\or
+  July\or August\or September\or October\or November\or December\fi
+  \space\number\year}
+\definecolor{ink}{HTML}{192F40}
+\definecolor{blue}{HTML}{195691}
+\definecolor{coverlink}{HTML}{79BBFF}
+\definecolor{rulecolor}{HTML}{91A5B2}
+\hypersetup{pdftitle={TWISTGRAPH feature ranking for hadronic top tagging},pdfauthor={Mikael Mieskolainen, CERN},pdfsubject={Jet substructure and XGBoost feature importance},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,bookmarksnumbered=true,pdfdisplaydoctitle=true}
+\graphicspath{{figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\newcommand{\sectionfont}{\normalfont\rmfamily\bfseries\fontsize{19}{23}\selectfont\color{ink}}
+\newcommand{\subsectionfont}{\normalfont\rmfamily\bfseries\fontsize{13}{16}\selectfont\color{ink}}
+\titleformat{\section}{\sectionfont}{\thesection}{.55em}{}
+\titleformat{\subsection}{\subsectionfont}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{0pt}{8pt}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\makeatletter
+\renewcommand{\@pnumwidth}{2.5em}
+\renewcommand{\@tocrmarg}{3.5em}
+\makeatother
+\raggedbottom
+\newcommand{\topic}[1]{\par\smallskip{\rmfamily\bfseries\fontsize{11}{14}\selectfont\color{ink}#1\par}\nobreak}
+\newcommand{\capbelow}[2]{\par\noindent\begin{minipage}{\linewidth}\captionof{#1}{#2}\end{minipage}\par}
+\newcommand{\ranklink}[1]{\hyperlink{feature#1}{#1}}
+\newcommand{\notationlink}[1]{\hyperref[not:#1]{\nameref*{not:#1}, p.\,\pageref*{not:#1}}}
+\newcommand{\jetcategory}[2]{#1\enspace\textcolor{blue}{\textbar}\enspace\textbf{#2}}
+\newcommand{\entry}[8]{%
+\hypertarget{feature#1}{}%
+{\sffamily\color{blue}\bfseries Rank #1\hfill{\normalfont\sffamily\small #8}\hfill #2 of total gain\par}%
+\vspace{2pt}%
+{\leftskip=30pt\rightskip=0pt plus 1fil
+{\large\sffamily\bfseries\color{ink}\noindent\llap{\smash{\raisebox{-8pt}{\jeticon{#7}{23pt}}}\hspace{6pt}}#4\par}%
+{\ttfamily\small\detokenize{#5}\par}%
+{\sffamily\small\noindent
+\adjustbox{max width=\dimexpr\linewidth-\leftskip\relax}{%
+  \textbf{Category:}\enspace\(#3\)\enspace #6\enspace\textcolor{blue}{\textbar}\enspace
+  \notationlink{#7}}\par}}%
+}
+\newcommand{\hist}[3]{\par\noindent\includegraphics[width=\linewidth,page=#2]{histograms_#3.pdf}\par}
+\begin{document}
+\input{sections/feature_symbols}
+\begingroup\pagecolor{black}\color{white}
+\thispagestyle{empty}
+\hypersetup{urlcolor=coverlink}
+\pdfbookmark[0]{Title page}{cover}
+\vspace*{.20\textheight}
+\begin{center}
+{\sffamily\bfseries\fontsize{55}{60}\selectfont TWISTGRAPH\par}
+\vspace{5mm}
+{\fontsize{21}{26}\selectfont Hadronic top tagging with 1000+ jet observables\par}
+\vspace{18mm}
+{\sffamily\large Mikael Mieskolainen\\CERN\par}
+\vspace{8mm}
+{\sffamily Draft \compiledate\par}
+{\sffamily\href{https://github.com/mieskolainen/twistformer}{github.com/mieskolainen/twistformer}\par}
+\end{center}
+\clearpage\endgroup\nopagecolor\color{ink}
+\bookmarksetup{startatroot}\phantomsection\addcontentsline{toc}{section}{Abstract}\section*{Abstract}
+\begingroup\fontsize{12}{16}\selectfont\setlength{\parskip}{9pt}
+A boosted hadronic top quark can deposit all three decay prongs inside a single jet. This study identifies which observables computed from constituent four-momenta distinguish hadronic top decays from quark and gluon jets in QCD dijet production. TWISTGRAPH collects published jet and subjet observables covering jet shapes, energy correlations, clustering histories and top reconstruction, and adds new constructions measuring momentum sharing, angular correlations and multi-constituent invariant masses. The resulting set contains 1,386 explicitly defined observables, classified by physical family and algebraic operation and ranked by total split gain in XGBoost.
+
+On the 404,000 test jets of the Top Quark Tagging Benchmark Dataset, TWISTGRAPH with XGBoost performs comparably to the Particle Transformer trained from scratch~\cite{part} while training roughly \(10\times\) faster including time spent on constructing the features. The area under the ROC curve is 0.9853 for TWISTGRAPH and 0.9858 for the Transformer, with QCD rejection factors of \(420\pm21\) and \(413\pm16\) at 50\% top efficiency, and \(1{,}756\pm202\) and \(1{,}602\pm81\) at 30\% top efficiency, respectively (test sample bootstrap uncertainties for TWISTGRAPH and training-run spread for the Transformer).
+
+The two highest-ranked observables account for 62.78\% of total split gain. Both sum over binary clustering histories of five or seven subjets to weigh a hadronic top-decay hypothesis against QCD splittings, probing the same jet at two angular resolutions. The next three observables measure the rest-frame angular distribution of subjet energy (\(H_3\)), the smaller invariant mass formed from a reconstructed \(W\) daughter and the third subjet, and the three-to-two subjettiness ratio (\(\tau_3/\tau_2\)). Together, the top ten observables account for 75.20\% of total split gain. The ranking recovers both the expected \(W\) and top resonance mass constraints and angular substructure not fixed by those masses alone.
+
+The reference benchmark covers a narrow jet transverse-momentum range (\(550\text{--}650\)~GeV) without pileup. Studies at higher boosts, with pileup and with alternative hadronization models can test how well the observable ranking and background rejection transfer. TWISTGRAPH provides the same observable-level interpretation for those tests and for other jet reconstruction and tagging tasks.
+\par\endgroup
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+\bigskip
+{\sffamily\small\textbf{Observable ranks}\quad \hyperlink{feature1}{1--500}\qquad \hyperlink{feature501}{501--1000}\qquad \hyperlink{feature1001}{1001--1386}}
+\clearpage
+\bookmarksetup{startatroot}
+\section{Observable construction and ranking}
+At high transverse momentum, the three quarks from a hadronic top decay can form three prongs within a single jet (Fig.~\ref{fig:top-decay}). The two prongs from the \(W\) decay have a combined invariant mass near \(m_W\). Including the \(b\) prong gives a three-prong mass near \(m_t\). Several of the leading observables test this pair of mass constraints.
+
+\begin{center}
+\begin{tikzpicture}[
+  fermion/.style={draw=ink,line width=0.9pt,decoration={markings,
+    mark=at position 0.53 with {\arrow{Stealth[length=2.4mm,width=1.6mm]}}},
+    postaction={decorate}},
+  boson/.style={draw=blue,line width=0.9pt,decorate,decoration={snake,
+    amplitude=1.4pt,segment length=5.4pt,pre length=1pt,post length=1pt}},
+  every node/.style={font=\large,inner sep=3pt}]
+  \coordinate (top vertex) at (0,0);
+  \coordinate (W vertex) at (2.8,-0.8);
+  \draw[fermion] (-2.2,0) node[left] {\(t\)} -- (top vertex);
+  \draw[fermion] (top vertex) -- (2.3,1.1) node[right] {\(b\)};
+  \draw[boson] (top vertex) -- (W vertex);
+  \path (top vertex) -- node[midway,above=3pt,text=blue] {\(W^+\)} (W vertex);
+  \draw[fermion] (W vertex) -- (4.9,0.2) node[right] {\(u\)};
+  \draw[fermion] (4.9,-1.8) node[right] {\(\bar d\)} -- (W vertex);
+  \fill[ink] (top vertex) circle (1.4pt) (W vertex) circle (1.4pt);
+\end{tikzpicture}
+\end{center}
+\capbelow{figure}{The tree-level decay \(t\to bW^+\to b u\bar d\) is one of the hadronic signal channels.\label{fig:top-decay}}
+
+\subsection{Ranking}
+Each jet is represented by 1,386 constituent-level observables. XGBoost~\cite{xgboost} ranks each observable by the total gain from tree splits that use it, and the gain share is its fraction of the total across all inputs (see Sect.~\ref{sec:shapley} for the relation to Shapley attribution). Each entry links to the mathematical notation for its family. Entries adapted from published observables cite the source and specify the frame, axes, weights or selection used here.
+
+For integer counts, paired bars show the QCD and top yields in each jet energy interval. If the largest count exceeds ten, the bins are \(0\), \(1\), \(2\text{--}3\), \(4\text{--}7\), \(8\text{--}15\) and so on. Each horizontal tick gives the lowest count in its bin.
+\subsection{Feature category}
+The family identifies the physical construction. The category identifies the operation, such as a correlation of subjet energies or a count of adjacent splittings. Tkachov introduced energy-weighted sums over particle directions for jet counting~\cite{jetcountproc,jetcount}. His 1997 paper gives their general form and the explicit product over pair angles~\cite{cflow}. Section~\ref{not:ecf} gives the transverse-momentum weights and angular distances used for the jet correlators here.
+\subsection{New observables}\label{sec:jet-new}
+Alongside established jet-substructure observables, over 970 inputs introduce new graph, transport, cascade and lab-frame constructions. On the rank line, \emph{Study-specific} marks operations developed for this study without a direct jet-substructure prototype, while \emph{Standard} marks direct quantities such as constituent multiplicity or absolute jet rapidity.
+\par
+\emph{Jet observables introduced here.}
+Minkowski Gram graphs (455 inputs) bin constituent pairs by rest-frame energy share and normalized Lorentz product (rank~\ranklink{29}) or count central constituents with two neighbours in the same angular bin (rank~\ranklink{754}). Constituent--subjet incidence graphs (170 inputs) assign each constituent a continuous weight on every axis, measuring energy-weighted axis occupancy (rank~\ranklink{12}) and parallel-transport distortion of tangent vectors~\cite{vector} from the leading axis to the constituents and back (rank~\ranklink{126}). Cambridge--Aachen cascades (273 inputs) index Lund splittings~\cite{lund} by branching depth along softer branches (rank~\ranklink{620}). Lab-frame projections (76 inputs) combine constituent velocities with the jet and beam axes (rank~\ranklink{88}).
+\par
+\emph{New combinations of established observables.}
+Ranks~\ranklink{1} and~\ranklink{2} adapt shower deconstruction~\cite{history,showers} to all binary partitions of five or seven exclusive \(k_t\) subjets, while rank~\ranklink{6} evaluates the penalized leave-one-subjet-out score. Rank~\ranklink{3} adapts the Fox--Wolfram moment~\cite{fox,toprest} with exclusive-subjet energies in the jet rest frame. Further combinations apply rest-frame Durham subjets in a \(W\) and top mass fit, three recentered core axes (rank~\ranklink{45}) and nested \(W\) and top assignments on a recursively groomed tree. The \hyperref[sec:operation-sources]{operation-family table} lists their published ingredients.
+\clearpage
+\section{Training sample}
+The signal is a boosted hadronic top decay \(t\to bW^+\to bq\bar q'\) (including its charge conjugate), and the background consists of jets from QCD dijet production. All observables are computed from reconstructed particle-flow constituent four-momenta following the benchmark dataset~\cite{dataset} and study~\cite{landscape}.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Quantity & Sample definition\\\midrule
+Collision and simulation & Proton--proton collisions at 14~TeV, Pythia~8 and Delphes with the ATLAS detector card. Multiple parton interactions and pileup are disabled.\\
+Jet definition & Leading anti-\(k_t\) jet~\cite{antikt} with radius \(R=0.8\), \(550\le p_{T,J}\le650\)~GeV and \(|\eta_J|<2\).\\
+Signal matching & The top quark and each of its three decay partons lie within \(\Delta R=0.8\) of the jet axis.\\
+Constituent input & Up to the 200 leading constituents ordered by transverse momentum. Padding entries are excluded.\\
+Class weights & Each jet has unit weight. The two training classes each contribute approximately half the total weight.\\\bottomrule
+\end{tabularx}
+\capbelow{table}{Jet selection and constituent inputs follow the Top Quark Tagging Benchmark Dataset.}
+
+\bigskip
+\begin{tabularx}{\linewidth}{@{}l r X@{}}\toprule
+Sample & Jets & Use\\\midrule
+Training & 1,178,232 & 589,037 hadronic top jets and 589,195 QCD jets.\\
+Validation & 403,000 & Checkpoint selection during training.\\
+Test & 404,000 & 202,086 hadronic top jets and 201,914 QCD jets.\\\bottomrule
+\end{tabularx}
+\capbelow{table}{Jet counts for training, validation and testing.}
+
+\topic{Decay of the \(b\) hadron}
+The \(b\) quark from \(t\to bW^+\) hadronizes into a \(b\) hadron \(H_b\) before decaying. Because the benchmark requires a hadronic \(W\) decay without restricting or labelling \(H_b\) channels~\cite{dataset,landscape}, roughly one quarter of signal jets contain a semileptonic \(H_b\) decay. The escaping neutrino softens the \(b\) prong and shifts these jets toward the lower jet-mass intervals in Fig.~\ref{fig:roc}.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+Primary \(H_b\) decay & Branching fraction (\%)\\\midrule
+Predominantly hadronic modes (remainder) & \(\simeq 76\)\\
+\(H_b\to X e^-\bar\nu_e\) & \(10.86\pm0.35\)\\
+\(H_b\to X\mu^-\bar\nu_\mu\) & \(10.95^{+0.29}_{-0.25}\)\\
+\(H_b\to X\tau^-\bar\nu_\tau\) & \(2.41\pm0.23\)\\\bottomrule
+\end{tabular}
+\end{center}
+\capbelow{table}{The 2026 PDG gives the inclusive lepton fractions for the high-energy mixture of \(B^\pm\), \(B^0\), \(B_s^0\) and \(b\) baryons~\cite{pdg}.}
+Here \(X\) denotes any accompanying hadrons. Subtracting the three lepton fractions from unity gives the first row. The dominant hadronic transitions include \(b\to c\bar u d\) and \(b\to c\bar c s\).
+\clearpage
+\section{ROC curves by jet mass and constituent multiplicity}
+For a top-score threshold \(s\), \(\epsilon_t(s)\) is the fraction of top jets passing the threshold and \(\epsilon_{\rm QCD}(s)\) is the fraction of QCD jets passing it. QCD rejection is \(1/\epsilon_{\rm QCD}\), and \(R_{50}\) denotes the rejection at \(\epsilon_t=50\%\). Because the benchmark restricts \(550\le p_{T,J}\le650\)~GeV, performance varies little across transverse momentum. Figure~\ref{fig:roc} instead slices the 404,000 test jets by reconstructed jet mass \(m_J\) and constituent multiplicity \(N_{\rm const}\). Slicing in \(m_J\) removes the bulk mass-peak separation and isolates pure substructure discrimination inside the top mass window (\(150\le m_J<200\)~GeV, \(R_{50}=76.9\)). Slicing in \(N_{\rm const}\) reveals a strong monotonic decline from sparse jets (\(N_{\rm const}<40\), \(R_{50}=6{,}771\)) to dense high-multiplicity radiation (\(N_{\rm const}\ge80\), \(R_{50}=17.0\)), reflecting both mass--multiplicity correlation and degraded prong isolation under extra QCD radiation.
+
+\includegraphics[width=\linewidth]{roc_by_mass_and_multiplicity.pdf}
+\capbelow{figure}{Test ROC curves for TWISTGRAPH with XGBoost across intervals in reconstructed jet mass \(m_J\) (top) and constituent multiplicity \(N_{\rm const}\) (bottom). Shaded bands show central 68\% bootstrap intervals on \(\epsilon_t\) at fixed \(\epsilon_{\rm QCD}\), and dashed curves show the inclusive test sample.\label{fig:roc}}
+\medskip
+
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Top efficiency & QCD efficiency & QCD rejection\\\midrule
+30\% & 0.0570\% & \(1{,}756\pm202\)\\
+50\% & 0.2382\% & \(420\pm21\)\\
+90\% & 4.1141\% & \(24.3\pm0.3\)\\\bottomrule
+\end{tabularx}
+\capbelow{table}{Inclusive QCD rejection is quoted with its bootstrap standard deviation at three fixed top efficiencies.}
+\medskip
+At 30\% top efficiency, 115 background jets pass the inclusive threshold, limiting the statistical precision of \(R_{30}\). Training TWISTGRAPH with XGBoost is roughly \(10\times\) faster than training a Transformer directly on jet constituents, including time spent on constructing the features. For comparison, the Particle Transformer trained from scratch on the same dataset reports \(413\pm16\) at 50\% and \(1{,}602\pm81\) at 30\% top efficiency across training runs~\cite{part}.
+\clearpage
+\input{sections/interpretation}
+\clearpage
+\input{sections/categories}
+\clearpage
+\input{sections/operation_sources}
+\clearpage\input{sections/notation}
+\clearpage
+\input{sections/ranking}
+\clearpage
+\section{Observable definitions and training distributions}\label{sec:jet-defs}
+\input{sections/features}
+\clearpage
+\setlength{\bibsep}{4pt plus 1pt minus 1pt}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

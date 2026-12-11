@@ -39,7 +39,7 @@ inline void color_flow(const JetList &input, const ClusterTree &tree, const doub
             const int j = (i+1)%3, k = (i+2)%3;
             dy[i] = a[k].rap()-a[j].rap();
             dp[i] = a[j].delta_phi_to(a[k]);
-            separation[i] = std::max(1.e-8, dy[i]*dy[i]+dp[i]*dp[i]);
+            separation[i] = std::max(kEps, dy[i]*dy[i]+dp[i]*dp[i]);
         }
         for (const auto &p : input) {
             double d[3], y[3], phi[3];
@@ -97,7 +97,7 @@ inline void color_flow(const JetList &input, const ClusterTree &tree, const doub
             for (int n = 0; n < 2; ++n) {
                 const int j = (i+1+n)%3;
                 axis[i][6+n] = (py*(a[j].rap()-a[i].rap()) + pp*a[i].delta_phi_to(a[j])) /
-                                 std::sqrt(std::max(1.e-8,a[i].squared_distance(a[j])));
+                                 std::sqrt(std::max(kEps,a[i].squared_distance(a[j])));
             }
             for (double value : axis[i]) *out++ = value;
         }

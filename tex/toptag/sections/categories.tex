@@ -1,0 +1,43 @@
+% Hadronic top-tagging categories
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\section{Importance by observable category}
+Each of the 1,386 observables belongs to one physical family and one algebraic operation category (with 1,315 receiving positive split gain). A family can contain several operations, and an operation can appear in several families. Pictograms identify the categories throughout the ranking: filled dots mark constituents in pair and wedge graphs, and open circles mark the root constituent or subjet axis. The column \emph{Used} counts inputs with positive gain.
+\subsection{Observable families}
+\begin{tabularx}{\linewidth}{@{}l X r r r r@{}}\toprule
+Family & Symbols & Inputs & Used & Best rank & Gain share\\\midrule
+Decay partitions & \tableicon{partition} & 20 & 20 & \ranklink{1} & 67.05\%\\
+Lund history and momentum flow & \tableicon{fox}\, \tableicon{fit}\, \tableicon{shape}\, \tableicon{tree}\, \tableicon{edge}\, \tableicon{ecf}\, \tableicon{flow} & 184 & 184 & \ranklink{3} & 18.22\%\\
+Minkowski Gram graph & \tableicon{gram}\, \tableicon{wedge} & 455 & 435 & \ranklink{29} & 3.62\%\\
+Constituent--subjet incidence & \tableicon{sheaf} & 170 & 170 & \ranklink{12} & 3.40\%\\
+Three-axis radiation & \tableicon{color} & 136 & 136 & \ranklink{45} & 2.53\%\\
+Rest-frame Durham subjets & \tableicon{fit}\, \tableicon{rest} & 45 & 45 & \ranklink{14} & 2.13\%\\
+Recursive grooming & \tableicon{groomed} & 27 & 27 & \ranklink{13} & 1.40\%\\
+Lab-frame projections & \tableicon{reference} & 76 & 76 & \ranklink{88} & 1.19\%\\
+Cambridge--Aachen cascade & \tableicon{cascade} & 273 & 222 & \ranklink{620} & 0.45\%\\
+\bottomrule\end{tabularx}
+\capbelow{table}{The nine observable families are ranked by their combined gain share.}
+\subsection{Mathematical operations}
+\begin{tabularx}{\linewidth}{@{}c X r r r r@{}}\toprule
+Symbol & Algebraic category & Inputs & Used & Best rank & Gain share\\\midrule
+\tableicon{partition}\enspace \(\mathcal{P}\) & Decay partitions & 20 & 20 & \ranklink{1} & 67.05\%\\
+\tableicon{fit}\enspace \(\chi^2\) & Decay assignment & 36 & 36 & \ranklink{4} & 4.30\%\\
+\tableicon{shape}\enspace \(\tau\) & Subjet shape & 45 & 45 & \ranklink{5} & 3.87\%\\
+\tableicon{edge}\enspace \(A_{ij}\) & Angular graph & 40 & 40 & \ranklink{9} & 3.68\%\\
+\tableicon{fox}\enspace \(P_\ell\) & Angular multipole & 14 & 14 & \ranklink{3} & 3.50\%\\
+\tableicon{sheaf}\enspace \(\nabla\) & Incidence graph & 170 & 170 & \ranklink{12} & 3.40\%\\
+\tableicon{gram}\enspace \(G_{ij}\) & Gram edge count & 315 & 295 & \ranklink{29} & 3.38\%\\
+\tableicon{color}\enspace \(\vec t\) & Radiation geometry & 136 & 136 & \ranklink{45} & 2.53\%\\
+\tableicon{tree}\enspace \(\mathcal{T}\) & Clustering tree & 29 & 29 & \ranklink{8} & 1.92\%\\
+\tableicon{ecf}\enspace \(e_n\) & Energy correlation & 9 & 9 & \ranklink{10} & 1.68\%\\
+\tableicon{groomed}\enspace \(\mathcal{G}\) & Groomed tree & 27 & 27 & \ranklink{13} & 1.40\%\\
+\tableicon{reference}\enspace \(p^\mu\) & Lab projection & 76 & 76 & \ranklink{88} & 1.19\%\\
+\tableicon{rest}\enspace \(d_{ij}\) & Durham tree & 26 & 26 & \ranklink{33} & 0.74\%\\
+\tableicon{flow}\enspace \(\rho\) & Momentum flow & 30 & 30 & \ranklink{40} & 0.67\%\\
+\tableicon{cascade}\enspace \(\mathcal{C}\) & Cascade count & 273 & 222 & \ranklink{620} & 0.45\%\\
+\tableicon{wedge}\enspace \(\wedge\) & Two-neighbour count & 140 & 140 & \ranklink{754} & 0.24\%\\
+\bottomrule\end{tabularx}
+\capbelow{table}{The algebraic categories group observables that use the same operation.}
+\smallskip
+Explicit graph counts include radius-graph neighbours, Gram edges and rooted wedges. The incidence family assigns and transports vectors along constituent--subjet edges. The cascade counts vertices, adjacent splits and decay planes on a clustering tree. Other observables use a tree to define the subjets, then measure an invariant mass, angular moment or momentum fraction on those subjets. The partition scores sum over possible binary trees.

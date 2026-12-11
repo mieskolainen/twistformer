@@ -1,0 +1,116 @@
+% Vector pictograms for jet observable categories
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+% Cache each drawing once so the same vector form serves the full observable set
+\newbox\jetglyphbox
+\newcommand{\jetglyph}[2]{%
+  \setbox\jetglyphbox=\hbox{\begin{tikzpicture}[x=1pt,y=1pt,draw=blue,line width=1.8pt,line cap=round,line join=round]
+    \path[use as bounding box] (0,0) rectangle (32,32);
+    #2%
+  \end{tikzpicture}}%
+  \immediate\pdfxform\jetglyphbox
+  \expandafter\xdef\csname jetglyph@#1\endcsname{\the\pdflastxform}}
+\newcommand{\jeticon}[2]{\resizebox{#2}{!}{\pdfrefxform\csname jetglyph@#1\endcsname\relax}}
+\newcommand{\tableicon}[1]{\raisebox{-.30\height}{\jeticon{#1}{14pt}}}
+\newcommand{\particle}[2]{\fill[blue] (#1,#2) circle[radius=2.1pt];}
+\newcommand{\axisnode}[2]{\draw[fill=white] (#1,#2) circle[radius=2.6pt];}
+
+% Two alternative binary histories for the same ordered leaves
+\jetglyph{partition}{
+  \foreach \x in {0,16} {
+    \draw (\x+8,5)--(\x+8,11);
+    \particle{\x+3}{25}\particle{\x+8}{25}\particle{\x+13}{25}
+  }
+  \draw (8,11)--(5.5,18)--(3,25) (5.5,18)--(8,25) (8,11)--(13,25);
+  \draw (24,11)--(19,25) (24,11)--(26.5,18)--(24,25) (26.5,18)--(29,25);
+}
+% Binary clustering history
+\jetglyph{tree}{
+  \draw (15,3)--(15,10)--(6,20) (15,10)--(23,17)--(17,27) (23,17)--(28,24);
+  \particle{6}{20}\particle{17}{27}\particle{28}{24}
+}
+% Pair two prongs into a W candidate and combine them with the third
+\jetglyph{fit}{
+  \draw (6,24)--(12,15)--(18,24) (12,15)--(18,7)--(28,24);
+  \draw[ink,line width=1.2pt] (3,28)--(3,30)--(21,30)--(21,28);
+  \particle{6}{24}\particle{18}{24}\particle{28}{24}\axisnode{18}{7}
+}
+% Width across a subjet axis
+\jetglyph{shape}{
+  \draw (4,24).. controls (8,11) and (18,6)..(27,5)
+            .. controls (24,17) and (13,25)..(4,24);
+  \draw[ink,dash pattern=on 2pt off 2pt,line width=1.1pt] (4,26)--(28,4);
+  \draw (13,11)--(18,17);
+  \particle{13}{11}
+}
+% Momentum flow through a jet
+\jetglyph{flow}{
+  \draw (4,5)--(12,22) (9,20)--(12,22)--(12,18);
+  \draw[line width=2.6pt] (4,5)--(26,24) (21,23)--(26,24)--(25,19);
+  \draw (4,5)--(26,10) (23,7)--(26,10)--(22,12);
+}
+% Constituents in an angular neighbourhood
+\jetglyph{edge}{
+  \draw[ink,line width=1.15pt,dash pattern=on 2.2pt off 1.7pt] (15,16) circle[radius=11pt];
+  \draw (9,20)--(15,16)--(21,12);
+  \axisnode{15}{16}\particle{9}{20}\particle{21}{12}\particle{29}{26}
+}
+% A product of pair angles with constituent weights
+\jetglyph{ecf}{
+  \draw (5,7)--(25,8)--(15,26)--cycle;
+  \fill[blue] (5,7) circle[radius=2pt] (25,8) circle[radius=3pt] (15,26) circle[radius=4pt];
+}
+% Third Legendre polynomial of the pair-angle cosine
+\jetglyph{fox}{
+  \draw[ink,line width=1pt] (2,16)--(30,16);
+  \draw plot[domain=-1:1,samples=41,smooth,variable=\x]
+    ({16+12*\x},{16+12*(5*\x^3-3*\x)/2});
+}
+% Pair opening angle on the rest-frame direction sphere
+\jetglyph{rest}{
+  \draw[ink,line width=1.2pt] (16,16) circle[radius=12pt];
+  \draw (6.5,22)--(16,16)--(23,25);
+  \draw (12.6,18.2) arc[start angle=147,end angle=52,radius=4pt];
+  \particle{6.5}{22}\particle{23}{25}
+}
+% Surviving hard branch and removed soft branch
+\jetglyph{groomed}{
+  \draw (7,4)--(13,13)--(22,25) (13,13)--(8,25);
+  \draw[ink,dash pattern=on 2.4pt off 2pt] (11,10)--(26,13);
+  \draw[ink] (23,10)--(28,16) (23,16)--(28,10);
+  \particle{8}{25}\particle{22}{25}
+}
+% Soft radiation between three resolved subjet axes
+\jetglyph{color}{
+  \draw (6,8).. controls (10,25) and (21,25)..(26,8);
+  \axisnode{6}{8}\axisnode{26}{8}\axisnode{16}{27}
+  \fill[blue] (11,14) circle[radius=1.4pt] (16,16) circle[radius=1.8pt] (21,13) circle[radius=1.3pt];
+}
+% Project the momentum onto the transverse plane and beam axis
+\jetglyph{reference}{
+  \draw[ink,line width=1.3pt] (5,5)--(5,28) (5,5)--(29,5);
+  \draw (5,5)--(23,23) (18,22)--(23,23)--(22,18);
+  \draw[dash pattern=on 2pt off 1.7pt] (23,5)--(23,23);
+}
+% Bipartite incidence between particles and axes
+\jetglyph{sheaf}{
+  \draw (6,25)--(10,7)--(16,25)--(24,7)--(26,25);
+  \particle{6}{25}\particle{16}{25}\particle{26}{25}\axisnode{10}{7}\axisnode{24}{7}
+}
+% An unordered constituent pair
+\jetglyph{gram}{
+  \draw[line width=2.2pt] (6,10)--(26,22);
+  \particle{6}{10}\particle{26}{22}
+}
+% Two distinct edges incident on a common root
+\jetglyph{wedge}{
+  \draw (5,24)--(15,7)--(27,22);
+  \particle{5}{24}\particle{27}{22}\axisnode{15}{7}
+}
+% Adjacent splittings in a four-prong cascade
+\jetglyph{cascade}{
+  \draw (16,4)--(16,11)--(9,18)--(3,26) (9,18)--(12,27)
+        (16,11)--(23,18)--(20,27) (23,18)--(29,26);
+  \axisnode{9}{18}\axisnode{23}{18}
+}

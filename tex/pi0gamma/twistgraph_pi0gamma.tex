@@ -1,0 +1,177 @@
+% Neutral-pion and photon shower feature importance
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\pdfminorversion=7
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tgpagella,tgheros}
+\usepackage[left=15mm,right=15mm,top=11mm,bottom=11mm,nohead,footskip=5.5mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,booktabs,array,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{adjustbox}
+\usepackage[font={small,sf},labelfont=bf,labelsep=period,position=bottom,skip=4pt,list=false,hypcap=false]{caption}
+\graphicspath{{figures/}}
+\usepackage{titlesec}
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage{hyperref,bookmark}
+\renewcommand{\bibsection}{\section{References}}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\hyphenation{TWISTGRAPH}
+\newcommand{\rankcount}{2,000}
+\newcommand{\compiledate}{\number\day\space\ifcase\month\or
+  January\or February\or March\or April\or May\or June\or
+  July\or August\or September\or October\or November\or December\fi
+  \space\number\year}
+\definecolor{ink}{HTML}{192F40}
+\definecolor{muted}{HTML}{30475B}
+\definecolor{accentblue}{HTML}{205996}
+\definecolor{coverblue}{HTML}{70B7FF}
+\definecolor{rulecol}{HTML}{8294A4}
+\definecolor{orange}{HTML}{A44925}
+\hypersetup{colorlinks=true,linkcolor=accentblue,citecolor=accentblue,urlcolor=accentblue,pdftitle={TWISTGRAPH feature ranking},pdfauthor={Mikael Mieskolainen, CERN},pdfsubject={Neutral-pion and photon classification, Draft \compiledate},bookmarksnumbered=true,bookmarksopen=false,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{plain}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\newcommand{\sectionfont}{\normalfont\rmfamily\bfseries\fontsize{19}{23}\selectfont\color{ink}}
+\newcommand{\subsectionfont}{\normalfont\rmfamily\bfseries\fontsize{13}{16}\selectfont\color{ink}}
+\titleformat{\section}{\sectionfont}{\thesection}{.55em}{}
+\titleformat{\subsection}{\subsectionfont}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{0pt}{8pt}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
+\makeatletter
+\renewcommand{\@pnumwidth}{2.5em}
+\renewcommand{\@tocrmarg}{3.5em}
+\makeatother
+\renewcommand{\contentsname}{Contents}
+\newcommand{\titletext}[1]{{\sectionfont #1\par}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{accentblue}#1\par}}
+\newcommand{\subhead}[1]{\par\vspace{3.2mm}{\rmfamily\bfseries\fontsize{11}{14}\selectfont\color{ink}#1\par}\nobreak}
+\newcommand{\sourcecode}[1]{{\sffamily\small\color{muted}Source\quad\texttt{#1}\par}}
+\newcommand{\notetext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\nav}[2]{\hyperlink{#1}{#2}}
+\newcommand{\ruleline}{{\color{rulecol}\hrule height 0.5pt}}
+\newcommand{\reffamily}[2]{\hyperlink{#1}{#2, p.\,\pageref*{ref:#1}}}
+\newcommand{\featurecategory}[3]{%
+  {\sffamily\fontsize{9.4}{11.5}\selectfont\noindent
+  \adjustbox{max width=\dimexpr\linewidth-\leftskip\relax}{%
+    \textbf{Category:}\enspace #1\enspace\textcolor{accentblue}{\textbar}\enspace
+    \textbf{#2}\enspace\textcolor{accentblue}{\textbar}\enspace #3}\par}}
+\newcommand{\referencepage}[3]{\clearpage\firstreferencepage{#1}{#2}{#3}}
+\newcommand{\firstreferencepage}[3]{\hypertarget{#1}{}\subsection{#2}\label{ref:#1}\vspace{1.5mm}#3\par}
+\newcommand{\ReOp}{\operatorname{Re}}
+\renewcommand{\Re}{\ReOp}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\featureicon}[2]{\includegraphics[page=#1,width=#2]{feature_symbols.pdf}}
+\newcommand{\familyicon}[1]{\raisebox{-.25\height}{\featureicon{#1}{15pt}}}
+\newcommand{\reportcaption}[2]{\par\nopagebreak{\captionof{#1}{#2}}}
+\newcommand{\ranktablecaption}[2]{\reportcaption{table}{For ranks #1--#2, the gain share is the fraction of total XGBoost split gain attributed to each observable.}}
+\newbox\featuretextbox
+\newdimen\plotheight
+\newcommand{\featurehistogram}[4]{%
+  \plotheight=\dimexpr#2-\ht\featuretextbox-\dp\featuretextbox-7pt\relax
+  \nointerlineskip\box\featuretextbox\vfill
+  \nointerlineskip\hbox to\linewidth{\hfil\includegraphics[width=\linewidth,height=\plotheight,keepaspectratio,page=#3]{#4}\hfil}}
+\begin{document}
+\begingroup
+\pagecolor{black}\color{white}
+\hypersetup{urlcolor=coverblue}
+\thispagestyle{empty}
+\pdfbookmark[0]{Title page}{bm:title}
+\vspace*{.20\textheight}
+\begin{center}
+{\sffamily\bfseries\fontsize{55}{60}\selectfont TWISTGRAPH\par}
+\vspace{5mm}
+{\fontsize{21}{26}\selectfont Single-$\gamma$ vs $\pi^0$ tagging with 2000+ shower features\par}
+\vspace{18mm}
+{\sffamily\large Mikael Mieskolainen\\CERN\par}
+\vspace{8mm}
+{\sffamily Draft \compiledate\par}
+{\sffamily\href{https://github.com/mieskolainen/twistformer}{github.com/mieskolainen/twistformer}\par}
+\end{center}
+\clearpage
+\endgroup
+\nopagecolor\color{ink}
+\bookmarksetup{startatroot}\phantomsection\addcontentsline{toc}{section}{Abstract}\section*{Abstract}
+\begingroup\fontsize{12}{16}\selectfont\setlength{\parskip}{9pt}
+The two photons from a $\pi^0\to\gamma\gamma$ decay can merge into a single reconstructed cluster in the ALLEGRO barrel electromagnetic calorimeter. This study identifies which cell-level observables separate such clusters from single photons across seven energies from 5 to 100~GeV, and what the ranking implies for strip pitch and layer placement.
+\par
+TWISTGRAPH combines established shower observables with new constructions to form a set of 2,000 observables defined explicitly from cell energies and detector geometry. We classify them by physical family and mathematical operation, and rank them by total split gain in XGBoost. On the test sample, XGBoost trained on these observables and a hit-level Transformer yield similar receiver operating characteristic (ROC) curves, with areas under the curve above 0.997 from 5 to 50~GeV and 0.9656 versus 0.9787 at 100~GeV, while training XGBoost is roughly $10\times$ faster than training the Transformer, including time spent on constructing the features.
+\par
+Even when the transverse energy distribution has a single local maximum, a merged two-photon shower widens along the line joining the photon impact points. Spatial Fourier correlations capture this elongation and account for 66.14\% of total split gain. The highest-ranked observable measures directional width variation near the shower front. The second compares widths along two perpendicular transverse diagonals at early and intermediate depths, and the third compares cross-depth alignment of energy deposits along those diagonals. Together, these three observables account for 20.36\% of total split gain, the top ten for 34.82\%, and the top 200 for 72.65\%.
+\par
+This ranking reflects the two-photon decay geometry, whose minimum opening angle shrinks to 2.70~mrad at 100~GeV, close to the 2.454~mrad polar strip pitch in layer~1. The strong contribution of early directional width and cross-depth correlations (re)-motivates direct ALLEGRO layout tests: moving the fine $\theta$-segmented strips from layer~1 to deeper layers at fixed pitch, varying the pitch at fixed depth, and adding a second layer segmented finely in $\phi$ to resolve photon pairs separated in azimuth.
+\par
+Future layout studies can evaluate candidate geometries at each energy with three common benchmarks: pion rejection at fixed photon efficiency, single-photon energy and impact-position resolutions, and two-photon reconstruction efficiency as a function of true separation along and across the strips at a fixed single-photon splitting probability. TWISTGRAPH ranks the driving observables for each candidate geometry and applies directly to other detector reconstruction tasks and high-level analyses such as jet tagging.
+\par\endgroup
+\clearpage
+\pdfbookmark[0]{Contents}{bm:contents}
+\tableofcontents
+\vspace{1mm}
+{\sffamily\small\textbf{Observable ranks}\quad \hyperlink{rank1}{1--500}\qquad \hyperlink{rank501}{501--1000}\qquad \hyperlink{rank1001}{1001--1500}\qquad \hyperlink{rank1501}{1501--2000}\par}
+\clearpage
+\bookmarksetup{startatroot}
+\hypertarget{overview}{}\section{Observable construction and ranking}
+In the ALLEGRO barrel ECAL, the two photons from a $\pi^0\to\gamma\gamma$ decay can produce a single reconstructed cluster. A separation across the strips can broaden the transverse energy profile relative to that of a single photon of the same energy, even if the profile has only one local maximum. TWISTGRAPH uses cell energies and positions to measure transverse widths and correlations between deposits at different depths.
+\subsection{Ranking}
+TWISTGRAPH represents each shower with 2,000 observables. XGBoost~\cite{xgboost} ranks each observable by the sum of the gains from tree splits that use it, where each split gain measures the improvement in the training objective (see Sect.~\ref{sec:shapley} for the relation to Shapley attribution). The ranking covers all seven particle energies. The comparison model is a Transformer that operates directly on the calorimeter hits.
+\subsection{Feature category}
+Each observable has a physical or mathematical family and a category for the operation in its definition. The cell correlations sum over positions within one or more shower depth bands. Some observables give low-energy cells more weight by using $\sqrt{E_i}$. The profile gradient measures changes in energy fraction between adjacent angular bins. Entries based on earlier measurements cite the source and specify the cell weights, angular scale or depth selection used here. The \hyperlink{categories}{category rankings on p.\,\pageref*{tab:categories}} give the total gain for each family and operation.
+\hypertarget{symbolkey}{}\subhead{Feature symbols}
+In the Fourier symbols, dots denote cell factors in a correlation. The closed triangle denotes a sum over distinct cell triplets, and the bar below it denotes normalization. In the center-response symbols, open circles denote fitted centers and filled dots denote cells.\par
+{\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}clclcl@{}}
+\raisebox{-.32\height}{\featureicon{1}{19pt}} & Cell-pair correlation & \raisebox{-.32\height}{\featureicon{9}{19pt}} & Shape alignment & \raisebox{-.32\height}{\featureicon{17}{19pt}} & Profile transport distance\\[2pt]
+\raisebox{-.32\height}{\featureicon{2}{19pt}} & Cell-triplet correlation & \raisebox{-.32\height}{\featureicon{10}{19pt}} & Width ratio & \raisebox{-.32\height}{\featureicon{18}{19pt}} & Profile comparison\\[2pt]
+\raisebox{-.32\height}{\featureicon{3}{19pt}} & Four-cell phase correlation & \raisebox{-.32\height}{\featureicon{11}{19pt}} & Center-to-cell response & \raisebox{-.32\height}{\featureicon{19}{19pt}} & Profile peaks\\[2pt]
+\raisebox{-.32\height}{\featureicon{4}{19pt}} & Triplet Gram determinant & \raisebox{-.32\height}{\featureicon{12}{19pt}} & Additional center response & \raisebox{-.32\height}{\featureicon{20}{19pt}} & Peak containment\\[2pt]
+\raisebox{-.32\height}{\featureicon{5}{19pt}} & Normalized Gram determinant & \raisebox{-.32\height}{\featureicon{13}{19pt}} & Shared-cell response & \raisebox{-.32\height}{\featureicon{21}{19pt}} & Energy fraction in an angular bin\\[2pt]
+\raisebox{-.32\height}{\featureicon{6}{19pt}} & Centered phase correlation & \raisebox{-.32\height}{\featureicon{14}{19pt}} & Two-center geometry and sharing & \raisebox{-.32\height}{\featureicon{22}{19pt}} & Energy or weight fraction\\[2pt]
+\raisebox{-.32\height}{\featureicon{7}{19pt}} & Covariance overlap & \raisebox{-.32\height}{\featureicon{15}{19pt}} & Profile gradient & \raisebox{-.32\height}{\featureicon{23}{19pt}} & Shower energy\\[2pt]
+\raisebox{-.32\height}{\featureicon{8}{19pt}} & Centroid separation & \raisebox{-.32\height}{\featureicon{16}{19pt}} & Profile curvature & \raisebox{-.32\height}{\featureicon{24}{19pt}} & Shower moment\\[2pt]
+\end{tabular*}}
+\reportcaption{table}{The 24 symbols denote the mathematical operations in the observable set.}
+\renewcommand{\arraystretch}{1.15}
+\subsection{New observables}\label{sec:pi-new}
+Nearly the entire set of 2,000 observables is new to electromagnetic calorimetry. Conventional ECAL shower shapes (total energy, strip-peak containment, secondary-maximum prominence and second-moment widths) form only a small subset. The vast majority of these observables and their leading gain come from new calorimeter constructions, organized into two groups:
+\par
+\emph{New calorimeter formulations of general mathematical operations.}
+Spatial Fourier correlations (1,070 observables, 66.14\% of total split gain) adapt circular statistics~\cite{directional}, bispectra and Fourier Gram determinants to ECAL cells at an energy-scaled angular wavelength. Examples include the early directional width quadrupole (rank~\hyperlink{rank1}{1}), diagonal width and cross-depth alignment differences (ranks~\hyperlink{rank2}{2} and~\hyperlink{rank3}{3}) and cell-triplet closure quadrupoles (rank~\hyperlink{rank6}{6}). Further families introduce cross-depth covariance contractions (rank~\hyperlink{rank5}{5}), optimal-transport and Bhattacharyya profile distances between depths, two-center distance ratios on ECAL cells and higher-order transverse moments about a fitted shower axis. The \hyperref[sec:operation-sources]{operation-family table} cites their mathematical origins.
+\par
+\emph{Study-specific constructions.}
+On the rank line, \emph{Study-specific} marks operations built directly for this study without a prior mathematical prototype, while \emph{Standard} marks direct quantities such as total cell energy. Examples include residual-seeded second-center responses with $\sqrt{E_i}$ soft-cell weights (rank~\hyperlink{rank7}{7}), inter-center bridge sharing (rank~\hyperlink{rank35}{35}) and three-depth phase-progression correlations (rank~\hyperlink{rank132}{132}).
+\input{sections/training_sample}
+\clearpage
+\section{ROC curves by particle energy}
+At each particle energy, both classifiers are evaluated on the same events. At a given photon-score threshold, $\epsilon_\gamma$ is the fraction of true photons passing the threshold and $\epsilon_{\pi^0\to\gamma\gamma}$ is the fraction of true $\pi^0\to\gamma\gamma$ decays passing it.
+\par\vspace{2mm}
+\noindent\includegraphics[width=\linewidth]{roc_by_true_energy.pdf}\par
+\reportcaption{figure}{Photon selection: shaded bands denote central 68\% bootstrap intervals on $\epsilon_\gamma$ at fixed $\epsilon_{\pi^0\to\gamma\gamma}$.}
+\vspace{1mm}
+{\small Both models were trained at a single sample size (about $10^5$ events), with XGBoost training roughly $10\times$ faster than the hit-level Transformer including time spent on constructing the features. The dependence of pion rejection on training statistics remains unmeasured, and in the large-sample limit we expect the hit-level Transformer to achieve higher pion rejection than TWISTGRAPH with XGBoost at fixed photon efficiency.\par}
+\clearpage
+\subsection*{Inverted ROC curve}
+Inverting the selection threshold probes the opposite tail of the classifier score: selecting $\pi^0\to\gamma\gamma$ decays against single-photon background. The ROC areas are identical by symmetry, while the low-$\epsilon_\gamma$ tail reflects single-photon rejection.
+\par\vspace{2mm}
+\noindent\includegraphics[width=\linewidth]{roc_pi0_by_true_energy.pdf}\par
+\reportcaption{figure}{Neutral-pion selection: shaded bands denote central 68\% bootstrap intervals on $\epsilon_{\pi^0\to\gamma\gamma}$ at fixed $\epsilon_\gamma$.}
+\input{sections/design}
+\input{sections/feature_categories}
+\input{sections/operation_sources}
+\clearpage\input{sections/notation}
+\input{sections/rank_list_1_200}
+\input{sections/rank_list_201_2000}
+\input{sections/features_1_200}
+\input{sections/features_201_2000}
+\clearpage
+\setlength{\bibsep}{4pt plus 1pt minus 1pt}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

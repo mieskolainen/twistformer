@@ -1,0 +1,51 @@
+% Feature category statistics for the ECAL ranking
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\clearpage
+\hypertarget{categories}{}\section{Importance by observable category}\label{tab:categories}
+Each of the 2,000 observables has one family and one mathematical operation. A family can contain several operations, identified by the symbols in the \hyperlink{symbolkey}{symbol key}. For each grouping, the gain share is the sum of the individual gains in a category divided by the total XGBoost split gain. The mean gain is the category gain per observable.
+\subsection{Observable families}
+{\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.40}
+\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}Xlrrrr@{}}\toprule
+\textbf{Rank} & \textbf{Family} & \textbf{Symbols} & \shortstack[r]{\textbf{Gain}\\\textbf{share}} & \textbf{Inputs} & \shortstack[r]{\textbf{In top}\\\textbf{200}} & \shortstack[r]{\textbf{Mean}\\\textbf{gain}}\\\midrule
+1 & Spatial Fourier correlations & \familyicon{1}\,\familyicon{2}\,\familyicon{3}\,\familyicon{4}\,\familyicon{5}\,\familyicon{6} & \textbf{66.14\%} & 1,070 & 116 & 1,491\\
+2 & Energy or shower shape & \familyicon{9}\,\familyicon{21}\,\familyicon{22}\,\familyicon{23}\,\familyicon{24} & \textbf{16.27\%} & 519 & 54 & 756\\
+3 & Projected profile shape or comparison & \familyicon{17}\,\familyicon{18}\,\familyicon{19}\,\familyicon{20} & \textbf{6.77\%} & 223 & 14 & 732\\
+4 & Fitted centers and cell responses & \familyicon{11}\,\familyicon{12}\,\familyicon{13}\,\familyicon{14}\,\familyicon{22} & \textbf{5.21\%} & 87 & 10 & 1,443\\
+5 & Shower shapes at two depths & \familyicon{7}\,\familyicon{8}\,\familyicon{9}\,\familyicon{10} & \textbf{4.01\%} & 70 & 3 & 1,383\\
+6 & Profile differences and transport distances & \familyicon{15}\,\familyicon{16}\,\familyicon{17} & \textbf{1.61\%} & 31 & 3 & 1,251\\
+\midrule
+& All inputs & & \textbf{100.00\%} & 2,000 & 200 & 1,206\\\bottomrule
+\end{tabularx}}
+\reportcaption{table}{Spatial Fourier correlations account for 66.14\% of total XGBoost split gain.}
+\subsection{Mathematical operations}
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.40}
+\begin{tabularx}{\textwidth}{@{}rXrrrr@{}}\toprule
+\textbf{Rank} & \textbf{Operation} & \textbf{Gain share} & \textbf{Inputs} & \textbf{In top 200} & \textbf{Mean gain}\\\midrule
+1 & \raisebox{-.25\height}{\featureicon{1}{14pt}}\enspace Cell-pair correlation & \textbf{45.88\%} & 507 & 61 & 2,183\\
+2 & \raisebox{-.25\height}{\featureicon{24}{14pt}}\enspace Shower moment & \textbf{13.99\%} & 434 & 45 & 777\\
+3 & \raisebox{-.25\height}{\featureicon{2}{14pt}}\enspace Cell-triplet correlation & \textbf{11.00\%} & 274 & 22 & 969\\
+4 & \raisebox{-.25\height}{\featureicon{4}{14pt}}\enspace Triplet Gram determinant & \textbf{4.91\%} & 96 & 18 & 1,234\\
+5 & \raisebox{-.25\height}{\featureicon{20}{14pt}}\enspace Peak containment & \textbf{4.06\%} & 45 & 11 & 2,175\\
+6 & \raisebox{-.25\height}{\featureicon{7}{14pt}}\enspace Covariance overlap & \textbf{3.30\%} & 22 & 2 & 3,619\\
+7 & \raisebox{-.25\height}{\featureicon{12}{14pt}}\enspace Additional center response & \textbf{2.48\%} & 19 & 4 & 3,144\\
+8 & \raisebox{-.25\height}{\featureicon{5}{14pt}}\enspace Normalized Gram determinant & \textbf{1.85\%} & 75 & 7 & 595\\
+9 & \raisebox{-.25\height}{\featureicon{6}{14pt}}\enspace Centered phase correlation & \textbf{1.37\%} & 57 & 5 & 581\\
+10 & \raisebox{-.25\height}{\featureicon{14}{14pt}}\enspace Two-center geometry and sharing & \textbf{1.36\%} & 47 & 3 & 698\\
+11 & \raisebox{-.25\height}{\featureicon{18}{14pt}}\enspace Profile comparison & \textbf{1.33\%} & 106 & 0 & 302\\
+12 & \raisebox{-.25\height}{\featureicon{19}{14pt}}\enspace Profile peaks & \textbf{1.32\%} & 66 & 3 & 482\\
+13 & \raisebox{-.25\height}{\featureicon{3}{14pt}}\enspace Four-cell phase correlation & \textbf{1.12\%} & 61 & 3 & 443\\
+14 & \raisebox{-.25\height}{\featureicon{15}{14pt}}\enspace Profile gradient & \textbf{1.11\%} & 7 & 2 & 3,819\\
+15 & \raisebox{-.25\height}{\featureicon{21}{14pt}}\enspace Energy fraction in an angular bin & \textbf{0.86\%} & 37 & 2 & 563\\
+16 & \raisebox{-.25\height}{\featureicon{22}{14pt}}\enspace Energy or weight fraction & \textbf{0.84\%} & 37 & 4 & 551\\
+17 & \raisebox{-.25\height}{\featureicon{9}{14pt}}\enspace Shape alignment & \textbf{0.71\%} & 33 & 3 & 520\\
+18 & \raisebox{-.25\height}{\featureicon{11}{14pt}}\enspace Center-to-cell response & \textbf{0.69\%} & 6 & 2 & 2,794\\
+19 & \raisebox{-.25\height}{\featureicon{13}{14pt}}\enspace Shared-cell response & \textbf{0.61\%} & 7 & 1 & 2,112\\
+20 & \raisebox{-.25\height}{\featureicon{8}{14pt}}\enspace Centroid separation & \textbf{0.41\%} & 26 & 0 & 377\\
+21 & \raisebox{-.25\height}{\featureicon{16}{14pt}}\enspace Profile curvature & \textbf{0.35\%} & 14 & 1 & 603\\
+22 & \raisebox{-.25\height}{\featureicon{17}{14pt}}\enspace Profile transport distance & \textbf{0.22\%} & 16 & 0 & 325\\
+23 & \raisebox{-.25\height}{\featureicon{23}{14pt}}\enspace Shower energy & \textbf{0.18\%} & 3 & 1 & 1,416\\
+24 & \raisebox{-.25\height}{\featureicon{10}{14pt}}\enspace Width ratio & \textbf{0.06\%} & 5 & 0 & 285\\
+\bottomrule\end{tabularx}}
+\reportcaption{table}{Cell-pair correlations account for 45.88\% of total split gain, the largest share among the mathematical operations.}

@@ -1,0 +1,37 @@
+% Simulated calorimeter sample and event selection
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\clearpage
+\section{Training sample}
+The simulation uses the \texttt{ALLEGRO\_o1\_v03} barrel geometry.
+\subsection{Sample selection}
+{\small\renewcommand{\arraystretch}{1.45}\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Selection} & \textbf{Applies to} & \textbf{Requirement}\\\midrule
+Generated primary & Both classes & A primary $\pi^0$ or photon with no parent and nonzero generator status.\\
+Pion decay & $\pi^0$ & Exactly two direct photon daughters with laboratory energies satisfying $|E_1-E_2|/(E_1+E_2)<0.90$.\\
+Photon polar angle & Both classes & $42^\circ<\theta_\gamma<138^\circ$ relative to the beam axis, for the primary photon or for each of the two pion daughters.\\
+Reconstructed cluster & Both classes & At least one barrel ECAL cluster. The highest-energy cluster defines the cone axis.\\
+Cell angle & Both classes & Opening angle to the cone axis $\leq 0.30$ rad, measured from the interaction point.\\
+Cell energy & Both classes & $E_i\geq 0.30$ MeV.\\
+Cell multiplicity & Both classes & At least one cell satisfies both the angular and energy requirements.\\
+Feature inputs & Both classes & For showers with more than 1,200 selected cells, the shape observables use the 1,200 highest-energy cells.\\
+\bottomrule\end{tabularx}}
+\reportcaption{table}{Event and barrel ECAL cell selection criteria for the neutral-pion and single-photon samples.}
+\subsection{Training counts and event weights}
+The seven particle energies have equal total training weight. At each energy, the $\pi^0$ and single-photon classes each receive 50\% of that weight. Each class at each energy thus contributes $1/14$ of the total.
+\par
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrr@{}}\toprule
+Gun energy [GeV] & Neutral pions & Photons\\\midrule
+5 & 6,254 & 7,196\\
+10 & 6,278 & 7,213\\
+20 & 6,372 & 7,222\\
+35 & 6,361 & 7,201\\
+50 & 6,363 & 7,191\\
+80 & 6,366 & 7,206\\
+100 & 6,394 & 7,193\\
+\midrule
+All & 44,388 & 50,422\\\bottomrule
+\end{tabular*}
+\reportcaption{table}{Unweighted training sample counts by particle-gun energy after selection.}

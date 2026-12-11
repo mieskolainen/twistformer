@@ -1898,7 +1898,7 @@ def test_photon_theta_acceptance(tmp_path, geometry):
     options = {k: v for k, v in card.driver.items() if k != "name"}
     bounds = options["photon_theta_range_deg"]
     corner = np.degrees(np.arctan2(2100., 2350.))
-    np.testing.assert_allclose(bounds, [corner, 180 - corner])
+    assert bounds == [np.ceil(corner), np.floor(180 - corner)]
     assert "eta_max" not in options
     options.update(files=[file], base_path="", geometry=asdict(geometry), energy_edges=[], energy_weights=None,
                    max_pi0_decay_asymmetry=None)

@@ -224,6 +224,12 @@ def test_all_classifier_cards_enable_balancing():
     for path in Path("configs").glob("*/*.yml"):
         if "driver" not in load_yaml_mapping(path):
             continue
+        # Top-tag XGBoost uses unit weights on its 50/50 benchmark split
+        if path in {
+            Path("configs/toptag/twistgraph.yml"),
+            Path("configs/toptag/twistgraph_decay_graphs.yml"),
+        }:
+            continue
         cfg = load_config(path)
         if cfg.task.name == "classification":
             assert cfg.task.balance_classes, str(path)

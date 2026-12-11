@@ -1,0 +1,1401 @@
+% Hadronic top-tagging ranking
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\section{Observable ranking}
+Each rank links to the definition, model input name and training distributions. Gain share is the sum of the improvements in the XGBoost training objective from splits on one observable, divided by the sum over all splits. Inputs with zero gain are retained in checkpoint order. The five panels for each observable use common bin edges and a common logarithmic count scale. Empty bins have no line segment.
+\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.23}
+\begin{longtable}{@{}r c >{\raggedright\arraybackslash}p{82mm} l r@{}}
+\toprule Rank & Symbol & Observable & Category & Gain share\\\midrule\endfirsthead
+\toprule Rank & Symbol & Observable & Category & Gain share\\\midrule\endhead
+\midrule\multicolumn{5}{r}{\small Ranking continues on the next page.}\\\endfoot
+\bottomrule
+\caption{All 1,386 training inputs are ordered by their total split gain.}\\\endlastfoot
+\ranklink{1} & \tableicon{partition}\enspace \(\mathcal{P}\) & Top-to-QCD partition score (\(5\) subjets) & Decay partitions & 40.1287\% \\
+\ranklink{2} & \tableicon{partition}\enspace \(\mathcal{P}\) & Top-to-QCD partition score (\(7\) subjets) & Decay partitions & 22.6521\% \\
+\ranklink{3} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_3\) (16 subjets) & Angular multipole & 2.8528\% \\
+\ranklink{4} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (C/A, 8 subjets) & Decay assignment & 1.9999\% \\
+\ranklink{5} & \tableicon{shape}\enspace \(\tau\) & Subjettiness ratio, 3 to 2 axes (\(k_t\)) & Subjet shape & 1.8739\% \\
+\ranklink{6} & \tableicon{partition}\enspace \(\mathcal{P}\) & Best score after removing one subjet (\(7\) subjets) & Decay partitions & 1.7168\% \\
+\ranklink{7} & \tableicon{partition}\enspace \(\mathcal{P}\) & Mass after removing one subjet (\(7\) subjets) & Decay partitions & 1.4773\% \\
+\ranklink{8} & \tableicon{tree}\enspace \(\mathcal{T}\) & Mass at the first accepted split (C/A, \(z>0.03\)) & Clustering tree & 0.9365\% \\
+\ranklink{9} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted neighbour count (\(R=0.25\)) & Angular graph & 0.7856\% \\
+\ranklink{10} & \tableicon{ecf}\enspace \(e_n\) & Two-subjet energy correlation (\(\beta=1\)) & Energy correlation & 0.7804\% \\
+\ranklink{11} & \tableicon{ecf}\enspace \(e_n\) & Two-subjet energy correlation (\(\beta=2\)) & Energy correlation & 0.6869\% \\
+\ranklink{12} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (wide, all axes) & Incidence graph & 0.6694\% \\
+\ranklink{13} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Groomed jet mass (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.6616\% \\
+\ranklink{14} & \tableicon{fit}\enspace \(\chi^2\) & Minimum two-mass fit score (Durham, 3 subjets) & Decay assignment & 0.5920\% \\
+\ranklink{15} & \tableicon{shape}\enspace \(\tau\) & Invariant mass of subjets 1 and 2 (\(k_t\), 2 axes) & Subjet shape & 0.3958\% \\
+\ranklink{16} & \tableicon{edge}\enspace \(A_{ij}\) & Inverse neighbourhood occupancy (\(R=0.01\)) & Angular graph & 0.3466\% \\
+\ranklink{17} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (narrow, all axes) & Incidence graph & 0.3229\% \\
+\ranklink{18} & \tableicon{partition}\enspace \(\mathcal{P}\) & Direct top-decay score (\(7\) subjets) & Decay partitions & 0.3019\% \\
+\ranklink{19} & \tableicon{fit}\enspace \(\chi^2\) & Summed two-mass resonance support (Durham, 3 subjets) & Decay assignment & 0.2980\% \\
+\ranklink{20} & \tableicon{shape}\enspace \(\tau\) & Invariant mass of subjets 1 and 2 (C/A, 2 axes) & Subjet shape & 0.2911\% \\
+\ranklink{21} & \tableicon{edge}\enspace \(A_{ij}\) & Inverse neighbourhood occupancy (\(R=0.025\)) & Angular graph & 0.2895\% \\
+\ranklink{22} & \tableicon{edge}\enspace \(A_{ij}\) & Angular pair count, angular bin 2 & Angular graph & 0.2673\% \\
+\ranklink{23} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted neighbour count (\(R=0.15\)) & Angular graph & 0.2377\% \\
+\ranklink{24} & \tableicon{edge}\enspace \(A_{ij}\) & Angular pair count, angular bin 3 & Angular graph & 0.2046\% \\
+\ranklink{25} & \tableicon{partition}\enspace \(\mathcal{P}\) & Best score after removing one subjet (\(5\) subjets) & Decay partitions & 0.1988\% \\
+\ranklink{26} & \tableicon{partition}\enspace \(\mathcal{P}\) & Summed score after removing one subjet (\(5\) subjets) & Decay partitions & 0.1739\% \\
+\ranklink{27} & \tableicon{edge}\enspace \(A_{ij}\) & Angular pair count, angular bin 13 & Angular graph & 0.1667\% \\
+\ranklink{28} & \tableicon{fit}\enspace \(\chi^2\) & Fitted three-subjet mass (C/A, 8 subjets) & Decay assignment & 0.1606\% \\
+\ranklink{29} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 1, angular bin 6 & Gram edge count & 0.1596\% \\
+\ranklink{30} & \tableicon{shape}\enspace \(\tau\) & 8-axis subjettiness, \(\beta=2\) (\(k_t\)) & Subjet shape & 0.1544\% \\
+\ranklink{31} & \tableicon{tree}\enspace \(\mathcal{T}\) & Opening angle, C/A split 2 & Clustering tree & 0.1483\% \\
+\ranklink{32} & \tableicon{fit}\enspace \(\chi^2\) & Fitted three-subjet mass (C/A, 5 subjets) & Decay assignment & 0.1438\% \\
+\ranklink{33} & \tableicon{rest}\enspace \(d_{ij}\) & Energy concentration, subjet 3 of 3 (Durham) & Durham tree & 0.1436\% \\
+\ranklink{34} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_3\) (8 subjets) & Angular multipole & 0.1430\% \\
+\ranklink{35} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 2, angular bin 2 & Gram edge count & 0.1361\% \\
+\ranklink{36} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 3, Lorentz-product bin 2 & Gram edge count & 0.1325\% \\
+\ranklink{37} & \tableicon{fit}\enspace \(\chi^2\) & Fitted three-subjet mass (C/A, 6 subjets) & Decay assignment & 0.1312\% \\
+\ranklink{38} & \tableicon{fit}\enspace \(\chi^2\) & Fitted three-subjet mass (C/A, 4 subjets) & Decay assignment & 0.1304\% \\
+\ranklink{39} & \tableicon{shape}\enspace \(\tau\) & 6-axis subjettiness, \(\beta=2\) (\(k_t\)) & Subjet shape & 0.1269\% \\
+\ranklink{40} & \tableicon{flow}\enspace \(\rho\) & Constituent multiplicity & Momentum flow & 0.1222\% \\
+\ranklink{41} & \tableicon{tree}\enspace \(\mathcal{T}\) & Opening angle, \(k_t\) split 2 & Clustering tree & 0.1060\% \\
+\ranklink{42} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_2\) (8 subjets) & Angular multipole & 0.1036\% \\
+\ranklink{43} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted squared neighbour count (\(R=0.25\)) & Angular graph & 0.0973\% \\
+\ranklink{44} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (wide, all axes) & Incidence graph & 0.0955\% \\
+\ranklink{45} & \tableicon{color}\enspace \(\vec t\) & Three-core mass (recentered axes) & Radiation geometry & 0.0951\% \\
+\ranklink{46} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_5\) (16 subjets) & Angular multipole & 0.0938\% \\
+\ranklink{47} & \tableicon{edge}\enspace \(A_{ij}\) & Second local momentum-share moment (\(R=0.25\)) & Angular graph & 0.0937\% \\
+\ranklink{48} & \tableicon{edge}\enspace \(A_{ij}\) & Largest local momentum share (\(R=0.15\)) & Angular graph & 0.0934\% \\
+\ranklink{49} & \tableicon{partition}\enspace \(\mathcal{P}\) & Fraction of direct top-decay weight (\(7\) subjets) & Decay partitions & 0.0894\% \\
+\ranklink{50} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 4, angular bin 5 & Gram edge count & 0.0890\% \\
+\ranklink{51} & \tableicon{edge}\enspace \(A_{ij}\) & Mixed momentum and count spectrum, angular bin 2 & Angular graph & 0.0849\% \\
+\ranklink{52} & \tableicon{color}\enspace \(\vec t\) & Three-core mass (exclusive axes) & Radiation geometry & 0.0824\% \\
+\ranklink{53} & \tableicon{fit}\enspace \(\chi^2\) & Fitted dijet mass (C/A, 8 subjets) & Decay assignment & 0.0806\% \\
+\ranklink{54} & \tableicon{shape}\enspace \(\tau\) & Subjettiness ratio, 4 to 3 axes (\(k_t\)) & Subjet shape & 0.0796\% \\
+\ranklink{55} & \tableicon{partition}\enspace \(\mathcal{P}\) & Direct top-decay score (\(5\) subjets) & Decay partitions & 0.0786\% \\
+\ranklink{56} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Best nested decay fit (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0732\% \\
+\ranklink{57} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_2\) (4 subjets) & Angular multipole & 0.0729\% \\
+\ranklink{58} & \tableicon{rest}\enspace \(d_{ij}\) & Leading energy share, subjet 3 of 3 (Durham) & Durham tree & 0.0704\% \\
+\ranklink{59} & \tableicon{edge}\enspace \(A_{ij}\) & Angular pair count, angular bin 1 & Angular graph & 0.0699\% \\
+\ranklink{60} & \tableicon{edge}\enspace \(A_{ij}\) & Mixed momentum and count spectrum, angular bin 13 & Angular graph & 0.0660\% \\
+\ranklink{61} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted squared neighbour count (\(R=0.025\)) & Angular graph & 0.0644\% \\
+\ranklink{62} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 1, angular bin 4 & Gram edge count & 0.0641\% \\
+\ranklink{63} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Groomed jet mass (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0633\% \\
+\ranklink{64} & \tableicon{tree}\enspace \(\mathcal{T}\) & Soft-daughter multiplicity, C/A split 2 & Clustering tree & 0.0632\% \\
+\ranklink{65} & \tableicon{tree}\enspace \(\mathcal{T}\) & Soft-daughter multiplicity, C/A split 1 & Clustering tree & 0.0628\% \\
+\ranklink{66} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 3 and 4, angular bin 5 & Gram edge count & 0.0613\% \\
+\ranklink{67} & \tableicon{color}\enspace \(\vec t\) & Bachelor and leading W core mass (recentered axes) & Radiation geometry & 0.0608\% \\
+\ranklink{68} & \tableicon{edge}\enspace \(A_{ij}\) & Third local momentum-share moment (\(R=0.25\)) & Angular graph & 0.0590\% \\
+\ranklink{69} & \tableicon{edge}\enspace \(A_{ij}\) & Angular pair count, angular bin 4 & Angular graph & 0.0573\% \\
+\ranklink{70} & \tableicon{fit}\enspace \(\chi^2\) & Fitted three-subjet mass (Durham, 4 subjets) & Decay assignment & 0.0568\% \\
+\ranklink{71} & \tableicon{tree}\enspace \(\mathcal{T}\) & Mass at the first accepted split (\(k_t\), \(z>0.08\)) & Clustering tree & 0.0556\% \\
+\ranklink{72} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted squared neighbour count (\(R=0.15\)) & Angular graph & 0.0554\% \\
+\ranklink{73} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (Durham, 8 subjets) & Decay assignment & 0.0540\% \\
+\ranklink{74} & \tableicon{shape}\enspace \(\tau\) & 8-axis subjettiness, \(\beta=1\) (\(k_t\)) & Subjet shape & 0.0538\% \\
+\ranklink{75} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Best nested decay fit (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0538\% \\
+\ranklink{76} & \tableicon{color}\enspace \(\vec t\) & W-core pair mass (exclusive axes) & Radiation geometry & 0.0537\% \\
+\ranklink{77} & \tableicon{ecf}\enspace \(e_n\) & Squared closest separation in quartets (\(\beta=2\)) & Energy correlation & 0.0531\% \\
+\ranklink{78} & \tableicon{shape}\enspace \(\tau\) & Subjettiness ratio, 5 to 4 axes (\(k_t\)) & Subjet shape & 0.0512\% \\
+\ranklink{79} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_2\) (16 subjets) & Angular multipole & 0.0504\% \\
+\ranklink{80} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Bachelor multiplicity (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0498\% \\
+\ranklink{81} & \tableicon{fit}\enspace \(\chi^2\) & Minimum two-mass fit score (Durham, 4 subjets) & Decay assignment & 0.0492\% \\
+\ranklink{82} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 3 and 4, angular bin 0 & Gram edge count & 0.0490\% \\
+\ranklink{83} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted squared neighbour count (\(R=0.01\)) & Angular graph & 0.0480\% \\
+\ranklink{84} & \tableicon{shape}\enspace \(\tau\) & Opening angle of subjets 1 and 2 (\(k_t\), 5 axes) & Subjet shape & 0.0478\% \\
+\ranklink{85} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (C/A, 6 subjets) & Decay assignment & 0.0475\% \\
+\ranklink{86} & \tableicon{ecf}\enspace \(e_n\) & Four-to-three-point correlation ratio (\(\beta=2\)) & Energy correlation & 0.0462\% \\
+\ranklink{87} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_7\) (16 subjets) & Angular multipole & 0.0461\% \\
+\ranklink{88} & \tableicon{reference}\enspace \(p^\mu\) & Second transverse area moment (energy weights) & Lab projection & 0.0458\% \\
+\ranklink{89} & \tableicon{shape}\enspace \(\tau\) & 5-axis subjettiness, \(\beta=2\) (\(k_t\)) & Subjet shape & 0.0457\% \\
+\ranklink{90} & \tableicon{color}\enspace \(\vec t\) & Constituent multiplicity around \(q_2\) (recentered axes) & Radiation geometry & 0.0456\% \\
+\ranklink{91} & \tableicon{ecf}\enspace \(e_n\) & Five-to-four-point correlation ratio (\(\beta=2\)) & Energy correlation & 0.0456\% \\
+\ranklink{92} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted pair spectrum, angular bin 2 & Angular graph & 0.0434\% \\
+\ranklink{93} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (narrow, all axes) & Incidence graph & 0.0434\% \\
+\ranklink{94} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted neighbour count (\(R=0.025\)) & Angular graph & 0.0415\% \\
+\ranklink{95} & \tableicon{rest}\enspace \(d_{ij}\) & Constituent count, subjet 3 of 3 (Durham) & Durham tree & 0.0415\% \\
+\ranklink{96} & \tableicon{tree}\enspace \(\mathcal{T}\) & Relative transverse momentum, C/A split 3 & Clustering tree & 0.0413\% \\
+\ranklink{97} & \tableicon{edge}\enspace \(A_{ij}\) & Largest local momentum share (\(R=0.65\)) & Angular graph & 0.0402\% \\
+\ranklink{98} & \tableicon{edge}\enspace \(A_{ij}\) & Inverse neighbourhood occupancy (\(R=0.65\)) & Angular graph & 0.0402\% \\
+\ranklink{99} & \tableicon{color}\enspace \(\vec t\) & W-core pair mass (recentered axes) & Radiation geometry & 0.0399\% \\
+\ranklink{100} & \tableicon{fit}\enspace \(\chi^2\) & Summed two-mass resonance support (Durham, 6 subjets) & Decay assignment & 0.0394\% \\
+\ranklink{101} & \tableicon{reference}\enspace \(p^\mu\) & Fourth longitudinal moment (equal weights) & Lab projection & 0.0394\% \\
+\ranklink{102} & \tableicon{color}\enspace \(\vec t\) & Radial width around \(q_2\) (recentered axes) & Radiation geometry & 0.0390\% \\
+\ranklink{103} & \tableicon{edge}\enspace \(A_{ij}\) & Inverse neighbourhood occupancy (\(R=0.05\)) & Angular graph & 0.0388\% \\
+\ranklink{104} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 3 and 4, angular bin 5 & Gram edge count & 0.0387\% \\
+\ranklink{105} & \tableicon{tree}\enspace \(\mathcal{T}\) & Angle at the first accepted split (C/A, \(z>0.03\)) & Clustering tree & 0.0378\% \\
+\ranklink{106} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 2, angular bin 0 & Gram edge count & 0.0360\% \\
+\ranklink{107} & \tableicon{tree}\enspace \(\mathcal{T}\) & Parent mass, C/A split 2 & Clustering tree & 0.0353\% \\
+\ranklink{108} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Retained transverse momentum (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0349\% \\
+\ranklink{109} & \tableicon{tree}\enspace \(\mathcal{T}\) & Angle at the first accepted split (\(k_t\), \(z>0.15\)) & Clustering tree & 0.0348\% \\
+\ranklink{110} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 1, angular bin 5 & Gram edge count & 0.0346\% \\
+\ranklink{111} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum share of isolated constituents (\(R=0.15\)) & Angular graph & 0.0346\% \\
+\ranklink{112} & \tableicon{fit}\enspace \(\chi^2\) & W share of jet rest energy (Durham, 3 subjets) & Decay assignment & 0.0345\% \\
+\ranklink{113} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Fitted bachelor mass (\(z_{\rm cut}=0.12,\ \beta=0\)) & Groomed tree & 0.0343\% \\
+\ranklink{114} & \tableicon{reference}\enspace \(p^\mu\) & Scaled jet energy & Lab projection & 0.0341\% \\
+\ranklink{115} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (wide, all axes) & Incidence graph & 0.0340\% \\
+\ranklink{116} & \tableicon{tree}\enspace \(\mathcal{T}\) & Soft-daughter mass, C/A split 3 & Clustering tree & 0.0335\% \\
+\ranklink{117} & \tableicon{color}\enspace \(\vec t\) & Pull toward the previous axis around \(q_2\) (recentered axes) & Radiation geometry & 0.0334\% \\
+\ranklink{118} & \tableicon{shape}\enspace \(\tau\) & Subjettiness ratio, 6 to 5 axes (\(k_t\)) & Subjet shape & 0.0332\% \\
+\ranklink{119} & \tableicon{fit}\enspace \(\chi^2\) & Summed two-mass resonance support (Durham, 4 subjets) & Decay assignment & 0.0332\% \\
+\ranklink{120} & \tableicon{shape}\enspace \(\tau\) & Invariant mass of subjets 1 and 2 (C/A, 5 axes) & Subjet shape & 0.0323\% \\
+\ranklink{121} & \tableicon{flow}\enspace \(\rho\) & Square-root momentum moment, subjet 3 & Momentum flow & 0.0320\% \\
+\ranklink{122} & \tableicon{fit}\enspace \(\chi^2\) & Fitted dijet mass (C/A, 6 subjets) & Decay assignment & 0.0318\% \\
+\ranklink{123} & \tableicon{edge}\enspace \(A_{ij}\) & Largest local momentum share (\(R=0.1\)) & Angular graph & 0.0317\% \\
+\ranklink{124} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Fitted W-candidate mass (\(z_{\rm cut}=0.12,\ \beta=0\)) & Groomed tree & 0.0317\% \\
+\ranklink{125} & \tableicon{rest}\enspace \(d_{ij}\) & Leading energy share, subjet 2 of 3 (Durham) & Durham tree & 0.0315\% \\
+\ranklink{126} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (wide, axis 1) & Incidence graph & 0.0315\% \\
+\ranklink{127} & \tableicon{shape}\enspace \(\tau\) & Subjet width, subjet 2 of 5 (C/A) & Subjet shape & 0.0313\% \\
+\ranklink{128} & \tableicon{partition}\enspace \(\mathcal{P}\) & Summed score after removing one subjet (\(7\) subjets) & Decay partitions & 0.0312\% \\
+\ranklink{129} & \tableicon{fit}\enspace \(\chi^2\) & Fitted dijet mass (Durham, 3 subjets) & Decay assignment & 0.0311\% \\
+\ranklink{130} & \tableicon{rest}\enspace \(d_{ij}\) & Rest-energy fraction, subjet 1 of 4 (Durham) & Durham tree & 0.0309\% \\
+\ranklink{131} & \tableicon{tree}\enspace \(\mathcal{T}\) & Opening angle, \(k_t\) split 7 & Clustering tree & 0.0309\% \\
+\ranklink{132} & \tableicon{color}\enspace \(\vec t\) & Momentum concentration around \(q_2\) (exclusive axes) & Radiation geometry & 0.0307\% \\
+\ranklink{133} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity difference (subjets 1,2) & Lab projection & 0.0305\% \\
+\ranklink{134} & \tableicon{flow}\enspace \(\rho\) & Pull toward the next subjet, subjet 3 & Momentum flow & 0.0305\% \\
+\ranklink{135} & \tableicon{fit}\enspace \(\chi^2\) & Leading energy share in the bachelor subjet (Durham, 3 subjets) & Decay assignment & 0.0304\% \\
+\ranklink{136} & \tableicon{shape}\enspace \(\tau\) & Subjettiness ratio, 8 to 6 axes (\(k_t\)) & Subjet shape & 0.0299\% \\
+\ranklink{137} & \tableicon{edge}\enspace \(A_{ij}\) & Mixed momentum and count spectrum, angular bin 3 & Angular graph & 0.0299\% \\
+\ranklink{138} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 3, angular bin 5 & Gram edge count & 0.0298\% \\
+\ranklink{139} & \tableicon{color}\enspace \(\vec t\) & Core multiplicity around \(q_1\) (recentered axes) & Radiation geometry & 0.0295\% \\
+\ranklink{140} & \tableicon{shape}\enspace \(\tau\) & Opening angle of subjets 1 and 2 (\(k_t\), 3 axes) & Subjet shape & 0.0294\% \\
+\ranklink{141} & \tableicon{color}\enspace \(\vec t\) & Bachelor and leading W core mass (exclusive axes) & Radiation geometry & 0.0292\% \\
+\ranklink{142} & \tableicon{flow}\enspace \(\rho\) & Second momentum-share moment, subjet 2 & Momentum flow & 0.0291\% \\
+\ranklink{143} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (narrow, axis 4) & Incidence graph & 0.0287\% \\
+\ranklink{144} & \tableicon{tree}\enspace \(\mathcal{T}\) & Parent mass, C/A split 3 & Clustering tree & 0.0285\% \\
+\ranklink{145} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (narrow, axis 1) & Incidence graph & 0.0284\% \\
+\ranklink{146} & \tableicon{partition}\enspace \(\mathcal{P}\) & Momentum share of the removed subjet (\(5\) subjets) & Decay partitions & 0.0284\% \\
+\ranklink{147} & \tableicon{tree}\enspace \(\mathcal{T}\) & Angle at the first accepted split (\(k_t\), \(z>0.08\)) & Clustering tree & 0.0283\% \\
+\ranklink{148} & \tableicon{flow}\enspace \(\rho\) & Constituent count above 0.5 GeV & Momentum flow & 0.0283\% \\
+\ranklink{149} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (narrow, axis 1) & Incidence graph & 0.0281\% \\
+\ranklink{150} & \tableicon{shape}\enspace \(\tau\) & Momentum concentration, subjet 2 of 2 (\(k_t\)) & Subjet shape & 0.0277\% \\
+\ranklink{151} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (wide, axis 1) & Incidence graph & 0.0277\% \\
+\ranklink{152} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 4, angular bin 6 & Gram edge count & 0.0275\% \\
+\ranklink{153} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (16 GeV threshold), subjet 2 & Momentum flow & 0.0274\% \\
+\ranklink{154} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted pair spectrum, angular bin 7 & Angular graph & 0.0273\% \\
+\ranklink{155} & \tableicon{color}\enspace \(\vec t\) & Bachelor core mass (recentered axes) & Radiation geometry & 0.0272\% \\
+\ranklink{156} & \tableicon{partition}\enspace \(\mathcal{P}\) & Momentum share of the removed subjet (\(7\) subjets) & Decay partitions & 0.0272\% \\
+\ranklink{157} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 1, angular bin 2 & Gram edge count & 0.0271\% \\
+\ranklink{158} & \tableicon{color}\enspace \(\vec t\) & Constituent multiplicity around \(q_1\) (exclusive axes) & Radiation geometry & 0.0268\% \\
+\ranklink{159} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Harder groomed daughter mass (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0268\% \\
+\ranklink{160} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (narrow, axis 4) & Incidence graph & 0.0266\% \\
+\ranklink{161} & \tableicon{color}\enspace \(\vec t\) & Second W core mass (recentered axes) & Radiation geometry & 0.0265\% \\
+\ranklink{162} & \tableicon{shape}\enspace \(\tau\) & Momentum concentration, subjet 2 of 5 (C/A) & Subjet shape & 0.0265\% \\
+\ranklink{163} & \tableicon{color}\enspace \(\vec t\) & Leading constituent share around \(q_2\) (recentered axes) & Radiation geometry & 0.0262\% \\
+\ranklink{164} & \tableicon{color}\enspace \(\vec t\) & Momentum concentration around \(q_1\) (recentered axes) & Radiation geometry & 0.0262\% \\
+\ranklink{165} & \tableicon{shape}\enspace \(\tau\) & Subjet width, subjet 5 of 5 (\(k_t\)) & Subjet shape & 0.0262\% \\
+\ranklink{166} & \tableicon{fit}\enspace \(\chi^2\) & Three-subjet momentum share (C/A, 8 subjets) & Decay assignment & 0.0260\% \\
+\ranklink{167} & \tableicon{edge}\enspace \(A_{ij}\) & Inverse neighbourhood occupancy (\(R=0.075\)) & Angular graph & 0.0260\% \\
+\ranklink{168} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Fitted top-candidate mass (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0258\% \\
+\ranklink{169} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Fitted bachelor mass (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0257\% \\
+\ranklink{170} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (narrow, all axes) & Incidence graph & 0.0255\% \\
+\ranklink{171} & \tableicon{shape}\enspace \(\tau\) & Opening angle of subjets 1 and 2 (C/A, 5 axes) & Subjet shape & 0.0254\% \\
+\ranklink{172} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (narrow, all axes) & Incidence graph & 0.0254\% \\
+\ranklink{173} & \tableicon{shape}\enspace \(\tau\) & Rapidity relative to the jet, subjet 3 of 3 (\(k_t\)) & Subjet shape & 0.0253\% \\
+\ranklink{174} & \tableicon{color}\enspace \(\vec t\) & Momentum concentration around \(q_2\) (recentered axes) & Radiation geometry & 0.0253\% \\
+\ranklink{175} & \tableicon{color}\enspace \(\vec t\) & Radial width around \(b\) (exclusive axes) & Radiation geometry & 0.0252\% \\
+\ranklink{176} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Bachelor multiplicity (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0251\% \\
+\ranklink{177} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 2 of 3 (Durham) & Durham tree & 0.0250\% \\
+\ranklink{178} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Smaller bachelor--daughter mass (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0246\% \\
+\ranklink{179} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted squared neighbour count (\(R=0.65\)) & Angular graph & 0.0244\% \\
+\ranklink{180} & \tableicon{reference}\enspace \(p^\mu\) & Longitudinal velocity difference (subjets 1,2) & Lab projection & 0.0241\% \\
+\ranklink{181} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Softer groomed daughter mass (\(z_{\rm cut}=0.12,\ \beta=0\)) & Groomed tree & 0.0241\% \\
+\ranklink{182} & \tableicon{reference}\enspace \(p^\mu\) & Transverse momentum divided by energy & Lab projection & 0.0240\% \\
+\ranklink{183} & \tableicon{edge}\enspace \(A_{ij}\) & Inverse neighbourhood occupancy (\(R=0.1\)) & Angular graph & 0.0239\% \\
+\ranklink{184} & \tableicon{color}\enspace \(\vec t\) & Constituent multiplicity around \(q_2\) (exclusive axes) & Radiation geometry & 0.0238\% \\
+\ranklink{185} & \tableicon{shape}\enspace \(\tau\) & Invariant mass of subjets 1 and 2 (\(k_t\), 5 axes) & Subjet shape & 0.0238\% \\
+\ranklink{186} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (wide, all axes) & Incidence graph & 0.0237\% \\
+\ranklink{187} & \tableicon{flow}\enspace \(\rho\) & Pull toward the previous subjet, subjet 2 & Momentum flow & 0.0235\% \\
+\ranklink{188} & \tableicon{groomed}\enspace \(\mathcal{G}\) & W splitting scale (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0235\% \\
+\ranklink{189} & \tableicon{flow}\enspace \(\rho\) & Pull toward the next subjet, subjet 2 & Momentum flow & 0.0235\% \\
+\ranklink{190} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the ring for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0235\% \\
+\ranklink{191} & \tableicon{tree}\enspace \(\mathcal{T}\) & Rapidity difference, \(k_t\) split 3 & Clustering tree & 0.0234\% \\
+\ranklink{192} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 3, angular bin 4 & Gram edge count & 0.0233\% \\
+\ranklink{193} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 3 of 3 (Durham) & Durham tree & 0.0232\% \\
+\ranklink{194} & \tableicon{color}\enspace \(\vec t\) & Soft momentum share around \(q_2\) (recentered axes) & Radiation geometry & 0.0232\% \\
+\ranklink{195} & \tableicon{shape}\enspace \(\tau\) & Subjet momentum share, subjet 4 of 5 (\(k_t\)) & Subjet shape & 0.0232\% \\
+\ranklink{196} & \tableicon{tree}\enspace \(\mathcal{T}\) & Opening angle, \(k_t\) split 5 & Clustering tree & 0.0231\% \\
+\ranklink{197} & \tableicon{color}\enspace \(\vec t\) & Pull toward the next axis around \(q_1\) (exclusive axes) & Radiation geometry & 0.0231\% \\
+\ranklink{198} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (narrow, axis 1) & Incidence graph & 0.0230\% \\
+\ranklink{199} & \tableicon{shape}\enspace \(\tau\) & Leading momentum share, subjet 2 of 2 (\(k_t\)) & Subjet shape & 0.0230\% \\
+\ranklink{200} & \tableicon{color}\enspace \(\vec t\) & Second W core mass (exclusive axes) & Radiation geometry & 0.0229\% \\
+\ranklink{201} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_9\) (8 subjets) & Angular multipole & 0.0229\% \\
+\ranklink{202} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (radius 0.1), subjet 3 & Momentum flow & 0.0229\% \\
+\ranklink{203} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (wide, axis 3) & Incidence graph & 0.0228\% \\
+\ranklink{204} & \tableicon{shape}\enspace \(\tau\) & Subjettiness ratio, 8 to 6 axes (C/A) & Subjet shape & 0.0228\% \\
+\ranklink{205} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_5\) (4 subjets) & Angular multipole & 0.0227\% \\
+\ranklink{206} & \tableicon{color}\enspace \(\vec t\) & Momentum concentration around \(b\) (exclusive axes) & Radiation geometry & 0.0227\% \\
+\ranklink{207} & \tableicon{edge}\enspace \(A_{ij}\) & Isolated constituent count (\(R=0.025\)) & Angular graph & 0.0227\% \\
+\ranklink{208} & \tableicon{rest}\enspace \(d_{ij}\) & Energy concentration, subjet 1 of 3 (Durham) & Durham tree & 0.0227\% \\
+\ranklink{209} & \tableicon{fit}\enspace \(\chi^2\) & Fitted dijet mass (Durham, 4 subjets) & Decay assignment & 0.0227\% \\
+\ranklink{210} & \tableicon{color}\enspace \(\vec t\) & Pull toward the next axis around \(q_1\) (recentered axes) & Radiation geometry & 0.0226\% \\
+\ranklink{211} & \tableicon{fit}\enspace \(\chi^2\) & Fitted dijet mass (C/A, 5 subjets) & Decay assignment & 0.0226\% \\
+\ranklink{212} & \tableicon{rest}\enspace \(d_{ij}\) & Rest-energy fraction, subjet 1 of 3 (Durham) & Durham tree & 0.0226\% \\
+\ranklink{213} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 1 of 8 (Durham) & Durham tree & 0.0225\% \\
+\ranklink{214} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted neighbour count (\(R=0.4\)) & Angular graph & 0.0225\% \\
+\ranklink{215} & \tableicon{tree}\enspace \(\mathcal{T}\) & Relative transverse momentum, C/A split 4 & Clustering tree & 0.0224\% \\
+\ranklink{216} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 3 of 8 (Durham) & Durham tree & 0.0224\% \\
+\ranklink{217} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (wide, all axes) & Incidence graph & 0.0224\% \\
+\ranklink{218} & \tableicon{edge}\enspace \(A_{ij}\) & Inverse neighbourhood occupancy (\(R=0.15\)) & Angular graph & 0.0224\% \\
+\ranklink{219} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Larger bachelor--daughter mass (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0224\% \\
+\ranklink{220} & \tableicon{flow}\enspace \(\rho\) & Second momentum-share moment, subjet 3 & Momentum flow & 0.0223\% \\
+\ranklink{221} & \tableicon{flow}\enspace \(\rho\) & Rest-energy share of subjet 1 (16 subjets) & Momentum flow & 0.0222\% \\
+\ranklink{222} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 1 of 6 (Durham) & Durham tree & 0.0222\% \\
+\ranklink{223} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Smaller bachelor--daughter mass (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0222\% \\
+\ranklink{224} & \tableicon{shape}\enspace \(\tau\) & Opening angle of subjets 4 and 5 (C/A, 5 axes) & Subjet shape & 0.0221\% \\
+\ranklink{225} & \tableicon{fit}\enspace \(\chi^2\) & W share of candidate momentum (C/A, 6 subjets) & Decay assignment & 0.0221\% \\
+\ranklink{226} & \tableicon{groomed}\enspace \(\mathcal{G}\) & W splitting scale (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0221\% \\
+\ranklink{227} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 3 and 4, angular bin 2 & Gram edge count & 0.0219\% \\
+\ranklink{228} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (narrow, all axes) & Incidence graph & 0.0219\% \\
+\ranklink{229} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (Durham, 3 subjets) & Decay assignment & 0.0218\% \\
+\ranklink{230} & \tableicon{color}\enspace \(\vec t\) & Leading constituent share around \(q_1\) (recentered axes) & Radiation geometry & 0.0218\% \\
+\ranklink{231} & \tableicon{reference}\enspace \(p^\mu\) & Transverse velocity product (subjets 1,2) & Lab projection & 0.0218\% \\
+\ranklink{232} & \tableicon{partition}\enspace \(\mathcal{P}\) & Spread of assigned W masses (\(7\) subjets) & Decay partitions & 0.0217\% \\
+\ranklink{233} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (wide, all axes) & Incidence graph & 0.0216\% \\
+\ranklink{234} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 3, angular bin 2 & Gram edge count & 0.0216\% \\
+\ranklink{235} & \tableicon{color}\enspace \(\vec t\) & Pull toward the previous axis around \(b\) (exclusive axes) & Radiation geometry & 0.0215\% \\
+\ranklink{236} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_5\) (8 subjets) & Angular multipole & 0.0215\% \\
+\ranklink{237} & \tableicon{shape}\enspace \(\tau\) & Opening angle of subjets 1 and 4 (C/A, 5 axes) & Subjet shape & 0.0214\% \\
+\ranklink{238} & \tableicon{tree}\enspace \(\mathcal{T}\) & Angle at the first accepted split (\(k_t\), \(z>0.03\)) & Clustering tree & 0.0214\% \\
+\ranklink{239} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted pair spectrum, angular bin 8 & Angular graph & 0.0213\% \\
+\ranklink{240} & \tableicon{flow}\enspace \(\rho\) & Pull toward the previous subjet, subjet 3 & Momentum flow & 0.0213\% \\
+\ranklink{241} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (radius 0.15), subjet 3 & Momentum flow & 0.0213\% \\
+\ranklink{242} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted squared neighbour count (\(R=0.1\)) & Angular graph & 0.0213\% \\
+\ranklink{243} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_4\) (16 subjets) & Angular multipole & 0.0213\% \\
+\ranklink{244} & \tableicon{fit}\enspace \(\chi^2\) & W share of candidate momentum (\(k_t\), 8 subjets) & Decay assignment & 0.0212\% \\
+\ranklink{245} & \tableicon{shape}\enspace \(\tau\) & Leading momentum share, subjet 3 of 5 (\(k_t\)) & Subjet shape & 0.0212\% \\
+\ranklink{246} & \tableicon{flow}\enspace \(\rho\) & Rest-energy share of subjet 4 (8 subjets) & Momentum flow & 0.0211\% \\
+\ranklink{247} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the ring for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0211\% \\
+\ranklink{248} & \tableicon{color}\enspace \(\vec t\) & Bachelor and second W core mass (recentered axes) & Radiation geometry & 0.0211\% \\
+\ranklink{249} & \tableicon{color}\enspace \(\vec t\) & Pull toward the previous axis around \(q_1\) (recentered axes) & Radiation geometry & 0.0211\% \\
+\ranklink{250} & \tableicon{fit}\enspace \(\chi^2\) & Gap between the two best fits (Durham, 6 subjets) & Decay assignment & 0.0210\% \\
+\ranklink{251} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (4 GeV threshold), subjet 3 & Momentum flow & 0.0209\% \\
+\ranklink{252} & \tableicon{reference}\enspace \(p^\mu\) & Mixed transverse and longitudinal moment (equal weights) & Lab projection & 0.0209\% \\
+\ranklink{253} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 1 of 3 (Durham) & Durham tree & 0.0209\% \\
+\ranklink{254} & \tableicon{tree}\enspace \(\mathcal{T}\) & Opening angle, \(k_t\) split 1 & Clustering tree & 0.0209\% \\
+\ranklink{255} & \tableicon{ecf}\enspace \(e_n\) & Three-subjet energy correlation (\(\beta=2\)) & Energy correlation & 0.0209\% \\
+\ranklink{256} & \tableicon{edge}\enspace \(A_{ij}\) & Angular pair count, angular bin 5 & Angular graph & 0.0209\% \\
+\ranklink{257} & \tableicon{color}\enspace \(\vec t\) & Momentum concentration around \(b\) (recentered axes) & Radiation geometry & 0.0209\% \\
+\ranklink{258} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 2, Lorentz-product bin 4 & Gram edge count & 0.0208\% \\
+\ranklink{259} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Second-largest accepted splitting scale (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0208\% \\
+\ranklink{260} & \tableicon{color}\enspace \(\vec t\) & Second radial moment around \(q_2\) (recentered axes) & Radiation geometry & 0.0207\% \\
+\ranklink{261} & \tableicon{color}\enspace \(\vec t\) & Transverse spread in the gap for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0207\% \\
+\ranklink{262} & \tableicon{fit}\enspace \(\chi^2\) & Larger bachelor--daughter mass (Durham, 3 subjets) & Decay assignment & 0.0207\% \\
+\ranklink{263} & \tableicon{shape}\enspace \(\tau\) & Opening angle of subjets 2 and 5 (C/A, 5 axes) & Subjet shape & 0.0206\% \\
+\ranklink{264} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (wide, axis 4) & Incidence graph & 0.0206\% \\
+\ranklink{265} & \tableicon{tree}\enspace \(\mathcal{T}\) & Soft-daughter mass, C/A split 2 & Clustering tree & 0.0206\% \\
+\ranklink{266} & \tableicon{color}\enspace \(\vec t\) & Leading W core mass (recentered axes) & Radiation geometry & 0.0206\% \\
+\ranklink{267} & \tableicon{fit}\enspace \(\chi^2\) & Fitted three-subjet mass (Durham, 8 subjets) & Decay assignment & 0.0205\% \\
+\ranklink{268} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 2, Lorentz-product bin 2 & Gram edge count & 0.0205\% \\
+\ranklink{269} & \tableicon{partition}\enspace \(\mathcal{P}\) & Effective number of direct assignments (\(5\) subjets) & Decay partitions & 0.0205\% \\
+\ranklink{270} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (narrow, axis 3) & Incidence graph & 0.0204\% \\
+\ranklink{271} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 2, angular bin 3 & Gram edge count & 0.0204\% \\
+\ranklink{272} & \tableicon{color}\enspace \(\vec t\) & Leading constituent share around \(q_2\) (exclusive axes) & Radiation geometry & 0.0204\% \\
+\ranklink{273} & \tableicon{color}\enspace \(\vec t\) & Soft momentum share around \(q_2\) (exclusive axes) & Radiation geometry & 0.0204\% \\
+\ranklink{274} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (wide, axis 2) & Incidence graph & 0.0203\% \\
+\ranklink{275} & \tableicon{color}\enspace \(\vec t\) & Core multiplicity around \(q_2\) (recentered axes) & Radiation geometry & 0.0203\% \\
+\ranklink{276} & \tableicon{shape}\enspace \(\tau\) & Rapidity relative to the jet, subjet 2 of 2 (C/A) & Subjet shape & 0.0202\% \\
+\ranklink{277} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (narrow, axis 2) & Incidence graph & 0.0202\% \\
+\ranklink{278} & \tableicon{groomed}\enspace \(\mathcal{G}\) & W-candidate multiplicity (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0201\% \\
+\ranklink{279} & \tableicon{tree}\enspace \(\mathcal{T}\) & Hard-daughter mass, C/A split 6 & Clustering tree & 0.0201\% \\
+\ranklink{280} & \tableicon{partition}\enspace \(\mathcal{P}\) & Most strongly weighted W mass (\(7\) subjets) & Decay partitions & 0.0201\% \\
+\ranklink{281} & \tableicon{shape}\enspace \(\tau\) & 2-axis subjettiness, \(\beta=1\) (C/A) & Subjet shape & 0.0201\% \\
+\ranklink{282} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (wide, axis 1) & Incidence graph & 0.0200\% \\
+\ranklink{283} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the ring for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0200\% \\
+\ranklink{284} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (2 GeV threshold), subjet 3 & Momentum flow & 0.0199\% \\
+\ranklink{285} & \tableicon{shape}\enspace \(\tau\) & Subjet width, subjet 3 of 5 (C/A) & Subjet shape & 0.0199\% \\
+\ranklink{286} & \tableicon{color}\enspace \(\vec t\) & Pull toward the previous axis around \(q_2\) (exclusive axes) & Radiation geometry & 0.0199\% \\
+\ranklink{287} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse triangle area factor (subjets 1,2,3) & Lab projection & 0.0198\% \\
+\ranklink{288} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the ring for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0198\% \\
+\ranklink{289} & \tableicon{reference}\enspace \(p^\mu\) & Longitudinal velocity difference (subjets 2,3) & Lab projection & 0.0198\% \\
+\ranklink{290} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 2 of 6 (Durham) & Durham tree & 0.0198\% \\
+\ranklink{291} & \tableicon{tree}\enspace \(\mathcal{T}\) & Soft-daughter multiplicity, \(k_t\) split 1 & Clustering tree & 0.0198\% \\
+\ranklink{292} & \tableicon{shape}\enspace \(\tau\) & Invariant mass of subjets 1 and 5 (\(k_t\), 5 axes) & Subjet shape & 0.0198\% \\
+\ranklink{293} & \tableicon{rest}\enspace \(d_{ij}\) & Mass-to-energy ratio, subjet 2 of 8 (Durham) & Durham tree & 0.0198\% \\
+\ranklink{294} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the gap for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0197\% \\
+\ranklink{295} & \tableicon{partition}\enspace \(\mathcal{P}\) & Effective number of direct assignments (\(7\) subjets) & Decay partitions & 0.0197\% \\
+\ranklink{296} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 3, angular bin 1 & Gram edge count & 0.0197\% \\
+\ranklink{297} & \tableicon{shape}\enspace \(\tau\) & Rapidity relative to the jet, subjet 2 of 3 (\(k_t\)) & Subjet shape & 0.0197\% \\
+\ranklink{298} & \tableicon{shape}\enspace \(\tau\) & Momentum concentration, subjet 3 of 5 (C/A) & Subjet shape & 0.0196\% \\
+\ranklink{299} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the gap for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0196\% \\
+\ranklink{300} & \tableicon{shape}\enspace \(\tau\) & Rapidity relative to the jet, subjet 4 of 5 (\(k_t\)) & Subjet shape & 0.0196\% \\
+\ranklink{301} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (wide, axis 1) & Incidence graph & 0.0195\% \\
+\ranklink{302} & \tableicon{rest}\enspace \(d_{ij}\) & Energy concentration, subjet 2 of 4 (Durham) & Durham tree & 0.0195\% \\
+\ranklink{303} & \tableicon{color}\enspace \(\vec t\) & Second radial moment around \(q_2\) (exclusive axes) & Radiation geometry & 0.0195\% \\
+\ranklink{304} & \tableicon{flow}\enspace \(\rho\) & Third momentum-share moment, subjet 2 & Momentum flow & 0.0193\% \\
+\ranklink{305} & \tableicon{rest}\enspace \(d_{ij}\) & Leading energy share, subjet 3 of 4 (Durham) & Durham tree & 0.0193\% \\
+\ranklink{306} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (wide, axis 4) & Incidence graph & 0.0193\% \\
+\ranklink{307} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 3, Lorentz-product bin 3 & Gram edge count & 0.0192\% \\
+\ranklink{308} & \tableicon{color}\enspace \(\vec t\) & Pull toward the next axis around \(q_2\) (recentered axes) & Radiation geometry & 0.0192\% \\
+\ranklink{309} & \tableicon{tree}\enspace \(\mathcal{T}\) & Hard-daughter mass, \(k_t\) split 3 & Clustering tree & 0.0191\% \\
+\ranklink{310} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 2, angular bin 1 & Gram edge count & 0.0191\% \\
+\ranklink{311} & \tableicon{rest}\enspace \(d_{ij}\) & Subjet mass, subjet 3 of 3 (Durham) & Durham tree & 0.0191\% \\
+\ranklink{312} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 4, angular bin 2 & Gram edge count & 0.0190\% \\
+\ranklink{313} & \tableicon{partition}\enspace \(\mathcal{P}\) & Most strongly weighted W mass (\(5\) subjets) & Decay partitions & 0.0190\% \\
+\ranklink{314} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 1, Lorentz-product bin 3 & Gram edge count & 0.0189\% \\
+\ranklink{315} & \tableicon{flow}\enspace \(\rho\) & Azimuthal pull, subjet 2 & Momentum flow & 0.0189\% \\
+\ranklink{316} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the ring for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0189\% \\
+\ranklink{317} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 3, angular bin 0 & Gram edge count & 0.0188\% \\
+\ranklink{318} & \tableicon{partition}\enspace \(\mathcal{P}\) & Mean assigned W mass (\(7\) subjets) & Decay partitions & 0.0188\% \\
+\ranklink{319} & \tableicon{color}\enspace \(\vec t\) & Displacement from the gap midpoint for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0188\% \\
+\ranklink{320} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse triangle area factor (subjets 1,2,4) & Lab projection & 0.0188\% \\
+\ranklink{321} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted transverse area (subjets 1,2) & Lab projection & 0.0188\% \\
+\ranklink{322} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (narrow, axis 3) & Incidence graph & 0.0187\% \\
+\ranklink{323} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_8\) (16 subjets) & Angular multipole & 0.0187\% \\
+\ranklink{324} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 3, Lorentz-product bin 4 & Gram edge count & 0.0187\% \\
+\ranklink{325} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse speed (energy weights) & Lab projection & 0.0186\% \\
+\ranklink{326} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 1, angular bin 3 & Gram edge count & 0.0186\% \\
+\ranklink{327} & \tableicon{reference}\enspace \(p^\mu\) & Energy-sharing asymmetry (subjets 3,4) & Lab projection & 0.0186\% \\
+\ranklink{328} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Softer groomed daughter mass (\(z_{\rm cut}=0.05,\ \beta=0\)) & Groomed tree & 0.0185\% \\
+\ranklink{329} & \tableicon{rest}\enspace \(d_{ij}\) & Scale of the last merge, subjet 1 of 3 (Durham) & Durham tree & 0.0184\% \\
+\ranklink{330} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 3, Lorentz-product bin 4 & Gram edge count & 0.0184\% \\
+\ranklink{331} & \tableicon{shape}\enspace \(\tau\) & Azimuth relative to the jet, subjet 2 of 5 (\(k_t\)) & Subjet shape & 0.0184\% \\
+\ranklink{332} & \tableicon{rest}\enspace \(d_{ij}\) & Energy concentration, subjet 1 of 4 (Durham) & Durham tree & 0.0184\% \\
+\ranklink{333} & \tableicon{color}\enspace \(\vec t\) & Pull toward the next axis around \(b\) (exclusive axes) & Radiation geometry & 0.0183\% \\
+\ranklink{334} & \tableicon{color}\enspace \(\vec t\) & Pull toward the next axis around \(q_2\) (exclusive axes) & Radiation geometry & 0.0183\% \\
+\ranklink{335} & \tableicon{shape}\enspace \(\tau\) & Subjet width, subjet 3 of 5 (\(k_t\)) & Subjet shape & 0.0183\% \\
+\ranklink{336} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_7\) (4 subjets) & Angular multipole & 0.0183\% \\
+\ranklink{337} & \tableicon{reference}\enspace \(p^\mu\) & Longitudinal velocity difference (subjets 3,4) & Lab projection & 0.0182\% \\
+\ranklink{338} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse triangle area factor (subjets 1,3,4) & Lab projection & 0.0182\% \\
+\ranklink{339} & \tableicon{groomed}\enspace \(\mathcal{G}\) & W momentum sharing (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0182\% \\
+\ranklink{340} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 3, angular bin 0 & Gram edge count & 0.0182\% \\
+\ranklink{341} & \tableicon{color}\enspace \(\vec t\) & Leading constituent share around \(b\) (exclusive axes) & Radiation geometry & 0.0182\% \\
+\ranklink{342} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (wide, axis 3) & Incidence graph & 0.0181\% \\
+\ranklink{343} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 1, angular bin 6 & Gram edge count & 0.0181\% \\
+\ranklink{344} & \tableicon{color}\enspace \(\vec t\) & Radial width around \(b\) (recentered axes) & Radiation geometry & 0.0180\% \\
+\ranklink{345} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the gap for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0180\% \\
+\ranklink{346} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (2 GeV threshold), subjet 2 & Momentum flow & 0.0180\% \\
+\ranklink{347} & \tableicon{reference}\enspace \(p^\mu\) & Longitudinal velocity difference (subjets 1,3) & Lab projection & 0.0180\% \\
+\ranklink{348} & \tableicon{color}\enspace \(\vec t\) & Pull toward the previous axis around \(q_1\) (exclusive axes) & Radiation geometry & 0.0180\% \\
+\ranklink{349} & \tableicon{color}\enspace \(\vec t\) & Second radial moment around \(b\) (exclusive axes) & Radiation geometry & 0.0179\% \\
+\ranklink{350} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted squared triple product (subjets 1,2,4) & Lab projection & 0.0179\% \\
+\ranklink{351} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (wide, axis 2) & Incidence graph & 0.0179\% \\
+\ranklink{352} & \tableicon{color}\enspace \(\vec t\) & Core multiplicity around \(b\) (recentered axes) & Radiation geometry & 0.0179\% \\
+\ranklink{353} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse triangle area factor (subjets 2,3,4) & Lab projection & 0.0178\% \\
+\ranklink{354} & \tableicon{reference}\enspace \(p^\mu\) & Longitudinal velocity difference (subjets 1,4) & Lab projection & 0.0178\% \\
+\ranklink{355} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 4, angular bin 6 & Gram edge count & 0.0178\% \\
+\ranklink{356} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (\(k_t\), 6 subjets) & Decay assignment & 0.0178\% \\
+\ranklink{357} & \tableicon{color}\enspace \(\vec t\) & Bachelor core mass (exclusive axes) & Radiation geometry & 0.0178\% \\
+\ranklink{358} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 3 and 4, angular bin 4 & Gram edge count & 0.0178\% \\
+\ranklink{359} & \tableicon{rest}\enspace \(d_{ij}\) & Constituent count, subjet 1 of 3 (Durham) & Durham tree & 0.0178\% \\
+\ranklink{360} & \tableicon{color}\enspace \(\vec t\) & Transverse spread in the gap for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0178\% \\
+\ranklink{361} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the ring for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0177\% \\
+\ranklink{362} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 3 and 4, angular bin 3 & Gram edge count & 0.0177\% \\
+\ranklink{363} & \tableicon{color}\enspace \(\vec t\) & Pull toward the next axis around \(b\) (recentered axes) & Radiation geometry & 0.0177\% \\
+\ranklink{364} & \tableicon{reference}\enspace \(p^\mu\) & Energy-sharing asymmetry (subjets 2,4) & Lab projection & 0.0177\% \\
+\ranklink{365} & \tableicon{fit}\enspace \(\chi^2\) & Helicity-angle mass estimator (Durham, 3 subjets) & Decay assignment & 0.0177\% \\
+\ranklink{366} & \tableicon{color}\enspace \(\vec t\) & Transverse spread in the gap for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0177\% \\
+\ranklink{367} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (Durham, 6 subjets) & Decay assignment & 0.0177\% \\
+\ranklink{368} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity difference (subjets 2,4) & Lab projection & 0.0177\% \\
+\ranklink{369} & \tableicon{fit}\enspace \(\chi^2\) & Fitted dijet mass (C/A, 4 subjets) & Decay assignment & 0.0175\% \\
+\ranklink{370} & \tableicon{fit}\enspace \(\chi^2\) & W share of jet rest energy (Durham, 8 subjets) & Decay assignment & 0.0175\% \\
+\ranklink{371} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted squared triple product (subjets 1,2,3) & Lab projection & 0.0175\% \\
+\ranklink{372} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (Durham, 4 subjets) & Decay assignment & 0.0175\% \\
+\ranklink{373} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (radius 0.25), subjet 2 & Momentum flow & 0.0174\% \\
+\ranklink{374} & \tableicon{ecf}\enspace \(e_n\) & Closest pair in subjet triplets (\(\beta=1\)) & Energy correlation & 0.0174\% \\
+\ranklink{375} & \tableicon{tree}\enspace \(\mathcal{T}\) & Signed azimuthal difference, \(k_t\) split 6 & Clustering tree & 0.0174\% \\
+\ranklink{376} & \tableicon{shape}\enspace \(\tau\) & Momentum concentration, subjet 3 of 3 (\(k_t\)) & Subjet shape & 0.0174\% \\
+\ranklink{377} & \tableicon{color}\enspace \(\vec t\) & Radial width around \(q_2\) (exclusive axes) & Radiation geometry & 0.0174\% \\
+\ranklink{378} & \tableicon{rest}\enspace \(d_{ij}\) & Subjet mass, subjet 3 of 6 (Durham) & Durham tree & 0.0174\% \\
+\ranklink{379} & \tableicon{rest}\enspace \(d_{ij}\) & Next Durham merging scale (4 subjets) & Durham tree & 0.0174\% \\
+\ranklink{380} & \tableicon{rest}\enspace \(d_{ij}\) & Next Durham merging scale (3 subjets) & Durham tree & 0.0174\% \\
+\ranklink{381} & \tableicon{color}\enspace \(\vec t\) & Core multiplicity around \(b\) (exclusive axes) & Radiation geometry & 0.0173\% \\
+\ranklink{382} & \tableicon{rest}\enspace \(d_{ij}\) & Energy concentration, subjet 3 of 6 (Durham) & Durham tree & 0.0173\% \\
+\ranklink{383} & \tableicon{fit}\enspace \(\chi^2\) & Fitted dijet mass (\(k_t\), 5 subjets) & Decay assignment & 0.0173\% \\
+\ranklink{384} & \tableicon{color}\enspace \(\vec t\) & Transverse spread in the gap for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0172\% \\
+\ranklink{385} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (wide, axis 1) & Incidence graph & 0.0172\% \\
+\ranklink{386} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 1, angular bin 3 & Gram edge count & 0.0172\% \\
+\ranklink{387} & \tableicon{rest}\enspace \(d_{ij}\) & Subjet mass, subjet 1 of 4 (Durham) & Durham tree & 0.0172\% \\
+\ranklink{388} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Retained transverse momentum (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0171\% \\
+\ranklink{389} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (wide, axis 4) & Incidence graph & 0.0171\% \\
+\ranklink{390} & \tableicon{color}\enspace \(\vec t\) & Constituent multiplicity around \(q_1\) (recentered axes) & Radiation geometry & 0.0171\% \\
+\ranklink{391} & \tableicon{color}\enspace \(\vec t\) & Leading constituent share around \(b\) (recentered axes) & Radiation geometry & 0.0169\% \\
+\ranklink{392} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (narrow, axis 1) & Incidence graph & 0.0168\% \\
+\ranklink{393} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (wide, all axes) & Incidence graph & 0.0168\% \\
+\ranklink{394} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (wide, axis 2) & Incidence graph & 0.0168\% \\
+\ranklink{395} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 3, Lorentz-product bin 5 & Gram edge count & 0.0168\% \\
+\ranklink{396} & \tableicon{tree}\enspace \(\mathcal{T}\) & Parent momentum share, C/A split 5 & Clustering tree & 0.0168\% \\
+\ranklink{397} & \tableicon{flow}\enspace \(\rho\) & Half-power angular width, subjet 3 & Momentum flow & 0.0168\% \\
+\ranklink{398} & \tableicon{fit}\enspace \(\chi^2\) & Smaller bachelor--daughter mass (C/A, 4 subjets) & Decay assignment & 0.0168\% \\
+\ranklink{399} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (narrow, axis 1) & Incidence graph & 0.0167\% \\
+\ranklink{400} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (16 GeV threshold), subjet 3 & Momentum flow & 0.0167\% \\
+\ranklink{401} & \tableicon{reference}\enspace \(p^\mu\) & Longitudinal velocity difference (subjets 2,4) & Lab projection & 0.0167\% \\
+\ranklink{402} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (narrow, axis 2) & Incidence graph & 0.0167\% \\
+\ranklink{403} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted transverse area (subjets 1,3) & Lab projection & 0.0167\% \\
+\ranklink{404} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity triple product (subjets 1,2,4) & Lab projection & 0.0166\% \\
+\ranklink{405} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (wide, axis 1) & Incidence graph & 0.0166\% \\
+\ranklink{406} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (narrow, axis 3) & Incidence graph & 0.0165\% \\
+\ranklink{407} & \tableicon{color}\enspace \(\vec t\) & Core momentum share around \(q_2\) (recentered axes) & Radiation geometry & 0.0165\% \\
+\ranklink{408} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 1, angular bin 5 & Gram edge count & 0.0165\% \\
+\ranklink{409} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 2, angular bin 6 & Gram edge count & 0.0165\% \\
+\ranklink{410} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (narrow, axis 1) & Incidence graph & 0.0165\% \\
+\ranklink{411} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted squared neighbour count (\(R=0.4\)) & Angular graph & 0.0165\% \\
+\ranklink{412} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (narrow, axis 4) & Incidence graph & 0.0165\% \\
+\ranklink{413} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (wide, axis 2) & Incidence graph & 0.0164\% \\
+\ranklink{414} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (narrow, axis 4) & Incidence graph & 0.0164\% \\
+\ranklink{415} & \tableicon{color}\enspace \(\vec t\) & Transverse spread in the gap for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0164\% \\
+\ranklink{416} & \tableicon{color}\enspace \(\vec t\) & Momentum concentration around \(q_1\) (exclusive axes) & Radiation geometry & 0.0163\% \\
+\ranklink{417} & \tableicon{fit}\enspace \(\chi^2\) & W share of candidate momentum (C/A, 4 subjets) & Decay assignment & 0.0163\% \\
+\ranklink{418} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (narrow, all axes) & Incidence graph & 0.0162\% \\
+\ranklink{419} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (narrow, axis 1) & Incidence graph & 0.0162\% \\
+\ranklink{420} & \tableicon{reference}\enspace \(p^\mu\) & Fourth transverse area moment (energy weights) & Lab projection & 0.0162\% \\
+\ranklink{421} & \tableicon{color}\enspace \(\vec t\) & Displacement from the gap midpoint for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0162\% \\
+\ranklink{422} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Larger bachelor--daughter mass (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0162\% \\
+\ranklink{423} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (radius 0.025), subjet 1 & Momentum flow & 0.0162\% \\
+\ranklink{424} & \tableicon{color}\enspace \(\vec t\) & Leading constituent share around \(q_1\) (exclusive axes) & Radiation geometry & 0.0162\% \\
+\ranklink{425} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (wide, axis 3) & Incidence graph & 0.0161\% \\
+\ranklink{426} & \tableicon{color}\enspace \(\vec t\) & Pull toward the previous axis around \(b\) (recentered axes) & Radiation geometry & 0.0161\% \\
+\ranklink{427} & \tableicon{color}\enspace \(\vec t\) & Soft momentum share around \(b\) (exclusive axes) & Radiation geometry & 0.0161\% \\
+\ranklink{428} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 3 and 4, angular bin 6 & Gram edge count & 0.0161\% \\
+\ranklink{429} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (wide, axis 1) & Incidence graph & 0.0161\% \\
+\ranklink{430} & \tableicon{fox}\enspace \(P_\ell\) & Fox--Wolfram moment \(H_3\) (4 subjets) & Angular multipole & 0.0161\% \\
+\ranklink{431} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 2, Lorentz-product bin 4 & Gram edge count & 0.0161\% \\
+\ranklink{432} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted transverse area (subjets 2,4) & Lab projection & 0.0161\% \\
+\ranklink{433} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Bachelor multiplicity (\(z_{\rm cut}=0.12,\ \beta=0\)) & Groomed tree & 0.0160\% \\
+\ranklink{434} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 2, angular bin 4 & Gram edge count & 0.0160\% \\
+\ranklink{435} & \tableicon{color}\enspace \(\vec t\) & Displacement from the gap midpoint for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0160\% \\
+\ranklink{436} & \tableicon{sheaf}\enspace \(\nabla\) & Concentration of assigned energy (narrow, axis 2) & Incidence graph & 0.0160\% \\
+\ranklink{437} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (narrow, axis 4) & Incidence graph & 0.0160\% \\
+\ranklink{438} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (wide, axis 3) & Incidence graph & 0.0160\% \\
+\ranklink{439} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (narrow, axis 4) & Incidence graph & 0.0160\% \\
+\ranklink{440} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse area (subjets 2,4) & Lab projection & 0.0159\% \\
+\ranklink{441} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 3, Lorentz-product bin 2 & Gram edge count & 0.0159\% \\
+\ranklink{442} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (wide, axis 2) & Incidence graph & 0.0159\% \\
+\ranklink{443} & \tableicon{shape}\enspace \(\tau\) & 6-axis subjettiness, \(\beta=1\) (\(k_t\)) & Subjet shape & 0.0159\% \\
+\ranklink{444} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Top-candidate momentum share (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0159\% \\
+\ranklink{445} & \tableicon{reference}\enspace \(p^\mu\) & Energy share of subjet 2 & Lab projection & 0.0158\% \\
+\ranklink{446} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity difference (subjets 3,4) & Lab projection & 0.0158\% \\
+\ranklink{447} & \tableicon{color}\enspace \(\vec t\) & Soft momentum share around \(q_1\) (exclusive axes) & Radiation geometry & 0.0157\% \\
+\ranklink{448} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (wide, axis 2) & Incidence graph & 0.0157\% \\
+\ranklink{449} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity difference (subjets 1,4) & Lab projection & 0.0157\% \\
+\ranklink{450} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse area (subjets 1,3) & Lab projection & 0.0156\% \\
+\ranklink{451} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted transverse area (subjets 3,4) & Lab projection & 0.0156\% \\
+\ranklink{452} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse area (subjets 1,2) & Lab projection & 0.0156\% \\
+\ranklink{453} & \tableicon{color}\enspace \(\vec t\) & Momentum share around \(q_2\) (exclusive axes) & Radiation geometry & 0.0156\% \\
+\ranklink{454} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 2, Lorentz-product bin 3 & Gram edge count & 0.0155\% \\
+\ranklink{455} & \tableicon{reference}\enspace \(p^\mu\) & Energy-sharing asymmetry (subjets 2,3) & Lab projection & 0.0155\% \\
+\ranklink{456} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 4, angular bin 5 & Gram edge count & 0.0155\% \\
+\ranklink{457} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted neighbour count (\(R=0.1\)) & Angular graph & 0.0154\% \\
+\ranklink{458} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (narrow, axis 2) & Incidence graph & 0.0154\% \\
+\ranklink{459} & \tableicon{color}\enspace \(\vec t\) & Leading W core mass (exclusive axes) & Radiation geometry & 0.0154\% \\
+\ranklink{460} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 2, Lorentz-product bin 1 & Gram edge count & 0.0154\% \\
+\ranklink{461} & \tableicon{ecf}\enspace \(e_n\) & Ratio of quartet and triplet minimum-angle sums (\(\beta=0.5\)) & Energy correlation & 0.0154\% \\
+\ranklink{462} & \tableicon{groomed}\enspace \(\mathcal{G}\) & Summed nested resonance support (\(z_{\rm cut}=0.05,\ \beta=1\)) & Groomed tree & 0.0153\% \\
+\ranklink{463} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (narrow, axis 3) & Incidence graph & 0.0153\% \\
+\ranklink{464} & \tableicon{partition}\enspace \(\mathcal{P}\) & Spread of assigned W masses (\(5\) subjets) & Decay partitions & 0.0153\% \\
+\ranklink{465} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the gap for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0153\% \\
+\ranklink{466} & \tableicon{color}\enspace \(\vec t\) & Transverse spread in the gap for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0152\% \\
+\ranklink{467} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 3, Lorentz-product bin 2 & Gram edge count & 0.0152\% \\
+\ranklink{468} & \tableicon{color}\enspace \(\vec t\) & Soft momentum share around \(q_1\) (recentered axes) & Radiation geometry & 0.0152\% \\
+\ranklink{469} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (wide, axis 3) & Incidence graph & 0.0152\% \\
+\ranklink{470} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (wide, axis 4) & Incidence graph & 0.0152\% \\
+\ranklink{471} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 3, angular bin 3 & Gram edge count & 0.0151\% \\
+\ranklink{472} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (narrow, all axes) & Incidence graph & 0.0151\% \\
+\ranklink{473} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (narrow, axis 1) & Incidence graph & 0.0151\% \\
+\ranklink{474} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 3, Lorentz-product bin 3 & Gram edge count & 0.0151\% \\
+\ranklink{475} & \tableicon{reference}\enspace \(p^\mu\) & Energy share of subjet 3 & Lab projection & 0.0151\% \\
+\ranklink{476} & \tableicon{color}\enspace \(\vec t\) & Momentum share around \(q_2\) (recentered axes) & Radiation geometry & 0.0151\% \\
+\ranklink{477} & \tableicon{shape}\enspace \(\tau\) & Constituent count, subjet 2 of 2 (\(k_t\)) & Subjet shape & 0.0150\% \\
+\ranklink{478} & \tableicon{reference}\enspace \(p^\mu\) & Energy share of subjet 4 & Lab projection & 0.0150\% \\
+\ranklink{479} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 3, angular bin 0 & Gram edge count & 0.0150\% \\
+\ranklink{480} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (narrow, axis 4) & Incidence graph & 0.0150\% \\
+\ranklink{481} & \tableicon{color}\enspace \(\vec t\) & Gap multiplicity for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0150\% \\
+\ranklink{482} & \tableicon{ecf}\enspace \(e_n\) & Three-subjet energy correlation (\(\beta=1\)) & Energy correlation & 0.0150\% \\
+\ranklink{483} & \tableicon{sheaf}\enspace \(\nabla\) & Oriented area of the two tangent vectors (narrow, axis 2) & Incidence graph & 0.0150\% \\
+\ranklink{484} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the gap for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0149\% \\
+\ranklink{485} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 3, Lorentz-product bin 3 & Gram edge count & 0.0149\% \\
+\ranklink{486} & \tableicon{tree}\enspace \(\mathcal{T}\) & Mass at the first accepted split (C/A, \(z>0.25\)) & Clustering tree & 0.0149\% \\
+\ranklink{487} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse area (subjets 2,3) & Lab projection & 0.0148\% \\
+\ranklink{488} & \tableicon{reference}\enspace \(p^\mu\) & Transverse velocity product (subjets 1,3) & Lab projection & 0.0148\% \\
+\ranklink{489} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted squared triple product (subjets 1,3,4) & Lab projection & 0.0148\% \\
+\ranklink{490} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse area (subjets 1,4) & Lab projection & 0.0148\% \\
+\ranklink{491} & \tableicon{color}\enspace \(\vec t\) & Momentum share in the gap for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0147\% \\
+\ranklink{492} & \tableicon{color}\enspace \(\vec t\) & Displacement from the gap midpoint for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0146\% \\
+\ranklink{493} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (narrow, axis 3) & Incidence graph & 0.0146\% \\
+\ranklink{494} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 2, angular bin 5 & Gram edge count & 0.0146\% \\
+\ranklink{495} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity difference (subjets 1,3) & Lab projection & 0.0146\% \\
+\ranklink{496} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (narrow, all axes) & Incidence graph & 0.0146\% \\
+\ranklink{497} & \tableicon{color}\enspace \(\vec t\) & Pair antenna moment for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0145\% \\
+\ranklink{498} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (wide, axis 2) & Incidence graph & 0.0145\% \\
+\ranklink{499} & \tableicon{color}\enspace \(\vec t\) & Displacement from the gap midpoint for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0145\% \\
+\ranklink{500} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 2, angular bin 2 & Gram edge count & 0.0145\% \\
+\ranklink{501} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted transverse area (subjets 1,4) & Lab projection & 0.0145\% \\
+\ranklink{502} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 3, angular bin 4 & Gram edge count & 0.0145\% \\
+\ranklink{503} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity difference (subjets 2,3) & Lab projection & 0.0145\% \\
+\ranklink{504} & \tableicon{color}\enspace \(\vec t\) & Soft momentum share around \(b\) (recentered axes) & Radiation geometry & 0.0144\% \\
+\ranklink{505} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (wide, axis 3) & Incidence graph & 0.0144\% \\
+\ranklink{506} & \tableicon{color}\enspace \(\vec t\) & Core multiplicity around \(q_1\) (exclusive axes) & Radiation geometry & 0.0143\% \\
+\ranklink{507} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 4, angular bin 0 & Gram edge count & 0.0143\% \\
+\ranklink{508} & \tableicon{sheaf}\enspace \(\nabla\) & Anisotropy of the tangent-plane spread (narrow, axis 2) & Incidence graph & 0.0143\% \\
+\ranklink{509} & \tableicon{color}\enspace \(\vec t\) & Second radial moment around \(b\) (recentered axes) & Radiation geometry & 0.0142\% \\
+\ranklink{510} & \tableicon{color}\enspace \(\vec t\) & Displacement from the gap midpoint for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0141\% \\
+\ranklink{511} & \tableicon{reference}\enspace \(p^\mu\) & Second longitudinal moment (equal weights) & Lab projection & 0.0141\% \\
+\ranklink{512} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (narrow, axis 3) & Incidence graph & 0.0141\% \\
+\ranklink{513} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 3, angular bin 5 & Gram edge count & 0.0141\% \\
+\ranklink{514} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted transverse area (subjets 2,3) & Lab projection & 0.0141\% \\
+\ranklink{515} & \tableicon{shape}\enspace \(\tau\) & 2-axis subjettiness, \(\beta=1/2\) (C/A) & Subjet shape & 0.0140\% \\
+\ranklink{516} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (wide, axis 4) & Incidence graph & 0.0140\% \\
+\ranklink{517} & \tableicon{shape}\enspace \(\tau\) & Constituent count, subjet 1 of 2 (\(k_t\)) & Subjet shape & 0.0140\% \\
+\ranklink{518} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (narrow, axis 3) & Incidence graph & 0.0139\% \\
+\ranklink{519} & \tableicon{color}\enspace \(\vec t\) & Ring multiplicity for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0139\% \\
+\ranklink{520} & \tableicon{color}\enspace \(\vec t\) & Antenna moment relative to the opposite axis for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0138\% \\
+\ranklink{521} & \tableicon{edge}\enspace \(A_{ij}\) & Momentum-weighted pair spectrum, angular bin 13 & Angular graph & 0.0138\% \\
+\ranklink{522} & \tableicon{color}\enspace \(\vec t\) & Pair antenna moment for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0138\% \\
+\ranklink{523} & \tableicon{color}\enspace \(\vec t\) & Core momentum share around \(q_2\) (exclusive axes) & Radiation geometry & 0.0138\% \\
+\ranklink{524} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 4, angular bin 4 & Gram edge count & 0.0138\% \\
+\ranklink{525} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 1, Lorentz-product bin 2 & Gram edge count & 0.0137\% \\
+\ranklink{526} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (narrow, axis 3) & Incidence graph & 0.0137\% \\
+\ranklink{527} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (narrow, axis 4) & Incidence graph & 0.0136\% \\
+\ranklink{528} & \tableicon{sheaf}\enspace \(\nabla\) & Assigned energy fraction (narrow, all axes) & Incidence graph & 0.0136\% \\
+\ranklink{529} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (narrow, axis 2) & Incidence graph & 0.0136\% \\
+\ranklink{530} & \tableicon{reference}\enspace \(p^\mu\) & Longitudinal momentum divided by energy & Lab projection & 0.0136\% \\
+\ranklink{531} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 4, angular bin 4 & Gram edge count & 0.0136\% \\
+\ranklink{532} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 2, angular bin 5 & Gram edge count & 0.0136\% \\
+\ranklink{533} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (wide, axis 3) & Incidence graph & 0.0135\% \\
+\ranklink{534} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 3, Lorentz-product bin 1 & Gram edge count & 0.0135\% \\
+\ranklink{535} & \tableicon{color}\enspace \(\vec t\) & Bachelor and second W core mass (exclusive axes) & Radiation geometry & 0.0135\% \\
+\ranklink{536} & \tableicon{reference}\enspace \(p^\mu\) & Concentration of constituent energy & Lab projection & 0.0135\% \\
+\ranklink{537} & \tableicon{color}\enspace \(\vec t\) & Antenna moment relative to the opposite axis for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0135\% \\
+\ranklink{538} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (wide, axis 4) & Incidence graph & 0.0135\% \\
+\ranklink{539} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 1, angular bin 0 & Gram edge count & 0.0134\% \\
+\ranklink{540} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 4, angular bin 3 & Gram edge count & 0.0134\% \\
+\ranklink{541} & \tableicon{reference}\enspace \(p^\mu\) & Transverse velocity product (subjets 1,4) & Lab projection & 0.0134\% \\
+\ranklink{542} & \tableicon{tree}\enspace \(\mathcal{T}\) & Angle at the first accepted split (\(k_t\), \(z>0.25\)) & Clustering tree & 0.0134\% \\
+\ranklink{543} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 3, Lorentz-product bin 2 & Gram edge count & 0.0134\% \\
+\ranklink{544} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (wide, axis 4) & Incidence graph & 0.0134\% \\
+\ranklink{545} & \tableicon{color}\enspace \(\vec t\) & Radial width around \(q_1\) (recentered axes) & Radiation geometry & 0.0134\% \\
+\ranklink{546} & \tableicon{reference}\enspace \(p^\mu\) & Energy-sharing asymmetry (subjets 1,4) & Lab projection & 0.0134\% \\
+\ranklink{547} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse area (subjets 3,4) & Lab projection & 0.0133\% \\
+\ranklink{548} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity triple product (subjets 1,3,4) & Lab projection & 0.0133\% \\
+\ranklink{549} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (narrow, axis 1) & Incidence graph & 0.0133\% \\
+\ranklink{550} & \tableicon{reference}\enspace \(p^\mu\) & Energy-weighted squared triple product (subjets 2,3,4) & Lab projection & 0.0133\% \\
+\ranklink{551} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (narrow, axis 1) & Incidence graph & 0.0132\% \\
+\ranklink{552} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 3, angular bin 4 & Gram edge count & 0.0132\% \\
+\ranklink{553} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (wide, axis 2) & Incidence graph & 0.0132\% \\
+\ranklink{554} & \tableicon{color}\enspace \(\vec t\) & Core momentum share around \(b\) (recentered axes) & Radiation geometry & 0.0132\% \\
+\ranklink{555} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 4, angular bin 4 & Gram edge count & 0.0132\% \\
+\ranklink{556} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (wide, axis 1) & Incidence graph & 0.0132\% \\
+\ranklink{557} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 3, angular bin 4 & Gram edge count & 0.0131\% \\
+\ranklink{558} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (wide, axis 1) & Incidence graph & 0.0131\% \\
+\ranklink{559} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (narrow, axis 4) & Incidence graph & 0.0131\% \\
+\ranklink{560} & \tableicon{color}\enspace \(\vec t\) & Gap multiplicity for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0130\% \\
+\ranklink{561} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 3, angular bin 4 & Gram edge count & 0.0130\% \\
+\ranklink{562} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 4, angular bin 6 & Gram edge count & 0.0130\% \\
+\ranklink{563} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 3 and 4, angular bin 1 & Gram edge count & 0.0130\% \\
+\ranklink{564} & \tableicon{edge}\enspace \(A_{ij}\) & Isolated constituent count (\(R=0.01\)) & Angular graph & 0.0130\% \\
+\ranklink{565} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (narrow, axis 4) & Incidence graph & 0.0130\% \\
+\ranklink{566} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 2, angular bin 4 & Gram edge count & 0.0130\% \\
+\ranklink{567} & \tableicon{color}\enspace \(\vec t\) & Three-core momentum share (recentered axes) & Radiation geometry & 0.0130\% \\
+\ranklink{568} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 2, angular bin 0 & Gram edge count & 0.0130\% \\
+\ranklink{569} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (wide, axis 4) & Incidence graph & 0.0129\% \\
+\ranklink{570} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 1, Lorentz-product bin 2 & Gram edge count & 0.0129\% \\
+\ranklink{571} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity triple product (subjets 2,3,4) & Lab projection & 0.0129\% \\
+\ranklink{572} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 3, Lorentz-product bin 3 & Gram edge count & 0.0129\% \\
+\ranklink{573} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 1, angular bin 4 & Gram edge count & 0.0128\% \\
+\ranklink{574} & \tableicon{shape}\enspace \(\tau\) & Constituent count, subjet 1 of 3 (C/A) & Subjet shape & 0.0128\% \\
+\ranklink{575} & \tableicon{color}\enspace \(\vec t\) & Antenna moment relative to the opposite axis for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0128\% \\
+\ranklink{576} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 3, Lorentz-product bin 1 & Gram edge count & 0.0127\% \\
+\ranklink{577} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (wide, axis 2) & Incidence graph & 0.0127\% \\
+\ranklink{578} & \tableicon{color}\enspace \(\vec t\) & Antenna moment relative to the opposite axis for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0127\% \\
+\ranklink{579} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (wide, axis 1) & Incidence graph & 0.0127\% \\
+\ranklink{580} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (wide, axis 2) & Incidence graph & 0.0127\% \\
+\ranklink{581} & \tableicon{color}\enspace \(\vec t\) & Momentum share around \(b\) (recentered axes) & Radiation geometry & 0.0126\% \\
+\ranklink{582} & \tableicon{sheaf}\enspace \(\nabla\) & Energy fraction inside the angular core (wide, all axes) & Incidence graph & 0.0126\% \\
+\ranklink{583} & \tableicon{color}\enspace \(\vec t\) & Soft constituent count around \(q_2\) (recentered axes) & Radiation geometry & 0.0126\% \\
+\ranklink{584} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (wide, axis 3) & Incidence graph & 0.0126\% \\
+\ranklink{585} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 3, angular bin 5 & Gram edge count & 0.0126\% \\
+\ranklink{586} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 4, angular bin 5 & Gram edge count & 0.0125\% \\
+\ranklink{587} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 2, Lorentz-product bin 0 & Gram edge count & 0.0125\% \\
+\ranklink{588} & \tableicon{tree}\enspace \(\mathcal{T}\) & Relative transverse momentum, \(k_t\) split 2 & Clustering tree & 0.0125\% \\
+\ranklink{589} & \tableicon{color}\enspace \(\vec t\) & Momentum share around \(q_1\) (recentered axes) & Radiation geometry & 0.0125\% \\
+\ranklink{590} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (wide, axis 1) & Incidence graph & 0.0125\% \\
+\ranklink{591} & \tableicon{color}\enspace \(\vec t\) & Antenna moment relative to the opposite axis for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0124\% \\
+\ranklink{592} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 0, Lorentz-product bin 0 & Gram edge count & 0.0124\% \\
+\ranklink{593} & \tableicon{reference}\enspace \(p^\mu\) & Energy share of subjet 1 & Lab projection & 0.0124\% \\
+\ranklink{594} & \tableicon{reference}\enspace \(p^\mu\) & Squared velocity triple product (subjets 1,2,3) & Lab projection & 0.0124\% \\
+\ranklink{595} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (narrow, axis 4) & Incidence graph & 0.0124\% \\
+\ranklink{596} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 2, angular bin 4 & Gram edge count & 0.0123\% \\
+\ranklink{597} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 4, angular bin 3 & Gram edge count & 0.0123\% \\
+\ranklink{598} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 1, angular bin 5 & Gram edge count & 0.0123\% \\
+\ranklink{599} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (wide, axis 1) & Incidence graph & 0.0123\% \\
+\ranklink{600} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 3, angular bin 6 & Gram edge count & 0.0122\% \\
+\ranklink{601} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 2, angular bin 1 & Gram edge count & 0.0122\% \\
+\ranklink{602} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (wide, axis 2) & Incidence graph & 0.0122\% \\
+\ranklink{603} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 3, angular bin 1 & Gram edge count & 0.0122\% \\
+\ranklink{604} & \tableicon{color}\enspace \(\vec t\) & Ring multiplicity for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0122\% \\
+\ranklink{605} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (narrow, axis 4) & Incidence graph & 0.0122\% \\
+\ranklink{606} & \tableicon{color}\enspace \(\vec t\) & Second radial moment around \(q_1\) (recentered axes) & Radiation geometry & 0.0121\% \\
+\ranklink{607} & \tableicon{shape}\enspace \(\tau\) & Subjet width, subjet 1 of 2 (C/A) & Subjet shape & 0.0121\% \\
+\ranklink{608} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 4, angular bin 5 & Gram edge count & 0.0121\% \\
+\ranklink{609} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 3, Lorentz-product bin 5 & Gram edge count & 0.0120\% \\
+\ranklink{610} & \tableicon{color}\enspace \(\vec t\) & Pair antenna moment for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0120\% \\
+\ranklink{611} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 4, angular bin 6 & Gram edge count & 0.0120\% \\
+\ranklink{612} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (narrow, axis 3) & Incidence graph & 0.0120\% \\
+\ranklink{613} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (narrow, axis 4) & Incidence graph & 0.0120\% \\
+\ranklink{614} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 2, angular bin 2 & Gram edge count & 0.0120\% \\
+\ranklink{615} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 2, angular bin 5 & Gram edge count & 0.0119\% \\
+\ranklink{616} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (narrow, axis 2) & Incidence graph & 0.0119\% \\
+\ranklink{617} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 2, angular bin 6 & Gram edge count & 0.0119\% \\
+\ranklink{618} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (narrow, axis 3) & Incidence graph & 0.0119\% \\
+\ranklink{619} & \tableicon{reference}\enspace \(p^\mu\) & Second transverse area moment (equal weights) & Lab projection & 0.0119\% \\
+\ranklink{620} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 2 and 1 & Cascade count & 0.0119\% \\
+\ranklink{621} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 1, angular bin 4 & Gram edge count & 0.0118\% \\
+\ranklink{622} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (wide, axis 2) & Incidence graph & 0.0118\% \\
+\ranklink{623} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 2, Lorentz-product bin 3 & Gram edge count & 0.0118\% \\
+\ranklink{624} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (narrow, axis 2) & Incidence graph & 0.0117\% \\
+\ranklink{625} & \tableicon{reference}\enspace \(p^\mu\) & Fourth longitudinal moment (energy weights) & Lab projection & 0.0117\% \\
+\ranklink{626} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 2, angular bin 6 & Gram edge count & 0.0117\% \\
+\ranklink{627} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (wide, all axes) & Incidence graph & 0.0117\% \\
+\ranklink{628} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 1, Lorentz-product bin 1 & Gram edge count & 0.0117\% \\
+\ranklink{629} & \tableicon{reference}\enspace \(p^\mu\) & Transverse velocity product (subjets 3,4) & Lab projection & 0.0117\% \\
+\ranklink{630} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 3, angular bin 6 & Gram edge count & 0.0117\% \\
+\ranklink{631} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (wide, all axes) & Incidence graph & 0.0116\% \\
+\ranklink{632} & \tableicon{reference}\enspace \(p^\mu\) & Transverse velocity product (subjets 2,3) & Lab projection & 0.0116\% \\
+\ranklink{633} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (wide, axis 4) & Incidence graph & 0.0116\% \\
+\ranklink{634} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (wide, axis 3) & Incidence graph & 0.0116\% \\
+\ranklink{635} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 4, angular bin 4 & Gram edge count & 0.0116\% \\
+\ranklink{636} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 3, angular bin 6 & Gram edge count & 0.0116\% \\
+\ranklink{637} & \tableicon{color}\enspace \(\vec t\) & Core momentum share around \(q_1\) (exclusive axes) & Radiation geometry & 0.0115\% \\
+\ranklink{638} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (narrow, axis 3) & Incidence graph & 0.0115\% \\
+\ranklink{639} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (wide, axis 3) & Incidence graph & 0.0115\% \\
+\ranklink{640} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 3, Lorentz-product bin 4 & Gram edge count & 0.0115\% \\
+\ranklink{641} & \tableicon{reference}\enspace \(p^\mu\) & Energy-sharing asymmetry (subjets 1,2) & Lab projection & 0.0114\% \\
+\ranklink{642} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 3, angular bin 5 & Gram edge count & 0.0114\% \\
+\ranklink{643} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 1, angular bin 3 & Gram edge count & 0.0114\% \\
+\ranklink{644} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (wide, axis 1) & Incidence graph & 0.0114\% \\
+\ranklink{645} & \tableicon{color}\enspace \(\vec t\) & Core momentum share around \(b\) (exclusive axes) & Radiation geometry & 0.0113\% \\
+\ranklink{646} & \tableicon{color}\enspace \(\vec t\) & Three-core momentum share (exclusive axes) & Radiation geometry & 0.0113\% \\
+\ranklink{647} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 3, angular bin 3 & Gram edge count & 0.0113\% \\
+\ranklink{648} & \tableicon{color}\enspace \(\vec t\) & Core momentum share around \(q_1\) (recentered axes) & Radiation geometry & 0.0113\% \\
+\ranklink{649} & \tableicon{reference}\enspace \(p^\mu\) & Fourth transverse area moment (equal weights) & Lab projection & 0.0113\% \\
+\ranklink{650} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (wide, axis 4) & Incidence graph & 0.0112\% \\
+\ranklink{651} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (narrow, axis 2) & Incidence graph & 0.0112\% \\
+\ranklink{652} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 2, Lorentz-product bin 2 & Gram edge count & 0.0112\% \\
+\ranklink{653} & \tableicon{color}\enspace \(\vec t\) & Gap multiplicity for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0112\% \\
+\ranklink{654} & \tableicon{reference}\enspace \(p^\mu\) & Combined energy share (subjets 1,3) & Lab projection & 0.0112\% \\
+\ranklink{655} & \tableicon{reference}\enspace \(p^\mu\) & Combined energy share (subjets 1,2) & Lab projection & 0.0111\% \\
+\ranklink{656} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (wide, all axes) & Incidence graph & 0.0111\% \\
+\ranklink{657} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 4, angular bin 0 & Gram edge count & 0.0111\% \\
+\ranklink{658} & \tableicon{flow}\enspace \(\rho\) & Momentum share above 1 GeV & Momentum flow & 0.0111\% \\
+\ranklink{659} & \tableicon{color}\enspace \(\vec t\) & Second radial moment around \(q_1\) (exclusive axes) & Radiation geometry & 0.0111\% \\
+\ranklink{660} & \tableicon{color}\enspace \(\vec t\) & Radial width around \(q_1\) (exclusive axes) & Radiation geometry & 0.0111\% \\
+\ranklink{661} & \tableicon{reference}\enspace \(p^\mu\) & Transverse velocity product (subjets 2,4) & Lab projection & 0.0111\% \\
+\ranklink{662} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 2, Lorentz-product bin 3 & Gram edge count & 0.0110\% \\
+\ranklink{663} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (narrow, axis 3) & Incidence graph & 0.0110\% \\
+\ranklink{664} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 0, angular bin 4 & Gram edge count & 0.0110\% \\
+\ranklink{665} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 3, angular bin 6 & Gram edge count & 0.0110\% \\
+\ranklink{666} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (wide, axis 4) & Incidence graph & 0.0110\% \\
+\ranklink{667} & \tableicon{partition}\enspace \(\mathcal{P}\) & Mean assigned W mass (\(5\) subjets) & Decay partitions & 0.0110\% \\
+\ranklink{668} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 2, angular bin 2 & Gram edge count & 0.0110\% \\
+\ranklink{669} & \tableicon{reference}\enspace \(p^\mu\) & Energy-sharing asymmetry (subjets 1,3) & Lab projection & 0.0110\% \\
+\ranklink{670} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 3, angular bin 6 & Gram edge count & 0.0109\% \\
+\ranklink{671} & \tableicon{color}\enspace \(\vec t\) & Ring multiplicity for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0109\% \\
+\ranklink{672} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (wide, axis 2) & Incidence graph & 0.0109\% \\
+\ranklink{673} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 1, angular bin 2 & Gram edge count & 0.0109\% \\
+\ranklink{674} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (narrow, axis 2) & Incidence graph & 0.0109\% \\
+\ranklink{675} & \tableicon{shape}\enspace \(\tau\) & Momentum concentration, subjet 1 of 3 (C/A) & Subjet shape & 0.0109\% \\
+\ranklink{676} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 3, angular bin 2 & Gram edge count & 0.0109\% \\
+\ranklink{677} & \tableicon{color}\enspace \(\vec t\) & Antenna moment relative to the opposite axis for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0108\% \\
+\ranklink{678} & \tableicon{color}\enspace \(\vec t\) & Constituent multiplicity around \(b\) (recentered axes) & Radiation geometry & 0.0108\% \\
+\ranklink{679} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 2, Lorentz-product bin 1 & Gram edge count & 0.0108\% \\
+\ranklink{680} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 4, angular bin 3 & Gram edge count & 0.0108\% \\
+\ranklink{681} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 2, angular bin 3 & Gram edge count & 0.0108\% \\
+\ranklink{682} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 3, angular bin 3 & Gram edge count & 0.0108\% \\
+\ranklink{683} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 3, angular bin 5 & Gram edge count & 0.0108\% \\
+\ranklink{684} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (wide, axis 1) & Incidence graph & 0.0107\% \\
+\ranklink{685} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 1, angular bin 4 & Gram edge count & 0.0107\% \\
+\ranklink{686} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 3, angular bin 5 & Gram edge count & 0.0107\% \\
+\ranklink{687} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (narrow, axis 2) & Incidence graph & 0.0106\% \\
+\ranklink{688} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 3, angular bin 4 & Gram edge count & 0.0106\% \\
+\ranklink{689} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (wide, axis 3) & Incidence graph & 0.0106\% \\
+\ranklink{690} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 3, angular bin 5 & Gram edge count & 0.0106\% \\
+\ranklink{691} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (narrow, axis 2) & Incidence graph & 0.0106\% \\
+\ranklink{692} & \tableicon{color}\enspace \(\vec t\) & Soft constituent count around \(q_2\) (exclusive axes) & Radiation geometry & 0.0106\% \\
+\ranklink{693} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (wide, axis 3) & Incidence graph & 0.0105\% \\
+\ranklink{694} & \tableicon{color}\enspace \(\vec t\) & Momentum share around \(b\) (exclusive axes) & Radiation geometry & 0.0105\% \\
+\ranklink{695} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (wide, all axes) & Incidence graph & 0.0104\% \\
+\ranklink{696} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (narrow, axis 2) & Incidence graph & 0.0104\% \\
+\ranklink{697} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 3, angular bin 2 & Gram edge count & 0.0104\% \\
+\ranklink{698} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (narrow, axis 3) & Incidence graph & 0.0104\% \\
+\ranklink{699} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 1, Lorentz-product bin 3 & Gram edge count & 0.0104\% \\
+\ranklink{700} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (narrow, axis 3) & Incidence graph & 0.0104\% \\
+\ranklink{701} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (wide, axis 3) & Incidence graph & 0.0103\% \\
+\ranklink{702} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 2, angular bin 5 & Gram edge count & 0.0102\% \\
+\ranklink{703} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 3, angular bin 6 & Gram edge count & 0.0102\% \\
+\ranklink{704} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 1, Lorentz-product bin 0 & Gram edge count & 0.0102\% \\
+\ranklink{705} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 4, angular bin 2 & Gram edge count & 0.0102\% \\
+\ranklink{706} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (narrow, axis 3) & Incidence graph & 0.0102\% \\
+\ranklink{707} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (narrow, axis 2) & Incidence graph & 0.0101\% \\
+\ranklink{708} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (narrow, axis 4) & Incidence graph & 0.0101\% \\
+\ranklink{709} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 2, angular bin 3 & Gram edge count & 0.0101\% \\
+\ranklink{710} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (narrow, axis 4) & Incidence graph & 0.0101\% \\
+\ranklink{711} & \tableicon{color}\enspace \(\vec t\) & Pair antenna moment for \((b,q_1)\) (exclusive axes) & Radiation geometry & 0.0101\% \\
+\ranklink{712} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (wide, axis 3) & Incidence graph & 0.0101\% \\
+\ranklink{713} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (narrow, all axes) & Incidence graph & 0.0100\% \\
+\ranklink{714} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 1, angular bin 2 & Gram edge count & 0.0100\% \\
+\ranklink{715} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (wide, axis 1) & Incidence graph & 0.0100\% \\
+\ranklink{716} & \tableicon{color}\enspace \(\vec t\) & Ring multiplicity for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0100\% \\
+\ranklink{717} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 2, Lorentz-product bin 0 & Gram edge count & 0.0100\% \\
+\ranklink{718} & \tableicon{reference}\enspace \(p^\mu\) & Second longitudinal moment (energy weights) & Lab projection & 0.0100\% \\
+\ranklink{719} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (narrow, all axes) & Incidence graph & 0.0100\% \\
+\ranklink{720} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 2, angular bin 6 & Gram edge count & 0.0100\% \\
+\ranklink{721} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (wide, axis 2) & Incidence graph & 0.0100\% \\
+\ranklink{722} & \tableicon{color}\enspace \(\vec t\) & Ring multiplicity for \((q_1,q_2)\) (exclusive axes) & Radiation geometry & 0.0100\% \\
+\ranklink{723} & \tableicon{color}\enspace \(\vec t\) & Constituent multiplicity around \(b\) (exclusive axes) & Radiation geometry & 0.0099\% \\
+\ranklink{724} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 2, angular bin 2 & Gram edge count & 0.0099\% \\
+\ranklink{725} & \tableicon{color}\enspace \(\vec t\) & Pair antenna moment for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0099\% \\
+\ranklink{726} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (narrow, axis 4) & Incidence graph & 0.0098\% \\
+\ranklink{727} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 2, angular bin 4 & Gram edge count & 0.0098\% \\
+\ranklink{728} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (narrow, axis 4) & Incidence graph & 0.0098\% \\
+\ranklink{729} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 3, angular bin 3 & Gram edge count & 0.0097\% \\
+\ranklink{730} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (narrow, axis 1) & Incidence graph & 0.0097\% \\
+\ranklink{731} & \tableicon{color}\enspace \(\vec t\) & Pair antenna moment for \((q_1,q_2)\) (recentered axes) & Radiation geometry & 0.0097\% \\
+\ranklink{732} & \tableicon{color}\enspace \(\vec t\) & Momentum share around \(q_1\) (exclusive axes) & Radiation geometry & 0.0097\% \\
+\ranklink{733} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 3, angular bin 6 & Gram edge count & 0.0097\% \\
+\ranklink{734} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (wide, all axes) & Incidence graph & 0.0097\% \\
+\ranklink{735} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 4, Lorentz-product bin 3 & Gram edge count & 0.0097\% \\
+\ranklink{736} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 3, Lorentz-product bin 0 & Gram edge count & 0.0096\% \\
+\ranklink{737} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (narrow, all axes) & Incidence graph & 0.0096\% \\
+\ranklink{738} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (narrow, axis 3) & Incidence graph & 0.0096\% \\
+\ranklink{739} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 3, Lorentz-product bin 1 & Gram edge count & 0.0096\% \\
+\ranklink{740} & \tableicon{flow}\enspace \(\rho\) & Momentum share above 2 GeV & Momentum flow & 0.0096\% \\
+\ranklink{741} & \tableicon{color}\enspace \(\vec t\) & Core multiplicity around \(q_2\) (exclusive axes) & Radiation geometry & 0.0095\% \\
+\ranklink{742} & \tableicon{reference}\enspace \(p^\mu\) & Combined energy share (subjets 1,4) & Lab projection & 0.0095\% \\
+\ranklink{743} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 2, angular bin 2 & Gram edge count & 0.0095\% \\
+\ranklink{744} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (narrow, all axes) & Incidence graph & 0.0095\% \\
+\ranklink{745} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 4, Lorentz-product bin 3 & Gram edge count & 0.0095\% \\
+\ranklink{746} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 3, angular bin 5 & Gram edge count & 0.0095\% \\
+\ranklink{747} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 4, Lorentz-product bin 4 & Gram edge count & 0.0094\% \\
+\ranklink{748} & \tableicon{flow}\enspace \(\rho\) & Selected momentum share (radius 0.025), subjet 3 & Momentum flow & 0.0094\% \\
+\ranklink{749} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 1, angular bin 3 & Gram edge count & 0.0094\% \\
+\ranklink{750} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 3, angular bin 4 & Gram edge count & 0.0094\% \\
+\ranklink{751} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (wide, axis 1) & Incidence graph & 0.0094\% \\
+\ranklink{752} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (wide, axis 4) & Incidence graph & 0.0094\% \\
+\ranklink{753} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 0, angular bin 3 & Gram edge count & 0.0093\% \\
+\ranklink{754} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 0 (energy-fraction bin 2) & Two-neighbour count & 0.0093\% \\
+\ranklink{755} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (narrow, axis 3) & Incidence graph & 0.0093\% \\
+\ranklink{756} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (wide, axis 3) & Incidence graph & 0.0093\% \\
+\ranklink{757} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 1, Lorentz-product bin 0 & Gram edge count & 0.0093\% \\
+\ranklink{758} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 1, angular bin 6 & Gram edge count & 0.0092\% \\
+\ranklink{759} & \tableicon{color}\enspace \(\vec t\) & Gap multiplicity for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0092\% \\
+\ranklink{760} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (narrow, axis 2) & Incidence graph & 0.0091\% \\
+\ranklink{761} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (wide, axis 2) & Incidence graph & 0.0091\% \\
+\ranklink{762} & \tableicon{flow}\enspace \(\rho\) & Momentum share above 8 GeV & Momentum flow & 0.0091\% \\
+\ranklink{763} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (wide, axis 4) & Incidence graph & 0.0091\% \\
+\ranklink{764} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 3, angular bin 2 & Gram edge count & 0.0091\% \\
+\ranklink{765} & \tableicon{sheaf}\enspace \(\nabla\) & Squared change after transport (wide, axis 4) & Incidence graph & 0.0091\% \\
+\ranklink{766} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 0, angular bin 5 & Gram edge count & 0.0091\% \\
+\ranklink{767} & \tableicon{color}\enspace \(\vec t\) & Gap multiplicity for \((q_2,b)\) (exclusive axes) & Radiation geometry & 0.0090\% \\
+\ranklink{768} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 2, angular bin 4 & Gram edge count & 0.0090\% \\
+\ranklink{769} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 2, Lorentz-product bin 0 & Gram edge count & 0.0090\% \\
+\ranklink{770} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 3, angular bin 3 & Gram edge count & 0.0090\% \\
+\ranklink{771} & \tableicon{color}\enspace \(\vec t\) & Gap multiplicity for \((b,q_1)\) (recentered axes) & Radiation geometry & 0.0090\% \\
+\ranklink{772} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (wide, axis 3) & Incidence graph & 0.0090\% \\
+\ranklink{773} & \tableicon{sheaf}\enspace \(\nabla\) & Alignment after transport (narrow, all axes) & Incidence graph & 0.0089\% \\
+\ranklink{774} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 3, angular bin 0 & Gram edge count & 0.0089\% \\
+\ranklink{775} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (narrow, all axes) & Incidence graph & 0.0089\% \\
+\ranklink{776} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 2, angular bin 3 & Gram edge count & 0.0089\% \\
+\ranklink{777} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 4, Lorentz-product bin 4 & Gram edge count & 0.0088\% \\
+\ranklink{778} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 2 (energy-fraction bin 1) & Two-neighbour count & 0.0088\% \\
+\ranklink{779} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 0 (energy-fraction bin 1) & Two-neighbour count & 0.0088\% \\
+\ranklink{780} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 2, angular bin 3 & Gram edge count & 0.0088\% \\
+\ranklink{781} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (wide, axis 4) & Incidence graph & 0.0088\% \\
+\ranklink{782} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 3, angular bin 3 & Gram edge count & 0.0088\% \\
+\ranklink{783} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 1, angular bin 5 & Gram edge count & 0.0088\% \\
+\ranklink{784} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 1, angular bin 2 & Gram edge count & 0.0088\% \\
+\ranklink{785} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 2, angular bin 5 & Gram edge count & 0.0088\% \\
+\ranklink{786} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (narrow, axis 1) & Incidence graph & 0.0087\% \\
+\ranklink{787} & \tableicon{sheaf}\enspace \(\nabla\) & Change along the original displacement (wide, axis 4) & Incidence graph & 0.0087\% \\
+\ranklink{788} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 2, angular bin 3 & Gram edge count & 0.0086\% \\
+\ranklink{789} & \tableicon{flow}\enspace \(\rho\) & Momentum share above 4 GeV & Momentum flow & 0.0086\% \\
+\ranklink{790} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (wide, axis 3) & Incidence graph & 0.0085\% \\
+\ranklink{791} & \tableicon{sheaf}\enspace \(\nabla\) & Squared transported mean displacement (narrow, axis 1) & Incidence graph & 0.0085\% \\
+\ranklink{792} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (wide, all axes) & Incidence graph & 0.0085\% \\
+\ranklink{793} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (narrow, all axes) & Incidence graph & 0.0085\% \\
+\ranklink{794} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 3, angular bin 2 & Gram edge count & 0.0085\% \\
+\ranklink{795} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 3, angular bin 3 & Gram edge count & 0.0085\% \\
+\ranklink{796} & \tableicon{sheaf}\enspace \(\nabla\) & Effective soft-constituent count (wide, axis 2) & Incidence graph & 0.0085\% \\
+\ranklink{797} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 1, angular bin 1 & Gram edge count & 0.0084\% \\
+\ranklink{798} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (narrow, axis 2) & Incidence graph & 0.0084\% \\
+\ranklink{799} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (wide, axis 4) & Incidence graph & 0.0084\% \\
+\ranklink{800} & \tableicon{reference}\enspace \(p^\mu\) & Mixed transverse and longitudinal moment (energy weights) & Lab projection & 0.0084\% \\
+\ranklink{801} & \tableicon{color}\enspace \(\vec t\) & Soft constituent count around \(q_1\) (recentered axes) & Radiation geometry & 0.0083\% \\
+\ranklink{802} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 1, angular bin 1 & Gram edge count & 0.0083\% \\
+\ranklink{803} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 3, angular bin 2 & Gram edge count & 0.0082\% \\
+\ranklink{804} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 2 and 2 & Cascade count & 0.0082\% \\
+\ranklink{805} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 2, angular bin 1 & Gram edge count & 0.0082\% \\
+\ranklink{806} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 3, angular bin 2 & Gram edge count & 0.0082\% \\
+\ranklink{807} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 0 and 1 & Cascade count & 0.0081\% \\
+\ranklink{808} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 2, angular bin 6 & Gram edge count & 0.0081\% \\
+\ranklink{809} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 3, angular bin 0 & Gram edge count & 0.0081\% \\
+\ranklink{810} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 4, angular bin 1 & Gram edge count & 0.0080\% \\
+\ranklink{811} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 3, Lorentz-product bin 0 & Gram edge count & 0.0080\% \\
+\ranklink{812} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 2, angular bin 0 & Gram edge count & 0.0080\% \\
+\ranklink{813} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 3, Lorentz-product bin 1 & Gram edge count & 0.0080\% \\
+\ranklink{814} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 2, angular bin 4 & Gram edge count & 0.0080\% \\
+\ranklink{815} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 1, angular bin 0 & Gram edge count & 0.0080\% \\
+\ranklink{816} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 4, angular bin 6 & Gram edge count & 0.0080\% \\
+\ranklink{817} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 3, angular bin 1 & Gram edge count & 0.0080\% \\
+\ranklink{818} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 3 and 4, Lorentz-product bin 4 & Gram edge count & 0.0079\% \\
+\ranklink{819} & \tableicon{sheaf}\enspace \(\nabla\) & Squared mean tangent displacement (narrow, all axes) & Incidence graph & 0.0079\% \\
+\ranklink{820} & \tableicon{color}\enspace \(\vec t\) & Ring multiplicity for \((q_2,b)\) (recentered axes) & Radiation geometry & 0.0079\% \\
+\ranklink{821} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 4, angular bin 6 & Gram edge count & 0.0079\% \\
+\ranklink{822} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 2, angular bin 5 & Gram edge count & 0.0079\% \\
+\ranklink{823} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 4, angular bin 5 & Gram edge count & 0.0078\% \\
+\ranklink{824} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 4, angular bin 1 & Gram edge count & 0.0078\% \\
+\ranklink{825} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 1, angular bin 1 & Gram edge count & 0.0078\% \\
+\ranklink{826} & \tableicon{sheaf}\enspace \(\nabla\) & Effective constituent count (wide, axis 2) & Incidence graph & 0.0076\% \\
+\ranklink{827} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (wide, all axes) & Incidence graph & 0.0076\% \\
+\ranklink{828} & \tableicon{sheaf}\enspace \(\nabla\) & Spread along the mean tangent direction (narrow, axis 1) & Incidence graph & 0.0075\% \\
+\ranklink{829} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 2, angular bin 6 & Gram edge count & 0.0075\% \\
+\ranklink{830} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 0 and 0 & Cascade count & 0.0075\% \\
+\ranklink{831} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 3, Lorentz-product bin 0 & Gram edge count & 0.0075\% \\
+\ranklink{832} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 2 and 3, angular bin 1 & Gram edge count & 0.0075\% \\
+\ranklink{833} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (narrow, axis 1) & Incidence graph & 0.0074\% \\
+\ranklink{834} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 4, angular bin 2 & Gram edge count & 0.0074\% \\
+\ranklink{835} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 2 and 0 & Cascade count & 0.0074\% \\
+\ranklink{836} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 2, angular bin 1 & Gram edge count & 0.0073\% \\
+\ranklink{837} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 4, Lorentz-product bin 5 & Gram edge count & 0.0072\% \\
+\ranklink{838} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 2, angular bin 1 & Gram edge count & 0.0072\% \\
+\ranklink{839} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 0, Lorentz-product bin 1 & Gram edge count & 0.0072\% \\
+\ranklink{840} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 0, angular bin 6 & Gram edge count & 0.0071\% \\
+\ranklink{841} & \tableicon{sheaf}\enspace \(\nabla\) & Total transverse angular spread (wide, axis 1) & Incidence graph & 0.0071\% \\
+\ranklink{842} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 4, angular bin 3 & Gram edge count & 0.0071\% \\
+\ranklink{843} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 1, angular bin 1 & Gram edge count & 0.0070\% \\
+\ranklink{844} & \tableicon{sheaf}\enspace \(\nabla\) & Second angular moment (narrow, axis 1) & Incidence graph & 0.0070\% \\
+\ranklink{845} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 0 and 4 & Cascade count & 0.0069\% \\
+\ranklink{846} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 1, Lorentz-product bin 1 & Gram edge count & 0.0069\% \\
+\ranklink{847} & \tableicon{color}\enspace \(\vec t\) & Soft constituent count around \(b\) (recentered axes) & Radiation geometry & 0.0069\% \\
+\ranklink{848} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 0, angular bin 2 & Gram edge count & 0.0068\% \\
+\ranklink{849} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 2, angular bin 0 & Gram edge count & 0.0068\% \\
+\ranklink{850} & \tableicon{color}\enspace \(\vec t\) & Soft constituent count around \(q_1\) (exclusive axes) & Radiation geometry & 0.0068\% \\
+\ranklink{851} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (wide, all axes) & Incidence graph & 0.0068\% \\
+\ranklink{852} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 4, angular bin 4 & Gram edge count & 0.0068\% \\
+\ranklink{853} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 4, Lorentz-product bin 2 & Gram edge count & 0.0068\% \\
+\ranklink{854} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 4, Lorentz-product bin 2 & Gram edge count & 0.0068\% \\
+\ranklink{855} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 1, angular bin 6 & Gram edge count & 0.0067\% \\
+\ranklink{856} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 1 and 4 & Cascade count & 0.0067\% \\
+\ranklink{857} & \tableicon{reference}\enspace \(p^\mu\) & Combined energy share (subjets 3,4) & Lab projection & 0.0066\% \\
+\ranklink{858} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 0 and 0 & Cascade count & 0.0066\% \\
+\ranklink{859} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 3 and 4, Lorentz-product bin 3 & Gram edge count & 0.0065\% \\
+\ranklink{860} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 0 and 3 & Cascade count & 0.0065\% \\
+\ranklink{861} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 2, angular bin 0 & Gram edge count & 0.0064\% \\
+\ranklink{862} & \tableicon{reference}\enspace \(p^\mu\) & Combined energy share (subjets 2,3) & Lab projection & 0.0064\% \\
+\ranklink{863} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 0 and 2 & Cascade count & 0.0064\% \\
+\ranklink{864} & \tableicon{color}\enspace \(\vec t\) & Soft constituent count around \(b\) (exclusive axes) & Radiation geometry & 0.0063\% \\
+\ranklink{865} & \tableicon{tree}\enspace \(\mathcal{T}\) & Parent mass, \(k_t\) split 1 & Clustering tree & 0.0063\% \\
+\ranklink{866} & \tableicon{reference}\enspace \(p^\mu\) & Velocity along the transverse jet direction (equal weights) & Lab projection & 0.0063\% \\
+\ranklink{867} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 3, angular bin 1 & Gram edge count & 0.0063\% \\
+\ranklink{868} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 4, angular bin 4 & Gram edge count & 0.0063\% \\
+\ranklink{869} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 0, angular bin 2 & Gram edge count & 0.0062\% \\
+\ranklink{870} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 2, Lorentz-product bin 2 & Gram edge count & 0.0062\% \\
+\ranklink{871} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 2, Lorentz-product bin 1 & Gram edge count & 0.0062\% \\
+\ranklink{872} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 0 and 4 & Cascade count & 0.0061\% \\
+\ranklink{873} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 4, angular bin 2 & Gram edge count & 0.0061\% \\
+\ranklink{874} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 4, angular bin 3 & Gram edge count & 0.0060\% \\
+\ranklink{875} & \tableicon{reference}\enspace \(p^\mu\) & Combined energy share (subjets 2,4) & Lab projection & 0.0059\% \\
+\ranklink{876} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 3, Lorentz-product bin 4 & Gram edge count & 0.0059\% \\
+\ranklink{877} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 4, angular bin 3 & Gram edge count & 0.0059\% \\
+\ranklink{878} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 2 and 2 & Cascade count & 0.0058\% \\
+\ranklink{879} & \tableicon{sheaf}\enspace \(\nabla\) & Mean angular separation (narrow, axis 1) & Incidence graph & 0.0058\% \\
+\ranklink{880} & \tableicon{reference}\enspace \(p^\mu\) & Squared transverse speed (equal weights) & Lab projection & 0.0057\% \\
+\ranklink{881} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 1 and 1 & Cascade count & 0.0057\% \\
+\ranklink{882} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 2, angular bin 1 & Gram edge count & 0.0057\% \\
+\ranklink{883} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 0, angular bin 1 & Gram edge count & 0.0056\% \\
+\ranklink{884} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 0 and 3 & Cascade count & 0.0055\% \\
+\ranklink{885} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 4, angular bin 5 & Gram edge count & 0.0055\% \\
+\ranklink{886} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 4, angular bin 1 & Gram edge count & 0.0055\% \\
+\ranklink{887} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 2 and 4 & Cascade count & 0.0053\% \\
+\ranklink{888} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 1 (energy-fraction bin 1) & Two-neighbour count & 0.0052\% \\
+\ranklink{889} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 3 and 4, angular bin 1 & Gram edge count & 0.0052\% \\
+\ranklink{890} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 2 and 1 & Cascade count & 0.0052\% \\
+\ranklink{891} & \tableicon{reference}\enspace \(p^\mu\) & Velocity along the transverse jet direction (energy weights) & Lab projection & 0.0052\% \\
+\ranklink{892} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 1 and 0 & Cascade count & 0.0051\% \\
+\ranklink{893} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 0 and 0 & Cascade count & 0.0050\% \\
+\ranklink{894} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 0, Lorentz-product bin 2 & Gram edge count & 0.0050\% \\
+\ranklink{895} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 4, angular bin 1 & Gram edge count & 0.0050\% \\
+\ranklink{896} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 0 and 2 & Cascade count & 0.0050\% \\
+\ranklink{897} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 4, angular bin 6 & Gram edge count & 0.0050\% \\
+\ranklink{898} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 3, angular bin 1 & Gram edge count & 0.0050\% \\
+\ranklink{899} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 1 and 4, angular bin 0 & Gram edge count & 0.0050\% \\
+\ranklink{900} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 2 and 0 & Cascade count & 0.0049\% \\
+\ranklink{901} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 1 and 1 & Cascade count & 0.0049\% \\
+\ranklink{902} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 4, angular bin 5 & Gram edge count & 0.0049\% \\
+\ranklink{903} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 3 (energy-fraction bin 1) & Two-neighbour count & 0.0048\% \\
+\ranklink{904} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 1 (energy-fraction bin 0) & Two-neighbour count & 0.0048\% \\
+\ranklink{905} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 1 and 0 & Cascade count & 0.0048\% \\
+\ranklink{906} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 1 (energy-fraction bin 2) & Two-neighbour count & 0.0048\% \\
+\ranklink{907} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 2 and 2 & Cascade count & 0.0047\% \\
+\ranklink{908} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 0, angular bin 1 & Gram edge count & 0.0047\% \\
+\ranklink{909} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 1 and 2 & Cascade count & 0.0045\% \\
+\ranklink{910} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 1 and 0 & Cascade count & 0.0045\% \\
+\ranklink{911} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 4, Lorentz-product bin 2 & Gram edge count & 0.0045\% \\
+\ranklink{912} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 0 and 1 & Cascade count & 0.0045\% \\
+\ranklink{913} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 0 (energy-fraction bin 3) & Two-neighbour count & 0.0044\% \\
+\ranklink{914} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 0 (energy-fraction bin 0) & Two-neighbour count & 0.0043\% \\
+\ranklink{915} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 1, angular bin 0 & Gram edge count & 0.0043\% \\
+\ranklink{916} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 3, angular bin 1 & Gram edge count & 0.0043\% \\
+\ranklink{917} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 4, angular bin 2 & Gram edge count & 0.0043\% \\
+\ranklink{918} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 3 and 4, Lorentz-product bin 5 & Gram edge count & 0.0042\% \\
+\ranklink{919} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 2 and 0 & Cascade count & 0.0042\% \\
+\ranklink{920} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 0, angular bin 0 & Gram edge count & 0.0042\% \\
+\ranklink{921} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 2 (energy-fraction bin 0) & Two-neighbour count & 0.0042\% \\
+\ranklink{922} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 0, angular bin 5 & Gram edge count & 0.0041\% \\
+\ranklink{923} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 4, Lorentz-product bin 3 & Gram edge count & 0.0041\% \\
+\ranklink{924} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 1 and 3 & Cascade count & 0.0041\% \\
+\ranklink{925} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 0, angular bin 4 & Gram edge count & 0.0041\% \\
+\ranklink{926} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 0, angular bin 6 & Gram edge count & 0.0041\% \\
+\ranklink{927} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 3, angular bin 1 & Gram edge count & 0.0041\% \\
+\ranklink{928} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 1, angular bin 0 & Gram edge count & 0.0040\% \\
+\ranklink{929} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 2 and 1 & Cascade count & 0.0039\% \\
+\ranklink{930} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 0, angular bin 3 & Gram edge count & 0.0039\% \\
+\ranklink{931} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 4, angular bin 1 & Gram edge count & 0.0038\% \\
+\ranklink{932} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 1 and 4 & Cascade count & 0.0038\% \\
+\ranklink{933} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 1 (energy-fraction bin 1) & Two-neighbour count & 0.0038\% \\
+\ranklink{934} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 4, Lorentz-product bin 5 & Gram edge count & 0.0038\% \\
+\ranklink{935} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 2, angular bin 0 & Gram edge count & 0.0038\% \\
+\ranklink{936} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 1 and 0 & Cascade count & 0.0038\% \\
+\ranklink{937} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 2, Lorentz-product bin 4 & Gram edge count & 0.0037\% \\
+\ranklink{938} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 4, Lorentz-product bin 1 & Gram edge count & 0.0037\% \\
+\ranklink{939} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 2, Lorentz-product bin 5 & Gram edge count & 0.0037\% \\
+\ranklink{940} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 4 and 4 & Cascade count & 0.0037\% \\
+\ranklink{941} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 1, Lorentz-product bin 4 & Gram edge count & 0.0037\% \\
+\ranklink{942} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 1 and 4, angular bin 0 & Gram edge count & 0.0037\% \\
+\ranklink{943} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 3 and 4, angular bin 6 & Gram edge count & 0.0036\% \\
+\ranklink{944} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 2 (energy-fraction bin 2) & Two-neighbour count & 0.0036\% \\
+\ranklink{945} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 2 and 4 & Cascade count & 0.0036\% \\
+\ranklink{946} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 4, Lorentz-product bin 1 & Gram edge count & 0.0036\% \\
+\ranklink{947} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 4, angular bin 1 & Gram edge count & 0.0036\% \\
+\ranklink{948} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 1 and 2 & Cascade count & 0.0036\% \\
+\ranklink{949} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 0 and 0 & Cascade count & 0.0036\% \\
+\ranklink{950} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 1 and 1 & Cascade count & 0.0035\% \\
+\ranklink{951} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 3, angular bin 4 & Gram edge count & 0.0035\% \\
+\ranklink{952} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 1 (energy-fraction bin 2) & Two-neighbour count & 0.0035\% \\
+\ranklink{953} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 1 and 1 & Cascade count & 0.0035\% \\
+\ranklink{954} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 2 (energy-fraction bin 1) & Two-neighbour count & 0.0035\% \\
+\ranklink{955} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 3, angular bin 6 & Gram edge count & 0.0035\% \\
+\ranklink{956} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 2 (energy-fraction bin 0) & Two-neighbour count & 0.0035\% \\
+\ranklink{957} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 2 (energy-fraction bin 0) & Two-neighbour count & 0.0035\% \\
+\ranklink{958} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 3 and 4, angular bin 3 & Gram edge count & 0.0034\% \\
+\ranklink{959} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 3, Lorentz-product bin 5 & Gram edge count & 0.0034\% \\
+\ranklink{960} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 1 (energy-fraction bin 0) & Two-neighbour count & 0.0034\% \\
+\ranklink{961} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 3 and 1 & Cascade count & 0.0034\% \\
+\ranklink{962} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 4, angular bin 2 & Gram edge count & 0.0033\% \\
+\ranklink{963} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 4 and 2 & Cascade count & 0.0033\% \\
+\ranklink{964} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 0 and 1 & Cascade count & 0.0033\% \\
+\ranklink{965} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 1 and 2 & Cascade count & 0.0033\% \\
+\ranklink{966} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 0 and 0 & Cascade count & 0.0033\% \\
+\ranklink{967} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 2 (energy-fraction bin 3) & Two-neighbour count & 0.0032\% \\
+\ranklink{968} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 3, angular bin 0 & Gram edge count & 0.0032\% \\
+\ranklink{969} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 4, angular bin 2 & Gram edge count & 0.0032\% \\
+\ranklink{970} & \tableicon{flow}\enspace \(\rho\) & Selected constituent count (16 GeV threshold), subjet 3 & Momentum flow & 0.0032\% \\
+\ranklink{971} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 3 and 4 & Cascade count & 0.0032\% \\
+\ranklink{972} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 4, angular bin 4 & Gram edge count & 0.0032\% \\
+\ranklink{973} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 0 (energy-fraction bin 4) & Two-neighbour count & 0.0031\% \\
+\ranklink{974} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 3 and 4, Lorentz-product bin 2 & Gram edge count & 0.0030\% \\
+\ranklink{975} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 2 and 1 & Cascade count & 0.0030\% \\
+\ranklink{976} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 2 and 3 & Cascade count & 0.0030\% \\
+\ranklink{977} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 3 (energy-fraction bin 2) & Two-neighbour count & 0.0029\% \\
+\ranklink{978} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 1 and 2 & Cascade count & 0.0029\% \\
+\ranklink{979} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 3, angular bin 0 & Gram edge count & 0.0029\% \\
+\ranklink{980} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 1 and 3 & Cascade count & 0.0029\% \\
+\ranklink{981} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 0 and 2 & Cascade count & 0.0029\% \\
+\ranklink{982} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 6 (energy-fraction bin 0) & Two-neighbour count & 0.0028\% \\
+\ranklink{983} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 4 and 4 & Cascade count & 0.0028\% \\
+\ranklink{984} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 4, angular bin 3 & Gram edge count & 0.0028\% \\
+\ranklink{985} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 2 and 3 & Cascade count & 0.0027\% \\
+\ranklink{986} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 2 (energy-fraction bin 1) & Two-neighbour count & 0.0027\% \\
+\ranklink{987} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 2 (energy-fraction bin 2) & Two-neighbour count & 0.0026\% \\
+\ranklink{988} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 3 (energy-fraction bin 1) & Two-neighbour count & 0.0026\% \\
+\ranklink{989} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 2 and 4 & Cascade count & 0.0026\% \\
+\ranklink{990} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 3, Lorentz-product bin 0 & Gram edge count & 0.0026\% \\
+\ranklink{991} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 2 (energy-fraction bin 2) & Two-neighbour count & 0.0026\% \\
+\ranklink{992} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 0 and 4 & Cascade count & 0.0026\% \\
+\ranklink{993} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 4 and 2 & Cascade count & 0.0025\% \\
+\ranklink{994} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 2 and 1 & Cascade count & 0.0025\% \\
+\ranklink{995} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 3, angular bin 3 & Gram edge count & 0.0025\% \\
+\ranklink{996} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 0 and 1 & Cascade count & 0.0025\% \\
+\ranklink{997} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 3 (energy-fraction bin 2) & Two-neighbour count & 0.0025\% \\
+\ranklink{998} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 6 (energy-fraction bin 1) & Two-neighbour count & 0.0025\% \\
+\ranklink{999} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 3 (energy-fraction bin 1) & Two-neighbour count & 0.0025\% \\
+\ranklink{1000} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 1 (energy-fraction bin 4) & Two-neighbour count & 0.0024\% \\
+\ranklink{1001} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 6 (energy-fraction bin 1) & Two-neighbour count & 0.0024\% \\
+\ranklink{1002} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 3, angular bin 2 & Gram edge count & 0.0024\% \\
+\ranklink{1003} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 1 (energy-fraction bin 3) & Two-neighbour count & 0.0024\% \\
+\ranklink{1004} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 0 and 2 & Cascade count & 0.0024\% \\
+\ranklink{1005} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 3, angular bin 0 & Gram edge count & 0.0024\% \\
+\ranklink{1006} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 3 (energy-fraction bin 0) & Two-neighbour count & 0.0024\% \\
+\ranklink{1007} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 4 (energy-fraction bin 1) & Two-neighbour count & 0.0023\% \\
+\ranklink{1008} & \tableicon{sheaf}\enspace \(\nabla\) & Disagreement of transported displacements (wide, all axes) & Incidence graph & 0.0023\% \\
+\ranklink{1009} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 3 and 4 & Cascade count & 0.0023\% \\
+\ranklink{1010} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 4 (energy-fraction bin 1) & Two-neighbour count & 0.0023\% \\
+\ranklink{1011} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 4 and 4 & Cascade count & 0.0023\% \\
+\ranklink{1012} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 0 and 2 & Cascade count & 0.0023\% \\
+\ranklink{1013} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bin 0, angular bin 0 & Gram edge count & 0.0023\% \\
+\ranklink{1014} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 2 and 3 & Cascade count & 0.0023\% \\
+\ranklink{1015} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 3 and 0 & Cascade count & 0.0023\% \\
+\ranklink{1016} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 3 (energy-fraction bin 0) & Two-neighbour count & 0.0023\% \\
+\ranklink{1017} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 2 and 4, angular bin 0 & Gram edge count & 0.0023\% \\
+\ranklink{1018} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 1 and 4 & Cascade count & 0.0022\% \\
+\ranklink{1019} & \tableicon{flow}\enspace \(\rho\) & Absolute jet rapidity & Momentum flow & 0.0022\% \\
+\ranklink{1020} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 1 and 4 & Cascade count & 0.0022\% \\
+\ranklink{1021} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 3 and 1 & Cascade count & 0.0022\% \\
+\ranklink{1022} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 4, Lorentz-product bin 1 & Gram edge count & 0.0022\% \\
+\ranklink{1023} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 2 (energy-fraction bin 3) & Two-neighbour count & 0.0022\% \\
+\ranklink{1024} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 3 and 2 & Cascade count & 0.0022\% \\
+\ranklink{1025} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 3 and 3 & Cascade count & 0.0021\% \\
+\ranklink{1026} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 2 and 2 & Cascade count & 0.0021\% \\
+\ranklink{1027} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 5 and 2 & Cascade count & 0.0021\% \\
+\ranklink{1028} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 0 and 1 & Cascade count & 0.0021\% \\
+\ranklink{1029} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 4, Lorentz-product bin 5 & Gram edge count & 0.0021\% \\
+\ranklink{1030} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 1 (energy-fraction bin 3) & Two-neighbour count & 0.0021\% \\
+\ranklink{1031} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 4, angular bin 1 & Gram edge count & 0.0021\% \\
+\ranklink{1032} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 4 (energy-fraction bin 2) & Two-neighbour count & 0.0020\% \\
+\ranklink{1033} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 3 and 3 & Cascade count & 0.0020\% \\
+\ranklink{1034} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 4 and 4 & Cascade count & 0.0020\% \\
+\ranklink{1035} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 5 (energy-fraction bin 2) & Two-neighbour count & 0.0020\% \\
+\ranklink{1036} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 3 and 0 & Cascade count & 0.0020\% \\
+\ranklink{1037} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 6 (energy-fraction bin 0) & Two-neighbour count & 0.0020\% \\
+\ranklink{1038} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 1 and 4 & Cascade count & 0.0020\% \\
+\ranklink{1039} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 2 and 3 & Cascade count & 0.0020\% \\
+\ranklink{1040} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 4 (energy-fraction bin 1) & Two-neighbour count & 0.0020\% \\
+\ranklink{1041} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 4 and 3 & Cascade count & 0.0020\% \\
+\ranklink{1042} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 4, Lorentz-product bin 4 & Gram edge count & 0.0020\% \\
+\ranklink{1043} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 3 (energy-fraction bin 1) & Two-neighbour count & 0.0020\% \\
+\ranklink{1044} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 3 and 2 & Cascade count & 0.0020\% \\
+\ranklink{1045} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 3 (energy-fraction bin 2) & Two-neighbour count & 0.0020\% \\
+\ranklink{1046} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 0 and 3 & Cascade count & 0.0019\% \\
+\ranklink{1047} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 2 and 3 & Cascade count & 0.0019\% \\
+\ranklink{1048} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 1 and 1 & Cascade count & 0.0019\% \\
+\ranklink{1049} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 0 and 3 & Cascade count & 0.0019\% \\
+\ranklink{1050} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 3 (energy-fraction bin 0) & Two-neighbour count & 0.0019\% \\
+\ranklink{1051} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 6 (energy-fraction bin 0) & Two-neighbour count & 0.0019\% \\
+\ranklink{1052} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 1 and 3 & Cascade count & 0.0019\% \\
+\ranklink{1053} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 1 and 2 & Cascade count & 0.0019\% \\
+\ranklink{1054} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 3 and 1 & Cascade count & 0.0019\% \\
+\ranklink{1055} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 2 and 4 & Cascade count & 0.0019\% \\
+\ranklink{1056} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 6 (energy-fraction bin 0) & Two-neighbour count & 0.0019\% \\
+\ranklink{1057} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 2 and 0 & Cascade count & 0.0019\% \\
+\ranklink{1058} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 1 and 0 & Cascade count & 0.0019\% \\
+\ranklink{1059} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 0 and 1 & Cascade count & 0.0018\% \\
+\ranklink{1060} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 3 and 1 & Cascade count & 0.0018\% \\
+\ranklink{1061} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 3 and 0 & Cascade count & 0.0018\% \\
+\ranklink{1062} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 3 and 4, angular bin 0 & Gram edge count & 0.0018\% \\
+\ranklink{1063} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 4 and 3 & Cascade count & 0.0018\% \\
+\ranklink{1064} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 2 and 5 & Cascade count & 0.0018\% \\
+\ranklink{1065} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 4 and 1 & Cascade count & 0.0018\% \\
+\ranklink{1066} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 1 and 4 & Cascade count & 0.0018\% \\
+\ranklink{1067} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 4 and 1 & Cascade count & 0.0018\% \\
+\ranklink{1068} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 0 and 4 & Cascade count & 0.0018\% \\
+\ranklink{1069} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 5 and 4 & Cascade count & 0.0017\% \\
+\ranklink{1070} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 1 and 3 & Cascade count & 0.0017\% \\
+\ranklink{1071} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 1 and 3 & Cascade count & 0.0017\% \\
+\ranklink{1072} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 5 (energy-fraction bin 1) & Two-neighbour count & 0.0017\% \\
+\ranklink{1073} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 3 (energy-fraction bin 2) & Two-neighbour count & 0.0017\% \\
+\ranklink{1074} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 2 (energy-fraction bin 3) & Two-neighbour count & 0.0017\% \\
+\ranklink{1075} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 1 and 3 & Cascade count & 0.0017\% \\
+\ranklink{1076} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 3 and 2 & Cascade count & 0.0017\% \\
+\ranklink{1077} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 4 and 0 & Cascade count & 0.0017\% \\
+\ranklink{1078} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 3 and 2 & Cascade count & 0.0017\% \\
+\ranklink{1079} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 4, Lorentz-product bin 0 & Gram edge count & 0.0016\% \\
+\ranklink{1080} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 3 (energy-fraction bin 3) & Two-neighbour count & 0.0016\% \\
+\ranklink{1081} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 3 and 4 & Cascade count & 0.0016\% \\
+\ranklink{1082} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 2 and 3 & Cascade count & 0.0016\% \\
+\ranklink{1083} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 4 and 2 & Cascade count & 0.0016\% \\
+\ranklink{1084} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 2 and 1 & Cascade count & 0.0016\% \\
+\ranklink{1085} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 6 (energy-fraction bin 1) & Two-neighbour count & 0.0016\% \\
+\ranklink{1086} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 4 and 3 & Cascade count & 0.0016\% \\
+\ranklink{1087} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 4 (energy-fraction bin 3) & Two-neighbour count & 0.0016\% \\
+\ranklink{1088} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 3 (energy-fraction bin 3) & Two-neighbour count & 0.0016\% \\
+\ranklink{1089} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 3 (energy-fraction bin 0) & Two-neighbour count & 0.0016\% \\
+\ranklink{1090} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 3 and 3 & Cascade count & 0.0016\% \\
+\ranklink{1091} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 4 (energy-fraction bin 2) & Two-neighbour count & 0.0015\% \\
+\ranklink{1092} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 2 and 2 & Cascade count & 0.0015\% \\
+\ranklink{1093} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 3 and 2 & Cascade count & 0.0015\% \\
+\ranklink{1094} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 4 (energy-fraction bin 1) & Two-neighbour count & 0.0015\% \\
+\ranklink{1095} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 4 (energy-fraction bin 0) & Two-neighbour count & 0.0015\% \\
+\ranklink{1096} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 4 (energy-fraction bin 2) & Two-neighbour count & 0.0015\% \\
+\ranklink{1097} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 4 (energy-fraction bin 3) & Two-neighbour count & 0.0015\% \\
+\ranklink{1098} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 2 and 4 & Cascade count & 0.0015\% \\
+\ranklink{1099} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 2 and 2 & Cascade count & 0.0015\% \\
+\ranklink{1100} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 5 and 3 & Cascade count & 0.0015\% \\
+\ranklink{1101} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 6 (energy-fraction bin 2) & Two-neighbour count & 0.0015\% \\
+\ranklink{1102} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 5 and 1 & Cascade count & 0.0015\% \\
+\ranklink{1103} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 5 and 2 & Cascade count & 0.0014\% \\
+\ranklink{1104} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 0 and 3 & Cascade count & 0.0014\% \\
+\ranklink{1105} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 6 (energy-fraction bin 1) & Two-neighbour count & 0.0014\% \\
+\ranklink{1106} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 3 and 2 & Cascade count & 0.0014\% \\
+\ranklink{1107} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 4 (energy-fraction bin 2) & Two-neighbour count & 0.0014\% \\
+\ranklink{1108} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 0 and 2 & Cascade count & 0.0014\% \\
+\ranklink{1109} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 4 and 2 & Cascade count & 0.0014\% \\
+\ranklink{1110} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 6 (energy-fraction bin 1) & Two-neighbour count & 0.0014\% \\
+\ranklink{1111} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 5 and 3 & Cascade count & 0.0014\% \\
+\ranklink{1112} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 1 and 2 & Cascade count & 0.0014\% \\
+\ranklink{1113} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 4 and 2 & Cascade count & 0.0014\% \\
+\ranklink{1114} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 0 and 1 & Cascade count & 0.0014\% \\
+\ranklink{1115} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 4 and 3 & Cascade count & 0.0013\% \\
+\ranklink{1116} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 2, Lorentz-product bin 5 & Gram edge count & 0.0013\% \\
+\ranklink{1117} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 1 and 1 & Cascade count & 0.0013\% \\
+\ranklink{1118} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 3 and 3 & Cascade count & 0.0013\% \\
+\ranklink{1119} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 2 and 4 & Cascade count & 0.0013\% \\
+\ranklink{1120} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 0 and 4, angular bin 0 & Gram edge count & 0.0013\% \\
+\ranklink{1121} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 4 (energy-fraction bin 1) & Two-neighbour count & 0.0013\% \\
+\ranklink{1122} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 5 and 3 & Cascade count & 0.0013\% \\
+\ranklink{1123} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 5 (energy-fraction bin 1) & Two-neighbour count & 0.0013\% \\
+\ranklink{1124} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 3 and 1 & Cascade count & 0.0013\% \\
+\ranklink{1125} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 1 and 2 & Cascade count & 0.0013\% \\
+\ranklink{1126} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 5 (energy-fraction bin 0) & Two-neighbour count & 0.0013\% \\
+\ranklink{1127} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 4 and 4 & Cascade count & 0.0013\% \\
+\ranklink{1128} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 4 and 1 & Cascade count & 0.0013\% \\
+\ranklink{1129} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 4 (energy-fraction bin 2) & Two-neighbour count & 0.0013\% \\
+\ranklink{1130} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 4 (energy-fraction bin 0) & Two-neighbour count & 0.0013\% \\
+\ranklink{1131} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 2 and 1 & Cascade count & 0.0013\% \\
+\ranklink{1132} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 6 (energy-fraction bin 2) & Two-neighbour count & 0.0013\% \\
+\ranklink{1133} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 3 and 4 & Cascade count & 0.0013\% \\
+\ranklink{1134} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 3 (energy-fraction bin 4) & Two-neighbour count & 0.0013\% \\
+\ranklink{1135} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 2 (energy-fraction bin 4) & Two-neighbour count & 0.0013\% \\
+\ranklink{1136} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 1 and 3 & Cascade count & 0.0013\% \\
+\ranklink{1137} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 4 (energy-fraction bin 0) & Two-neighbour count & 0.0013\% \\
+\ranklink{1138} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 6 (energy-fraction bin 2) & Two-neighbour count & 0.0012\% \\
+\ranklink{1139} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 5 (energy-fraction bin 0) & Two-neighbour count & 0.0012\% \\
+\ranklink{1140} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 3 and 4, angular bin 2 & Gram edge count & 0.0012\% \\
+\ranklink{1141} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 1 and 1 & Cascade count & 0.0012\% \\
+\ranklink{1142} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 5 (energy-fraction bin 2) & Two-neighbour count & 0.0012\% \\
+\ranklink{1143} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 6 (energy-fraction bin 2) & Two-neighbour count & 0.0012\% \\
+\ranklink{1144} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 3 (energy-fraction bin 3) & Two-neighbour count & 0.0012\% \\
+\ranklink{1145} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 4 (energy-fraction bin 3) & Two-neighbour count & 0.0012\% \\
+\ranklink{1146} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 5 (energy-fraction bin 1) & Two-neighbour count & 0.0012\% \\
+\ranklink{1147} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 2 and 3 & Cascade count & 0.0012\% \\
+\ranklink{1148} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 3 and 4 & Cascade count & 0.0012\% \\
+\ranklink{1149} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 0 and 3 & Cascade count & 0.0012\% \\
+\ranklink{1150} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 4 (energy-fraction bin 0) & Two-neighbour count & 0.0012\% \\
+\ranklink{1151} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 4 and 1 & Cascade count & 0.0012\% \\
+\ranklink{1152} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 3 and 0 & Cascade count & 0.0012\% \\
+\ranklink{1153} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 3 and 3 & Cascade count & 0.0012\% \\
+\ranklink{1154} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 5 (energy-fraction bin 1) & Two-neighbour count & 0.0012\% \\
+\ranklink{1155} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 4 and 1 & Cascade count & 0.0012\% \\
+\ranklink{1156} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 4 (energy-fraction bin 3) & Two-neighbour count & 0.0011\% \\
+\ranklink{1157} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 3 and 3 & Cascade count & 0.0011\% \\
+\ranklink{1158} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 5 (energy-fraction bin 0) & Two-neighbour count & 0.0011\% \\
+\ranklink{1159} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in \(p_T\) bins 0 and 4, angular bin 0 & Gram edge count & 0.0011\% \\
+\ranklink{1160} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 0 and 0 & Cascade count & 0.0011\% \\
+\ranklink{1161} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 6 (energy-fraction bin 2) & Two-neighbour count & 0.0011\% \\
+\ranklink{1162} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 5 (energy-fraction bin 1) & Two-neighbour count & 0.0011\% \\
+\ranklink{1163} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 3 and 2 & Cascade count & 0.0011\% \\
+\ranklink{1164} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 3 and 0 & Cascade count & 0.0011\% \\
+\ranklink{1165} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 0 and 1 & Cascade count & 0.0011\% \\
+\ranklink{1166} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 1 (energy-fraction bin 4) & Two-neighbour count & 0.0011\% \\
+\ranklink{1167} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 2 (energy-fraction bin 4) & Two-neighbour count & 0.0011\% \\
+\ranklink{1168} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 6 (energy-fraction bin 0) & Two-neighbour count & 0.0011\% \\
+\ranklink{1169} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 6 (energy-fraction bin 3) & Two-neighbour count & 0.0011\% \\
+\ranklink{1170} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 1 and 5 & Cascade count & 0.0011\% \\
+\ranklink{1171} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 0 and 4 & Cascade count & 0.0011\% \\
+\ranklink{1172} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 2 and 4 & Cascade count & 0.0010\% \\
+\ranklink{1173} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 3 (energy-fraction bin 3) & Two-neighbour count & 0.0010\% \\
+\ranklink{1174} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 3 and 3 & Cascade count & 0.0010\% \\
+\ranklink{1175} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bins 3 and 4, angular bin 4 & Gram edge count & 0.0010\% \\
+\ranklink{1176} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 3 and 1 & Cascade count & 0.0010\% \\
+\ranklink{1177} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 5 and 4 & Cascade count & 0.0010\% \\
+\ranklink{1178} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 3 and 2 & Cascade count & 0.0010\% \\
+\ranklink{1179} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 5 (energy-fraction bin 1) & Two-neighbour count & 0.0010\% \\
+\ranklink{1180} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 5 (energy-fraction bin 3) & Two-neighbour count & 0.0010\% \\
+\ranklink{1181} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 4 and 1 & Cascade count & 0.0010\% \\
+\ranklink{1182} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 5 and 6 (energy-fraction bin 2) & Two-neighbour count & 0.0010\% \\
+\ranklink{1183} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 0 and 3 & Cascade count & 0.0010\% \\
+\ranklink{1184} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 2 (energy-fraction bin 4) & Two-neighbour count & 0.0010\% \\
+\ranklink{1185} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 3 and 4, Lorentz-product bin 6 & Gram edge count & 0.0010\% \\
+\ranklink{1186} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 3 and 1 & Cascade count & 0.0010\% \\
+\ranklink{1187} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 5 and 4 & Cascade count & 0.0010\% \\
+\ranklink{1188} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 5 (energy-fraction bin 3) & Two-neighbour count & 0.0010\% \\
+\ranklink{1189} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 4 and 5 & Cascade count & 0.0010\% \\
+\ranklink{1190} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 6 (energy-fraction bin 0) & Two-neighbour count & 0.0009\% \\
+\ranklink{1191} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 5 and 1 & Cascade count & 0.0009\% \\
+\ranklink{1192} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 4 and 3 & Cascade count & 0.0009\% \\
+\ranklink{1193} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 4, Lorentz-product bin 0 & Gram edge count & 0.0009\% \\
+\ranklink{1194} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 4, Lorentz-product bin 0 & Gram edge count & 0.0009\% \\
+\ranklink{1195} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 5 (energy-fraction bin 2) & Two-neighbour count & 0.0009\% \\
+\ranklink{1196} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 4 and 0 & Cascade count & 0.0009\% \\
+\ranklink{1197} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 4, Lorentz-product bin 6 & Gram edge count & 0.0009\% \\
+\ranklink{1198} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 4 (energy-fraction bin 4) & Two-neighbour count & 0.0009\% \\
+\ranklink{1199} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 5 (energy-fraction bin 3) & Two-neighbour count & 0.0009\% \\
+\ranklink{1200} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 4 (energy-fraction bin 4) & Two-neighbour count & 0.0009\% \\
+\ranklink{1201} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 4 and 0 & Cascade count & 0.0009\% \\
+\ranklink{1202} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 5 and 0 & Cascade count & 0.0009\% \\
+\ranklink{1203} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 5 and 6 (energy-fraction bin 1) & Two-neighbour count & 0.0009\% \\
+\ranklink{1204} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 5 and 6 (energy-fraction bin 0) & Two-neighbour count & 0.0009\% \\
+\ranklink{1205} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 4 and 2 & Cascade count & 0.0009\% \\
+\ranklink{1206} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 5 (energy-fraction bin 3) & Two-neighbour count & 0.0008\% \\
+\ranklink{1207} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 4, Lorentz-product bin 4 & Gram edge count & 0.0008\% \\
+\ranklink{1208} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 5 and 2 & Cascade count & 0.0008\% \\
+\ranklink{1209} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 3 (energy-fraction bin 4) & Two-neighbour count & 0.0008\% \\
+\ranklink{1210} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 6 (energy-fraction bin 1) & Two-neighbour count & 0.0008\% \\
+\ranklink{1211} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 2 and 3, Lorentz-product bin 6 & Gram edge count & 0.0008\% \\
+\ranklink{1212} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 5 (energy-fraction bin 2) & Two-neighbour count & 0.0008\% \\
+\ranklink{1213} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 5 (energy-fraction bin 4) & Two-neighbour count & 0.0008\% \\
+\ranklink{1214} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 0 and 5 & Cascade count & 0.0008\% \\
+\ranklink{1215} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 3, Lorentz-product bin 6 & Gram edge count & 0.0008\% \\
+\ranklink{1216} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 1 and 1 & Cascade count & 0.0008\% \\
+\ranklink{1217} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 4 and 1 & Cascade count & 0.0008\% \\
+\ranklink{1218} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 1 and 0 & Cascade count & 0.0007\% \\
+\ranklink{1219} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 0 and 0 & Cascade count & 0.0007\% \\
+\ranklink{1220} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 4 (energy-fraction bin 4) & Two-neighbour count & 0.0007\% \\
+\ranklink{1221} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 4 and 0 & Cascade count & 0.0007\% \\
+\ranklink{1222} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 4 and 2 & Cascade count & 0.0007\% \\
+\ranklink{1223} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 1 and 0 & Cascade count & 0.0007\% \\
+\ranklink{1224} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 6 (energy-fraction bin 3) & Two-neighbour count & 0.0007\% \\
+\ranklink{1225} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 5 and 0 & Cascade count & 0.0007\% \\
+\ranklink{1226} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 4 (energy-fraction bin 4) & Two-neighbour count & 0.0007\% \\
+\ranklink{1227} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 4 (energy-fraction bin 0) & Two-neighbour count & 0.0007\% \\
+\ranklink{1228} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 3 and 5 & Cascade count & 0.0007\% \\
+\ranklink{1229} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 3 and 4 & Cascade count & 0.0007\% \\
+\ranklink{1230} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 3 (energy-fraction bin 4) & Two-neighbour count & 0.0007\% \\
+\ranklink{1231} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 4, angular bin 6 & Gram edge count & 0.0007\% \\
+\ranklink{1232} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 5 (energy-fraction bin 0) & Two-neighbour count & 0.0007\% \\
+\ranklink{1233} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 5 (energy-fraction bin 0) & Two-neighbour count & 0.0007\% \\
+\ranklink{1234} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 6 (energy-fraction bin 3) & Two-neighbour count & 0.0006\% \\
+\ranklink{1235} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 4 and 3 & Cascade count & 0.0006\% \\
+\ranklink{1236} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 5 (energy-fraction bin 3) & Two-neighbour count & 0.0006\% \\
+\ranklink{1237} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 5 (energy-fraction bin 2) & Two-neighbour count & 0.0006\% \\
+\ranklink{1238} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 6 (energy-fraction bin 3) & Two-neighbour count & 0.0006\% \\
+\ranklink{1239} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 3 (energy-fraction bin 4) & Two-neighbour count & 0.0006\% \\
+\ranklink{1240} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 1 and 2 & Cascade count & 0.0006\% \\
+\ranklink{1241} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 0 and 4 & Cascade count & 0.0006\% \\
+\ranklink{1242} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 6 (energy-fraction bin 4) & Two-neighbour count & 0.0006\% \\
+\ranklink{1243} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 5 (energy-fraction bin 0) & Two-neighbour count & 0.0006\% \\
+\ranklink{1244} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 5 and 5 & Cascade count & 0.0006\% \\
+\ranklink{1245} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 4 (energy-fraction bin 3) & Two-neighbour count & 0.0006\% \\
+\ranklink{1246} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 4, angular bin 0 & Gram edge count & 0.0006\% \\
+\ranklink{1247} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 5 and 6 (energy-fraction bin 3) & Two-neighbour count & 0.0006\% \\
+\ranklink{1248} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 6 (energy-fraction bin 3) & Two-neighbour count & 0.0006\% \\
+\ranklink{1249} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 3 and 4 & Cascade count & 0.0005\% \\
+\ranklink{1250} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 6 (energy-fraction bin 2) & Two-neighbour count & 0.0005\% \\
+\ranklink{1251} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 2 and 0 & Cascade count & 0.0005\% \\
+\ranklink{1252} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 2 and 3 & Cascade count & 0.0005\% \\
+\ranklink{1253} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 2 and 0 & Cascade count & 0.0005\% \\
+\ranklink{1254} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 4 and 3 & Cascade count & 0.0005\% \\
+\ranklink{1255} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 2 and 2 & Cascade count & 0.0005\% \\
+\ranklink{1256} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 4, angular bin 3 & Gram edge count & 0.0005\% \\
+\ranklink{1257} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 5 (energy-fraction bin 2) & Two-neighbour count & 0.0005\% \\
+\ranklink{1258} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 2 and 2 & Cascade count & 0.0005\% \\
+\ranklink{1259} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 4 and 0 & Cascade count & 0.0005\% \\
+\ranklink{1260} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 2 and 0 & Cascade count & 0.0005\% \\
+\ranklink{1261} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 4 and 0 & Cascade count & 0.0005\% \\
+\ranklink{1262} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 6 (energy-fraction bin 4) & Two-neighbour count & 0.0004\% \\
+\ranklink{1263} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 6 (energy-fraction bin 3) & Two-neighbour count & 0.0004\% \\
+\ranklink{1264} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 0, bins 3 and 0 & Cascade count & 0.0004\% \\
+\ranklink{1265} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 3 and 4, Lorentz-product bin 1 & Gram edge count & 0.0004\% \\
+\ranklink{1266} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 2 and 4 & Cascade count & 0.0004\% \\
+\ranklink{1267} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 5 (energy-fraction bin 3) & Two-neighbour count & 0.0004\% \\
+\ranklink{1268} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 1 and 6 (energy-fraction bin 4) & Two-neighbour count & 0.0004\% \\
+\ranklink{1269} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 4 (energy-fraction bin 4) & Two-neighbour count & 0.0004\% \\
+\ranklink{1270} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 5 (energy-fraction bin 4) & Two-neighbour count & 0.0004\% \\
+\ranklink{1271} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 0 and 2 & Cascade count & 0.0004\% \\
+\ranklink{1272} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 0, bins 4 and 4 & Cascade count & 0.0004\% \\
+\ranklink{1273} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 3 and 1 & Cascade count & 0.0003\% \\
+\ranklink{1274} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 0 and 2 & Cascade count & 0.0003\% \\
+\ranklink{1275} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 4 and 3 & Cascade count & 0.0003\% \\
+\ranklink{1276} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 3 and 0 & Cascade count & 0.0003\% \\
+\ranklink{1277} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 2 and 2 & Cascade count & 0.0003\% \\
+\ranklink{1278} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 1, bins 0 and 0 & Cascade count & 0.0003\% \\
+\ranklink{1279} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 5 (energy-fraction bin 4) & Two-neighbour count & 0.0002\% \\
+\ranklink{1280} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 4, Lorentz-product bin 6 & Gram edge count & 0.0002\% \\
+\ranklink{1281} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 4, Lorentz-product bin 5 & Gram edge count & 0.0002\% \\
+\ranklink{1282} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 0 and 5 (energy-fraction bin 4) & Two-neighbour count & 0.0002\% \\
+\ranklink{1283} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 1 and 4 & Cascade count & 0.0002\% \\
+\ranklink{1284} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 3 and 5 (energy-fraction bin 4) & Two-neighbour count & 0.0002\% \\
+\ranklink{1285} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 0 and 4 & Cascade count & 0.0002\% \\
+\ranklink{1286} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 6 (energy-fraction bin 4) & Two-neighbour count & 0.0002\% \\
+\ranklink{1287} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 4, Lorentz-product bin 3 & Gram edge count & 0.0002\% \\
+\ranklink{1288} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 2 and 1 & Cascade count & 0.0002\% \\
+\ranklink{1289} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 3 and 3 & Cascade count & 0.0002\% \\
+\ranklink{1290} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bin 6 (energy-fraction bin 4) & Two-neighbour count & 0.0002\% \\
+\ranklink{1291} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 4 and 2 & Cascade count & 0.0001\% \\
+\ranklink{1292} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 4, angular bin 1 & Gram edge count & 0.0001\% \\
+\ranklink{1293} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 1 and 4 & Cascade count & 0.0001\% \\
+\ranklink{1294} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 4 and 5 (energy-fraction bin 4) & Two-neighbour count & 0.0001\% \\
+\ranklink{1295} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 3 and 4 & Cascade count & 0.0001\% \\
+\ranklink{1296} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 1 and 3 & Cascade count & 0.0001\% \\
+\ranklink{1297} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 4, angular bin 5 & Gram edge count & 0.0001\% \\
+\ranklink{1298} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 4, angular bin 2 & Gram edge count & 0.0001\% \\
+\ranklink{1299} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 3 and 3 & Cascade count & 0.0001\% \\
+\ranklink{1300} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 1 and 3 & Cascade count & 0.0001\% \\
+\ranklink{1301} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 2 and 6 (energy-fraction bin 4) & Two-neighbour count & \(<0.0001\)\% \\
+\ranklink{1302} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 5 and 5 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1303} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 4 and 4 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1304} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 2 and 1 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1305} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 2 and 0 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1306} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 3, Lorentz-product bin 5 & Gram edge count & \(<0.0001\)\% \\
+\ranklink{1307} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 1 and 1 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1308} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 1 and 2 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1309} & \tableicon{wedge}\enspace \(\wedge\) & Two neighbours in angular bins 5 and 6 (energy-fraction bin 4) & Two-neighbour count & \(<0.0001\)\% \\
+\ranklink{1310} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 5 and 2 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1311} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 1 and 5 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1312} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 5 and 4 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1313} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 1, Lorentz-product bin 4 & Gram edge count & \(<0.0001\)\% \\
+\ranklink{1314} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 5 and 3 & Cascade count & \(<0.0001\)\% \\
+\ranklink{1315} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in rest-energy fraction bin 4, angular bin 4 & Gram edge count & \(<0.0001\)\% \\
+\ranklink{1316} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 0, Lorentz-product bin 3 & Gram edge count & 0\% \\
+\ranklink{1317} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 0, Lorentz-product bin 4 & Gram edge count & 0\% \\
+\ranklink{1318} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 0, Lorentz-product bin 5 & Gram edge count & 0\% \\
+\ranklink{1319} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 0, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1320} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 1, Lorentz-product bin 5 & Gram edge count & 0\% \\
+\ranklink{1321} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 1, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1322} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 1, Lorentz-product bin 5 & Gram edge count & 0\% \\
+\ranklink{1323} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 1, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1324} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 2, Lorentz-product bin 5 & Gram edge count & 0\% \\
+\ranklink{1325} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 2, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1326} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 2, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1327} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 2, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1328} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 3, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1329} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 3, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1330} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 0 and 4, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1331} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 1 and 4, Lorentz-product bin 6 & Gram edge count & 0\% \\
+\ranklink{1332} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bins 3 and 4, Lorentz-product bin 0 & Gram edge count & 0\% \\
+\ranklink{1333} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 4, Lorentz-product bin 0 & Gram edge count & 0\% \\
+\ranklink{1334} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 4, Lorentz-product bin 1 & Gram edge count & 0\% \\
+\ranklink{1335} & \tableicon{gram}\enspace \(G_{ij}\) & Pair count in local energy fraction bin 4, Lorentz-product bin 2 & Gram edge count & 0\% \\
+\ranklink{1336} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 4 and 0 & Cascade count & 0\% \\
+\ranklink{1337} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 5 and 0 & Cascade count & 0\% \\
+\ranklink{1338} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 0, bins 5 and 1 & Cascade count & 0\% \\
+\ranklink{1339} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 3 and 0 & Cascade count & 0\% \\
+\ranklink{1340} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 4 and 0 & Cascade count & 0\% \\
+\ranklink{1341} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 4 and 1 & Cascade count & 0\% \\
+\ranklink{1342} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 5 and 0 & Cascade count & 0\% \\
+\ranklink{1343} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 5 and 1 & Cascade count & 0\% \\
+\ranklink{1344} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 5 and 2 & Cascade count & 0\% \\
+\ranklink{1345} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 1, bins 5 and 3 & Cascade count & 0\% \\
+\ranklink{1346} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 1 and 0 & Cascade count & 0\% \\
+\ranklink{1347} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 2 and 0 & Cascade count & 0\% \\
+\ranklink{1348} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 3 and 0 & Cascade count & 0\% \\
+\ranklink{1349} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 3 and 1 & Cascade count & 0\% \\
+\ranklink{1350} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 3 and 2 & Cascade count & 0\% \\
+\ranklink{1351} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 4 and 0 & Cascade count & 0\% \\
+\ranklink{1352} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 4 and 1 & Cascade count & 0\% \\
+\ranklink{1353} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 4 and 2 & Cascade count & 0\% \\
+\ranklink{1354} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 4 and 3 & Cascade count & 0\% \\
+\ranklink{1355} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 4 and 4 & Cascade count & 0\% \\
+\ranklink{1356} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 5 and 0 & Cascade count & 0\% \\
+\ranklink{1357} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 5 and 1 & Cascade count & 0\% \\
+\ranklink{1358} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 5 and 2 & Cascade count & 0\% \\
+\ranklink{1359} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 5 and 3 & Cascade count & 0\% \\
+\ranklink{1360} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Tree splitting count, order 2, bins 5 and 4 & Cascade count & 0\% \\
+\ranklink{1361} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 0 and 5 & Cascade count & 0\% \\
+\ranklink{1362} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 2 and 5 & Cascade count & 0\% \\
+\ranklink{1363} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 3 and 5 & Cascade count & 0\% \\
+\ranklink{1364} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 1, bins 4 and 5 & Cascade count & 0\% \\
+\ranklink{1365} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 0 and 3 & Cascade count & 0\% \\
+\ranklink{1366} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 0 and 4 & Cascade count & 0\% \\
+\ranklink{1367} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 0 and 5 & Cascade count & 0\% \\
+\ranklink{1368} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 1 and 4 & Cascade count & 0\% \\
+\ranklink{1369} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 1 and 5 & Cascade count & 0\% \\
+\ranklink{1370} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 2 and 3 & Cascade count & 0\% \\
+\ranklink{1371} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 2 and 4 & Cascade count & 0\% \\
+\ranklink{1372} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 2 and 5 & Cascade count & 0\% \\
+\ranklink{1373} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 3 and 4 & Cascade count & 0\% \\
+\ranklink{1374} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 3 and 5 & Cascade count & 0\% \\
+\ranklink{1375} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 4 and 4 & Cascade count & 0\% \\
+\ranklink{1376} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 4 and 5 & Cascade count & 0\% \\
+\ranklink{1377} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 5 and 0 & Cascade count & 0\% \\
+\ranklink{1378} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 5 and 1 & Cascade count & 0\% \\
+\ranklink{1379} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 5 and 4 & Cascade count & 0\% \\
+\ranklink{1380} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Parent--child splitting count, order 2, bins 5 and 5 & Cascade count & 0\% \\
+\ranklink{1381} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 0 and 0 & Cascade count & 0\% \\
+\ranklink{1382} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 0 and 1 & Cascade count & 0\% \\
+\ranklink{1383} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 0 and 2 & Cascade count & 0\% \\
+\ranklink{1384} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 0 and 3 & Cascade count & 0\% \\
+\ranklink{1385} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 0 and 4 & Cascade count & 0\% \\
+\ranklink{1386} & \tableicon{cascade}\enspace \(\mathcal{C}\) & Four-prong plane count, order 2, bins 1 and 0 & Cascade count & 0\% \\
+\end{longtable}
+\endgroup

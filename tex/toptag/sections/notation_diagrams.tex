@@ -1,0 +1,330 @@
+% Shared diagrams for jet observables
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\definecolor{jetorange}{HTML}{A44925}
+\tikzset{
+  jet notation/.style={x=1cm,y=1cm,text=ink,font=\small,every node/.style={inner sep=1.6pt}},
+  jet title/.style={font=\small\sffamily},
+  jet line/.style={draw=blue,line width=.85pt},
+  jet second/.style={draw=jetorange,dashed,line width=.8pt},
+  jet guide/.style={draw=ink!65,densely dotted,line width=.6pt},
+  jet vector/.style={jet line,-{Stealth[length=1.6mm]}},
+  jet axes/.style={draw=ink!75,line width=.5pt,-{Stealth[length=1.4mm]}},
+  jet point/.style={circle,fill=blue,inner sep=1.7pt},
+  jet root/.style={circle,draw=ink,fill=white,line width=.65pt,inner sep=1.8pt}
+}
+\newcommand{\jetnotationfigure}[3]{%
+  \par\smallskip\noindent\begin{minipage}{\linewidth}\centering
+  \begin{tikzpicture}[jet notation]#3\end{tikzpicture}\par
+  \captionof{figure}{#2\label{fig:jet-notation-#1}}
+  \end{minipage}\par}
+
+\newcommand{\jetTreeDiagram}{\jetnotationfigure{tree}
+  {A pairwise merge adds four-momenta, a subjet axis sets an angular distance, and a three-subjet assignment gives candidate W and top masses.}{
+  \begin{scope}
+    \node[jet title] at (0,1.70) {Pairwise clustering};
+    \draw[jet line] (-1.35,.18) -- (-.43,.18) -- (.45,.78) -- (1.13,1.12);
+    \draw[jet line] (-.43,.18) -- (.57,-.36);
+    \draw[jet line] (.45,.78) -- (1.13,.54);
+    \node[jet point] at (.45,.78) {};
+    \node[right] at (1.13,1.12) {$i$}; \node[right] at (1.13,.54) {$j$};
+    \node[above left] at (.45,.78) {$ij$};
+    \node at (0,-.77) {$p_{ij}=p_i+p_j$};
+  \end{scope}
+  \begin{scope}[xshift=5.1cm]
+    \node[jet title] at (0,1.70) {Distance to the nearest axis};
+    \draw[jet axes] (-1.15,-.39) -- (1.45,-.39) node[right] {$y$};
+    \draw[jet axes] (-1.15,-.39) -- (-1.15,1.19) node[above] {$\phi$};
+    \node[jet root,label=below:$a$] (sa) at (-.61,.19) {};
+    \node[jet root,label=right:$b$] (sb) at (1,.84) {};
+    \node[jet point,label=above:$i$] (si) at (-.17,.79) {};
+    \draw[jet line] (sa) -- (si); \draw[jet guide] (si) -- (sb);
+    \node at (0,-.77) {$\min_a \Delta R_{ia}$};
+  \end{scope}
+  \begin{scope}[xshift=10.2cm]
+    \node[jet title] at (0,1.70) {Two candidate masses};
+    \draw[jet line] (-1.55,.28) -- (-.67,.28) -- (.12,.77) -- (1.13,1.11);
+    \draw[jet line] (.12,.77) -- (1.13,.48);
+    \draw[jet second] (-.67,.28) -- (1.13,-.23);
+    \node[above] at (-1.23,.28) {$t$}; \node[above] at (-.25,.56) {$W$};
+    \node[right] at (1.13,1.11) {$q_1$}; \node[right] at (1.13,.48) {$q_2$};
+    \node[right] at (1.13,-.23) {$b$};
+    \node at (0,-.77) {$m(q_1q_2),\quad m(bq_1q_2)$};
+  \end{scope}
+  \begin{scope}[yshift=-3.15cm]
+    \node[jet title] at (0,1.62) {Lab-frame splitting scale};
+    \draw[jet line] (-1.18,.21) -- (-.69,.21);
+    \draw[jet vector] (-.69,.21) -- (1.12,.78) node[right] {$h$};
+    \draw[jetorange,-{Stealth[length=1.6mm]},line width=.8pt] (-.69,.21) -- (.50,-.22) node[right] {$s$};
+    \node[jet root] at (-.69,.21) {};
+    \node at (0,-.73) {$k_t=p_{T,s}\Delta R_{hs}$};
+  \end{scope}
+  \begin{scope}[xshift=5.1cm,yshift=-3.15cm]
+    \node[jet title] at (0,1.62) {Durham distance in the jet rest frame};
+    \draw[jet vector] (-.86,-.17) -- (1.08,.12) node[right] {$j$};
+    \draw[jet vector] (-.86,-.17) -- (-.12,1.05) node[right] {$i$};
+    \draw[jet second] (-.30,-.09) arc[start angle=8,end angle=59,radius=.57];
+    \node at (.00,.23) {$\theta_{ij}^*$};
+    \node at (0,-.73) {$2\min(E_i^{*2},E_j^{*2})(1-\cos\theta_{ij}^*)$};
+  \end{scope}
+  \begin{scope}[xshift=10.2cm,yshift=-3.15cm]
+    \node[jet title] at (0,1.62) {Mass terms in the fit};
+    \draw[jet axes] (-1.05,.45) -- (1.42,.45) node[right] {$u_t$};
+    \draw[jet axes] (0,-.44) -- (0,1.24) node[left] {$u_W$};
+    \draw[jet guide] (0,.45) circle (.58);
+    \draw[jet vector] (0,.45) -- (.46,.80);
+    \node[jet point] at (.46,.80) {};
+    \node at (0,-.73) {$\chi_h^2=u_t^2+u_W^2$};
+  \end{scope}
+}}
+
+\newcommand{\jetHistoryDiagram}{\jetnotationfigure{partition}
+  {Different binary splits of the same subjets enter the history sum, with resonance weights for W and top candidates.}{
+  \begin{scope}
+    \node[jet title] at (0,1.60) {One split of $S$};
+    \node[jet root,label=left:$S$] (ps) at (-1.12,.30) {};
+    \node[jet root,label=above:$A$] (pa) at (.1,.82) {};
+    \draw[jet line] (ps) -- (pa) -- (1.15,1.08) node[right] {$1$};
+    \draw[jet line] (pa) -- (1.15,.56) node[right] {$2$};
+    \draw[jet second] (ps) -- (1.15,-.17) node[right] {$3$};
+    \node at (0,-.70) {$A=\{1,2\},\quad B=\{3\}$};
+  \end{scope}
+  \begin{scope}[xshift=5.2cm]
+    \node[jet title] at (0,1.60) {Another split of $S$};
+    \node[jet root,label=left:$S$] (qs) at (-1.12,.30) {};
+    \node[jet root] (qa) at (.1,.04) {};
+    \draw[jet second] (qs) -- (1.15,1.05) node[right] {$1$};
+    \draw[jet line] (qs) -- (qa) -- (1.15,.34) node[right] {$2$};
+    \draw[jet line] (qa) -- (1.15,-.23) node[right] {$3$};
+    \node at (0,-.70) {$A=\{1\},\quad B=\{2,3\}$};
+  \end{scope}
+  \begin{scope}[xshift=10.4cm]
+    \node[jet title] at (0,1.60) {Resonance mass weight};
+    \draw[jet axes] (-1.66,-.16) -- (1.66,-.16) node[right] {$m$};
+    \draw[jet axes] (-1.66,-.16) -- (-1.66,1.13) node[above] {$L_R$};
+    \draw[jet line] plot[domain=-1.55:1.55,samples=51] (\x,{-.16+1.20/(1+(\x/.49)^2)});
+    \draw[jet guide] (0,-.16) -- (0,1.04);
+    \node[below] at (0,-.16) {$m_R^0$};
+    \draw[jet guide] (-1.66,1.04) -- (0,1.04);
+    \node[left] at (-1.66,1.04) {$1$};
+  \end{scope}
+}}
+
+\newcommand{\jetFlowDiagram}{\jetnotationfigure{flow}
+  {A radius selects neighbours, a three-subjet correlation uses all three sides of a triangle, and a rest-frame moment uses the angle between two momenta.}{
+  \begin{scope}
+    \node[jet title] at (0,1.69) {Neighbours in $(y,\phi)$};
+    \draw[jet guide] (0,.39) circle (.74);
+    \node[jet point,label=below:$i$] (ci) at (0,.39) {};
+    \foreach \x/\y in {-.47/.78,.53/.60,-.44/.08} {
+      \draw[jet line] (ci) -- (\x,\y); \node[jet point] at (\x,\y) {}; }
+    \node[jet root] at (1.08,.55) {}; \node[jet root] at (-1.09,.95) {};
+    \draw[jet second] (ci) -- (.60,-.04) node[right] {$R$};
+    \node at (0,-.82) {$n_i=3$};
+  \end{scope}
+  \begin{scope}[xshift=5.2cm]
+    \node[jet title] at (0,1.69) {Three-subjet correlation};
+    \coordinate (v1) at (-.91,-.05); \coordinate (v2) at (.12,1.05);
+    \coordinate (v3) at (1.12,.00);
+    \draw[jet line] (v1) -- (v2) -- (v3) -- cycle;
+    \node[jet point,label=left:$a$] at (v1) {}; \node[jet point,label=above:$b$] at (v2) {};
+    \node[jet point,label=right:$c$] at (v3) {};
+    \node at (0,-.82) {$w_aw_bw_c(\Delta R_{ab}\Delta R_{bc}\Delta R_{ca})^\beta$};
+  \end{scope}
+  \begin{scope}[xshift=10.4cm]
+    \node[jet title] at (0,1.69) {Jet rest frame};
+    \draw[jet vector] (-.98,-.12) -- (1.24,.22) node[right] {$\vec p_b^*$};
+    \draw[jet vector] (-.98,-.12) -- (.11,1.10) node[right] {$\vec p_a^*$};
+    \draw[jet second] (-.44,-.04) arc[start angle=9,end angle=48,radius=.55];
+    \node at (-.14,.28) {$\theta_{ab}^*$};
+    \node at (0,-.82) {$P_\ell(\cos\theta_{ab}^*)$};
+  \end{scope}
+}}
+
+\newcommand{\jetGroomDiagram}{\jetnotationfigure{groomed}
+  {An accepted split retains both branches, and a rejected split removes its softer branch before the recursion continues.}{
+  \begin{scope}
+    \node[jet title] at (0,1.52) {Split passes};
+    \draw[jet line] (-1.20,.38) -- (-.48,.38) -- (.85,.90) node[right] {$h$};
+    \draw[jet line] (-.48,.38) -- (.85,-.15) node[right] {$s$};
+    \node[jet root] at (-.48,.38) {};
+    \node at (0,-.61) {$z\ge z_{\rm cut}(\Delta R/0.8)^\beta$};
+  \end{scope}
+  \begin{scope}[xshift=5.2cm]
+    \node[jet title] at (0,1.52) {Split fails};
+    \draw[jet line] (-1.20,.38) -- (-.48,.38) -- (.85,.90) node[right] {$h$};
+    \draw[jet second] (-.48,.38) -- (.85,-.15) node[right] {$s$};
+    \draw[jetorange,line width=.9pt] (.46,-.12) -- (.68,.10) (.46,.10) -- (.68,-.12);
+    \node[jet root] at (-.48,.38) {};
+    \node at (0,-.61) {Continue along $h$};
+  \end{scope}
+  \begin{scope}[xshift=10.4cm]
+    \node[jet title] at (0,1.52) {Nested mass fit};
+    \draw[jet line] (-1.20,.31) -- (-.80,.31) -- (.14,.86) -- (1.10,1.08);
+    \draw[jet line] (.14,.86) -- (1.10,.53);
+    \draw[jet line] (-.80,.31) -- (1.10,-.16);
+    \node[jet root,label=below:$t$] at (-.80,.31) {};
+    \node[jet root,label=above:$W$] at (.14,.86) {};
+    \node at (0,-.61) {$p_b=p_t-p_W$};
+  \end{scope}
+}}
+
+\newcommand{\jetProngDiagram}{\jetnotationfigure{color}
+  {The nearest axis assigns a constituent to a prong, while distances to an axis pair select radiation between the prongs.}{
+  \begin{scope}
+    \node[jet title] at (0,1.99) {Three prongs in $(y,\phi)$};
+    \foreach \x/\y/\radius/\name in {-.94/-.05/.61/q_1,.10/1.07/.56/q_2,1.03/.02/.56/b} {
+      \draw[jet guide] (\x,\y) circle (\radius);
+      \node[jet root,label=below:$\name$] at (\x,\y) {}; }
+    \node[jet point] at (-.75,.13) {}; \node[jet point] at (.16,1.28) {};
+    \node[jet point] at (1.16,.22) {};
+    \node at (0,-.88) {Core radius $0.4\min_{b\ne a}d_{ab}$};
+  \end{scope}
+  \begin{scope}[xshift=5.2cm]
+    \node[jet title] at (0,1.99) {Gap between two axes};
+    \fill[blue!10] (-.91,-.54) rectangle (.91,1.28);
+    \draw[jet second] (-.91,-.54) rectangle (.91,1.28);
+    \draw[jet line] (-1.14,.37) -- (1.14,.37);
+    \node[jet root,label=left:$a$] at (-1.14,.37) {}; \node[jet root,label=right:$b$] at (1.14,.37) {};
+    \draw[jet guide] (.38,.37) -- (.38,.96);
+    \node[jet point,label=right:$i$] at (.38,.96) {};
+    \node at (0,-.88) {$0.1<t_i<0.9,\quad |h_i|<0.4$};
+  \end{scope}
+  \begin{scope}[xshift=10.4cm]
+    \node[jet title] at (0,1.99) {Circular region for a pair};
+    \filldraw[fill=blue!9,draw=blue] (0,.40) circle (.99);
+    \draw[jet guide] (-.99,.40) -- (.99,.40);
+    \node[jet root,label=left:$a$] at (-.99,.40) {}; \node[jet root,label=right:$b$] at (.99,.40) {};
+    \node[jet point] (ringhit) at (.27,.98) {};
+    \draw[jet line] (-.99,.40) -- (ringhit) -- (.99,.40);
+    \node at (0,-.88) {$d_{ia}^2+d_{ib}^2<d_{ab}^2$};
+  \end{scope}
+}}
+
+\newcommand{\jetGramDiagram}{\jetnotationfigure{gram}
+  {A rest-frame opening angle sets the pair weight, and a constituent contributes to a two-neighbour count when two distinct neighbours satisfy the angular selections.}{
+  \begin{scope}
+    \node[jet title] at (0,1.52) {Rest-frame opening angle};
+    \draw[jet vector] (-.98,-.12) -- (1.28,-.12) node[right] {$j$};
+    \draw[jet vector] (-.98,-.12) -- (.16,1.12) node[right] {$i$};
+    \draw[jet second] (-.39,-.12) arc[start angle=0,end angle=47,radius=.59];
+    \node at (-.05,.23) {$\theta^*_{ij}$};
+    \node at (0,-.69) {$c_{ij}=1-\cos\theta^*_{ij}$ for massless particles};
+  \end{scope}
+  \begin{scope}[xshift=5.35cm]
+    \node[jet title] at (0,1.52) {One selected pair};
+    \node[jet root,label=below:$i\in I$] (ep1) at (-.86,.30) {};
+    \node[jet root,label=below:$j\in J$] (ep2) at (.86,.75) {};
+    \draw[jet line] (ep1) -- (ep2) node[midway,above] {$x_{ij}$};
+    \node at (0,-.69) {Count the edge if $x_{ij}\in K$};
+  \end{scope}
+  \begin{scope}[xshift=10.55cm]
+    \node[jet title] at (0,1.52) {Two distinct neighbours};
+    \node[jet root,label=below:$i$] (wv) at (-.70,.37) {};
+    \node[jet point,label=right:$j$] (wj) at (.68,1.00) {};
+    \node[jet point,label=right:$k$] (wk) at (.68,-.20) {};
+    \draw[jet line] (wv) -- (wj); \draw[jet second] (wv) -- (wk);
+    \node at (0,-.69) {One qualifying central particle $i$};
+  \end{scope}
+}}
+
+\newcommand{\jetCascadeDiagram}{\jetnotationfigure{cascade}
+  {The branch order counts soft steps from the root, and the four grandchildren of a split define two planes in the parent rest frame.}{
+  \begin{scope}
+    \node[jet title] at (0,1.75) {Order along a branch};
+    \draw[jet line] (-1.34,.71) -- (-.86,.71) -- (.14,1.20);
+    \draw[jet second] (-.86,.71) -- (.09,.31);
+    \draw[jet line] (.09,.31) -- (1.21,.64);
+    \draw[jet second] (.09,.31) -- (1.21,-.20);
+    \node[jet root] at (-.86,.71) {}; \node[jet root] at (.09,.31) {};
+    \node[right] at (.14,1.20) {$o=0$}; \node[right] at (1.21,.64) {$1$};
+    \node[right] at (1.21,-.20) {$2$};
+    \node at (0,-.70) {Dashed lines follow softer daughters};
+  \end{scope}
+  \begin{scope}[xshift=5.4cm]
+    \node[jet title] at (0,1.75) {Two daughters split};
+    \draw[jet line] (-1.30,.48) -- (-.78,.48) -- (.08,.90) -- (1.15,1.19) node[right] {$1$};
+    \draw[jet line] (.08,.90) -- (1.15,.69) node[right] {$2$};
+    \draw[jet second] (-.78,.48) -- (.08,.10) -- (1.15,.28) node[right] {$3$};
+    \draw[jet second] (.08,.10) -- (1.15,-.29) node[right] {$4$};
+    \node[jet root] at (-.78,.48) {}; \node[jet root] at (.08,.90) {};
+    \node[jet root] at (.08,.10) {};
+    \node at (0,-.70) {$\vec N_1=\vec p_1^*\!\times\vec p_2^*,\quad \vec N_2=\vec p_3^*\!\times\vec p_4^*$};
+  \end{scope}
+  \begin{scope}[xshift=10.7cm]
+    \node[jet title] at (0,1.75) {Angle between plane normals};
+    \draw[jet vector] (-.75,-.10) -- (.12,1.21) node[right] {$\vec N_1$};
+    \draw[jetorange,-{Stealth[length=1.6mm]},line width=.85pt] (-.75,-.10) -- (1.03,.17) node[right] {$\vec N_2$};
+    \draw[jet guide] (-.12,.00) arc[start angle=9,end angle=56,radius=.64];
+    \node at (0,-.70) {$|\vec N_1\cdot\vec N_2|/(|\vec N_1||\vec N_2|)$};
+  \end{scope}
+}}
+
+\newcommand{\jetIncidenceDiagram}{\jetnotationfigure{sheaf}
+  {Each constituent shares its energy among the axes, and tangent vectors from different axes can be compared after transport through a common constituent.}{
+  \begin{scope}
+    \node[jet title] at (0,1.75) {Energy on incidence edges};
+    \foreach \x/\i in {-1.20/1,0/i,1.20/N} {\node[jet point] (hit\i) at (\x,1.0) {};}
+    \node[above] at (0,1.03) {$i$};
+    \foreach \x/\j in {-1.32/1,-.44/2,.44/3,1.32/4} {
+       \node[jet root] (sub\j) at (\x,-.15) {};
+       \draw[jet guide] (hit1) -- (sub\j) (hitN) -- (sub\j);
+       \draw[jet line] (hiti) -- (sub\j); }
+    \node[below] at (.44,-.19) {$v$};
+    \node at (0,-.81) {Edge energy fraction $e_i a_{iv}$};
+  \end{scope}
+  \begin{scope}[xshift=5.35cm]
+    \node[jet title] at (0,1.75) {Projection onto a tangent plane};
+    \coordinate (orig) at (-.73,-.24);
+    \draw[jet axes] (orig) -- (-.73,1.24) node[above] {$n_v$};
+    \draw[jet vector] (orig) -- (.35,.70) node[right] {$n_i$};
+    \draw[jet guide] (.35,.70) -- (.35,-.24);
+    \draw[jet vector] (orig) -- (.35,-.24) node[right] {$t_{iv}$};
+    \node at (0,-.81) {$t_{iv}=n_i-(n_i\cdot n_v)n_v$};
+  \end{scope}
+  \begin{scope}[xshift=10.55cm]
+    \node[jet title] at (0,1.75) {Transport through a constituent};
+    \node[jet root,label=below:axis $v$] (tx) at (-1.15,.05) {};
+    \node[jet point,label=above:$i$] (ti) at (0,1.04) {};
+    \node[jet root,label=below:axis $w$] (ty) at (1.15,.05) {};
+    \draw[jet vector] (tx) to[bend left=12] node[midway,left] {$T_{vi}$} (ti);
+    \draw[jet vector] (ti) to[bend left=12] node[midway,right] {$T_{iw}$} (ty);
+    \node at (0,-.81) {Transport to $i$, mix, transport to $w$};
+  \end{scope}
+}}
+
+\newcommand{\jetVelocityDiagram}{\jetnotationfigure{reference}
+  {The beam and jet define the reference directions, while two and three subjet velocities define a signed transverse area and a signed volume.}{
+  \begin{scope}
+    \node[jet title] at (0,1.63) {Longitudinal velocity};
+    \draw[jet axes] (-1.34,-.13) -- (1.20,-.13) node[right] {beam $z$};
+    \draw[jet vector] (-1.34,-.13) -- (.33,.96) node[above] {$v_i$};
+    \draw[jet guide] (.33,.96) -- (.33,-.13);
+    \draw[jet second] (-1.34,-.13) -- (.33,-.13);
+    \node at (0,-.73) {$\delta_i=v_{iz}-p_{z,J}/E_J$};
+  \end{scope}
+  \begin{scope}[xshift=5.23cm]
+    \node[jet title] at (0,1.63) {Area in the transverse plane};
+    \coordinate (ao) at (-1.24,-.24); \coordinate (ai) at (.22,-.02);
+    \coordinate (aj) at (-.76,.75); \coordinate (aij) at (.70,.97);
+    \fill[blue!12] (ao) -- (ai) -- (aij) -- (aj) -- cycle;
+    \draw[jet guide] (ai) -- (aij) -- (aj);
+    \draw[jet vector] (ao) -- (ai) node[right] {$v_{iT}$};
+    \draw[jet vector] (ao) -- (aj) node[above] {$v_{jT}$};
+    \node at (0,-.73) {$A_{ij}=v_{ix}v_{jy}-v_{iy}v_{jx}$};
+  \end{scope}
+  \begin{scope}[xshift=10.46cm]
+    \node[jet title] at (0,1.63) {Volume in three dimensions};
+    \begin{scope}[shift={(-.86,-.22)},x={(1.30cm,.03cm)},y={(.48cm,.43cm)},z={(.19cm,.86cm)}]
+      \fill[blue!12] (0,0,0) -- (1,0,0) -- (1,1,0) -- (0,1,0) -- cycle;
+      \draw[jet guide] (1,0,0) -- (1,1,0) -- (0,1,0) (1,1,0) -- (1,1,1);
+      \draw[jet guide] (1,0,0) -- (1,0,1) -- (1,1,1) -- (0,1,1) -- (0,1,0);
+      \draw[jet guide] (1,0,1) -- (0,0,1) -- (0,1,1);
+      \draw[jet vector] (0,0,0) -- (1,0,0) node[right] {$v_i$};
+      \draw[jet vector] (0,0,0) -- (0,1,0) node[right] {$v_j$};
+      \draw[jet vector] (0,0,0) -- (0,0,1) node[left] {$v_k$};
+    \end{scope}
+    \node at (0,-.73) {$V_{ijk}=v_i\cdot(v_j\times v_k)$};
+  \end{scope}
+}}

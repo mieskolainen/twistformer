@@ -55,9 +55,20 @@ def configure_precision(cfg):
         None: Matmul and cuDNN use the same precision policy
     """
     precision = "tf32" if cfg.tf32 else "ieee"
-    torch.backends.cuda.matmul.fp32_precision = precision
-    torch.backends.cudnn.conv.fp32_precision = precision
-    torch.backends.cudnn.rnn.fp32_precision = precision
+    matmul = getattr(getattr(torch.backends, "cuda", None), "matmul", None)
+    cudnn = getattr(torch.backends, "cudnn", None)
+    conv = getattr(cudnn, "conv", None)
+    rnn = getattr(cudnn, "rnn", None)
+    if matmul is not None and hasattr(matmul, "fp32_precision"):
+        matmul.fp32_precision = precision
+    elif matmul is not None and hasattr(matmul, "allow_tf32"):
+        matmul.allow_tf32 = bool(cfg.tf32)
+    if conv is not None and hasattr(conv, "fp32_precision"):
+        conv.fp32_precision = precision
+    elif cudnn is not None and hasattr(cudnn, "allow_tf32"):
+        cudnn.allow_tf32 = bool(cfg.tf32)
+    if rnn is not None and hasattr(rnn, "fp32_precision"):
+        rnn.fp32_precision = precision
 
 def make_grad_scaler(device, enabled):
     """

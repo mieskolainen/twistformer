@@ -33,7 +33,6 @@ twistformer-calibrate = "twistformer.cli.calibrate:main"
 twistformer-predict = "twistformer.cli.evaluate:predict"
 twistformer-export = "twistformer.cli.export:main"
 twistformer-flow = "twistformer.cli.flow:main"
-twistformer-import-flow = "twistformer.cli.import_flow:main"
 twistboard = "twistboard.cli:main"
 
 [tool.setuptools.packages.find]
@@ -50,3 +49,4 @@ twistboard = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

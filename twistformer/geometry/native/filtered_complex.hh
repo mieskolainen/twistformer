@@ -17,7 +17,7 @@ struct Cell { int mask; double level, volume, angular_volume; };
 
 inline double spatial_angle(const Vector &a,const Vector &b) {
     const double aa=a[1]*a[1]+a[2]*a[2]+a[3]*a[3],bb=b[1]*b[1]+b[2]*b[2]+b[3]*b[3];
-    if (aa*bb<1.e-28) return .5;
+    if (aa*bb < kEps*kEps) return .5;
     return .5*(1.-std::clamp((a[1]*b[1]+a[2]*b[2]+a[3]*b[3])/std::sqrt(aa*bb),-1.,1.));
 }
 
@@ -54,7 +54,7 @@ inline std::array<Vector,points> angular_partition(const JetList &input,const Mo
 
 inline void interval(float *row,double birth,double death) {
     const double length=death-birth;
-    if (length<=1.e-10) return;
+    if (length <= kEps) return;
     row[0]+=1.f;
     row[1]+=length;
     row[2]+=length*length;
@@ -89,11 +89,11 @@ inline void filtration(const std::array<Vector,points> &v,int n,bool invariant_m
         scale=std::max(scale,edge[j][i]);
     }
     out[0]=scale;
-    if (scale<1.e-12) return;
+    if (scale < kEps) return;
     std::array<std::array<Cell,70>,4> cells;
     std::array<int,4> sizes{};
     auto add=[&](int dim,int mask,double max_edge,double volume,double energy) {
-        cells[dim][sizes[dim]++]={mask,max_edge/scale,volume,volume/std::max(1.e-20,energy)};
+        cells[dim][sizes[dim]++]={mask,max_edge/scale,volume,volume/std::max(kEps,energy)};
     };
     for (int i=0;i<n;++i) {
         add(0,1<<i,0.,0.,1.);

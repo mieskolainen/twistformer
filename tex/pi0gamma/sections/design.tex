@@ -1,0 +1,82 @@
+% Barrel ECAL strip placement and cell pitch
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\clearpage
+\begingroup
+\fontsize{11}{15}\selectfont
+\setlength{\parskip}{5pt}
+\section{Calorimeter design interpretation}
+Eight of the ten leading observables isolate diagonal anisotropy in the $(\theta,\phi)$ plane through sine quadrupoles or diagonal differences. Because the rectangular barrel cell grid is symmetric under reflection across $\theta$ and $\phi$, comparing the two perpendicular diagonals cancels the baseline pitch asymmetry between polar strips and azimuthal cells while retaining the elongation of a merged $\pi^0\to\gamma\gamma$ shower. The remaining two entries probe persistent cross-depth covariance alignment and soft-energy response around a second fitted shower center.
+\par
+\vspace{4pt}{\normalsize\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}
+\newcommand{\designobservable}[4]{\nav{rank#1}{\textbf{#2}}\par
+  {\small\raisebox{-.28\height}{\featureicon{#3}{13pt}}\enspace #4}}
+\begin{tabularx}{\textwidth}{@{}r >{\raggedright\arraybackslash}p{.30\textwidth} >{\raggedright\arraybackslash}X r@{}}\toprule
+Rank & Observable and category & Physical interpretation & Gain share\\ \midrule
+\nav{rank1}{1} & \designobservable{1}{Early width quadrupole}{1}{Cell-pair correlation}
+& At 10--45\% of the radial shower depth, widths along eight directions measure how strongly the deposit extends along one diagonal relative to the other. & 9.62\%\\\addlinespace[6pt]
+\nav{rank2}{2} & \designobservable{2}{Diagonal width difference}{1}{Cell-pair correlation}
+& The difference in projected widths along two perpendicular diagonals measures transverse elongation in relative sampling bins 2--6. & 6.65\%\\\addlinespace[6pt]
+\nav{rank3}{3} & \designobservable{3}{Alignment between depth bands}{1}{Cell-pair correlation}
+& For radial bins 0--3 and 3--7, the observable compares how closely the two energy patterns align along each diagonal. & 4.08\%\\\addlinespace[6pt]
+\nav{rank4}{4} & \designobservable{4}{Width quadrupole over a broader depth range}{1}{Cell-pair correlation}
+& The 15--65\% depth window measures the same diagonal contrast as at rank~1 over a broader region extending deeper into the shower. & 3.41\%\\\addlinespace[6pt]
+\nav{rank5}{5} & \designobservable{5}{Covariance overlap at two depths}{7}{Covariance overlap}
+& A large overlap indicates transverse spread in a common direction at 60--100 and 100--140~mm beyond the innermost retained cell. & 2.51\%\\\addlinespace[6pt]
+\nav{rank6}{6} & \designobservable{6}{Directional variation of the cell-triplet correlation}{2}{Cell-triplet correlation}
+& At 10--45\% depth, the correlation depends on the projected distance from one cell to the midpoint of a cell pair. Its sine quadrupole measures how that pattern differs between the two diagonal orientations. & 2.51\%\\\addlinespace[6pt]
+\nav{rank7}{7} & \designobservable{7}{Additional response of a second shower center}{12}{Additional center response}
+& Cells near the second fitted center and far from the first contribute most. Square-root energy weights retain sensitivity to weaker deposits. & 1.89\%\\\addlinespace[6pt]
+\nav{rank8}{8} & \designobservable{8}{Fine-scale diagonal width difference}{1}{Cell-pair correlation}
+& The two diagonal widths in sampling bins 2--6 probe smaller angular separations than at rank~2. & 1.51\%\\\addlinespace[6pt]
+\nav{rank9}{9} & \designobservable{9}{Second-harmonic width quadrupole}{1}{Cell-pair correlation}
+& At 10--45\% depth, the second harmonic measures directional width at half the angular wavelength used at rank~1. & 1.41\%\\\addlinespace[6pt]
+\nav{rank10}{10} & \designobservable{10}{Fine-scale alignment between depth bands}{1}{Cell-pair correlation}
+& The same pair of depth bands as at rank~3 probes whether finer angular structure aligns more closely along one diagonal than the other. & 1.21\%\\
+\bottomrule\end{tabularx}
+\par}
+\reportcaption{table}{The ten leading observables account for 34.82\% of total XGBoost split gain.}
+\par
+Depth percentages measure radial distance from the innermost retained cell to the 99.5\% containment depth. Each spatial Fourier observable sets its angular wavelength $\lambda=\sqrt{(m/E)^2+0.001^2}\text{ rad}\simeq m/E$ from a fixed reference mass scale $m$ and measured shower energy $E$. Because $\alpha_{\min}\simeq 2m_{\pi^0}/E$, the phase ratio $\alpha_{\min}/(2\lambda)\simeq m_{\pi^0}/m$ stays nearly invariant across 5--100~GeV, with $m=0.48$~GeV (ranks~1--4, 6 and~9) avoiding wrap-around in asymmetric decays and $m=0.24$~GeV (ranks~8 and~10) sharpening sensitivity near $\alpha_{\min}$.
+\clearpage
+\subsection{Strip-layer depth}
+Leading split gain concentrates in the early-to-intermediate shower core rather than at the front face or deep tail. At 10--45\% of the radial 99.5\% containment depth, 44 observables account for 16.41\% of total gain, led by \nav{rank1}{rank~1} (pairwise $\pi^0$-above-$\gamma$ probability 81.1\% at 50~GeV and 64.5\% at 100~GeV). Ahead of this window, early conversion fluctuations leave deposits sparse, whereas deeper in the tail lateral shower spread blurs the two photon cores into one envelope. Anchoring depth to the innermost retained cell removes event-by-event conversion-depth jitter.
+\par
+Cross-depth observables (\nav{rank3}{ranks~3}, \nav{rank5}{5} and~\nav{rank10}{10}) exploit longitudinal coherence: single-photon fluctuations decorrelate in orientation between radial bands, whereas two decay photons preserve a common elongation axis across depth. Contracting transverse covariances at \mbox{60--100~mm} and \mbox{100--140~mm} beyond the innermost cell (\nav{rank5}{rank~5}, spanning layers~3 and~4 at 88 and 123~mm when starting in layer~0) isolates this alignment. Because layer~1 is the only fine strip layer in the simulated barrel, the present ranking cannot separate physical depth optimality from granularity availability. Placing fine strips in layers~2--4 at fixed pitch directly tests whether pion rejection peaks near layer~1 or closer to shower maximum.
+\subsection{Strip pitch}
+Symmetric $\pi^0\to\gamma\gamma$ decays set the minimum opening angle ($m_{\pi^0}=135$~MeV, $c=1$),
+\[
+ \alpha_{\min}=2\arcsin(m_{\pi^0}/E_\pi)\simeq 2m_{\pi^0}/E_\pi ,
+\]
+corresponding at normal incidence to physical pitch $Rp$ at barrel inner radius $R=2.173$~m. Taking $p=\alpha_{\min}/2$ places two strip pitches across $\alpha_{\min}$ to sample curvature across an unresolved core.
+\par
+{\small\renewcommand{\arraystretch}{1.3}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrr@{}}\toprule
+\textbf{$E_\pi$ [GeV]} & \textbf{$\alpha_{\min}$ [mrad]} & \textbf{$p=\alpha_{\min}/2$ [mrad]} & \textbf{Physical pitch [mm]}\\\midrule
+20 & 13.50 & 6.75 & 14.7\\
+50 & 5.40 & 2.70 & 5.9\\
+80 & 3.38 & 1.69 & 3.7\\
+100 & 2.70 & 1.35 & 2.9\\\bottomrule
+\end{tabular*}}
+\reportcaption{table}{For a photon pair separated across the strips, two strip pitches span the minimum opening angle when $p=\alpha_{\min}/2$.}
+\par
+With the 2.454~mrad polar pitch in layer~1, $\alpha_{\min}$ spans two strips at 50~GeV (ROC area 0.9985) and one strip at 100~GeV (0.9656). Because the decay plane is isotropic, an opening angle $\alpha$ aligned with $\phi$ projects weakly onto the fine $\theta$ segmentation and falls onto the coarse 8.181~mrad azimuthal cells, which exceed $\alpha_{\min}$ above 33~GeV. Adding a second strip layer segmented finely in $\phi$ (narrow in $\phi$, elongated along $\theta$) closes this blind spot, guaranteeing a projected separation of at least $\alpha/\sqrt{2}$ along the fine axis of one of the two layers for every orientation.
+\subsection{Comparison of candidate layouts}
+A single baseline simulation with fine segmentation ($\le 1.25$~mrad) across candidate layers enables exact comparisons on identical showers. Deterministic cell merging forms target pitches (1.25, 2.5 and 5~mrad), strip depths (layer~1 versus layers~2--4) and combined fine-$\theta$ plus fine-$\phi$ strip layouts while cancelling Monte Carlo variance across geometries. Each candidate requires independent feature extraction, classifier training and held-out evaluation alongside a hit-level neural baseline to test whether the observable set saturates the detector information. Because optimizing pion rejection alone can degrade photon reconstruction or inflate channel count, layouts should be judged jointly in each energy bin by orientation-binned pion rejection at fixed photon efficiency, single-photon energy and position resolutions, and two-photon separation efficiency versus true opening angle at a fixed single-photon splitting rate.
+\clearpage
+\subsection{Split gain and Shapley attribution}\label{sec:shapley}
+The ranking throughout this study orders observables by total XGBoost split gain, defined as the sum of training-objective reductions across all tree splits using each observable. Split gain is computationally direct and reflects how trees partition the training sample, but it has two structural limitations. First, split gain is greedy and split-order dependent: increasing a model's reliance on an observable can reduce its split-gain share if a correlated observable splits higher in the tree. Second, split gain is a single global training-set scalar and does not provide signed per-shower attributions or energy-resolved importance without retraining. All rankings reported in this note use split gain only, while Shapley attribution is not evaluated here and is left for future work.
+\par
+Shapley values~\cite{shapley,shap} provide a complementary, axiomatically unique attribution on a trained model. For an observable set $F$ and a shower input vector $x$, the Shapley value $\phi_i(x)$ decomposes the model log-odds output $f(x)=\phi_0+\sum_{i\in F}\phi_i(x)$ into additive contributions,
+\[
+ \phi_i(x)=\sum_{S\subseteq F\setminus\{i\}}\frac{|S|!\,(|F|-|S|-1)!}{|F|!}\,\Bigl[f_{S\cup\{i\}}(x)-f_S(x)\Bigr],
+\]
+where $\phi_0=\mathbb{E}[f(X)]$ is the expected model output and $f_S(x)$ denotes the prediction restricted to subset $S$. Unlike split gain, Shapley values satisfy local accuracy, missingness and consistency (monotonicity with respect to marginal contribution). For tree ensembles, TreeSHAP~\cite{treeshap} computes exact path-dependent Shapley values in polynomial time $O(TLD^2)$ (for $T$ trees of depth $D$ and $L$ leaves) together with pairwise interaction values $\Phi_{ij}(x)$.
+\par
+In future ALLEGRO calorimeter studies, Shapley attribution will complement global split gain in three ways:
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\item \emph{Energy- and orientation-resolved importance:} Evaluating mean absolute Shapley values $\mathbb{E}[|\phi_i|\mid E]$ on held-out test showers would track how classifier reliance shifts across 5--100~GeV without retraining, separating coarse-scale Fourier quadrupoles ($m=0.48$~GeV) from finer-scale ($m=0.24$~GeV), second-harmonic and cross-depth observables as $\alpha_{\min}$ approaches the 2.454~mrad strip pitch. Stratifying by decay-plane orientation would similarly isolate observables that compensate for the coarse 8.181~mrad azimuthal readout.
+\item \emph{Per-shower diagnostics:} Signed attributions $\phi_i(x)$ would identify which cell-level patterns push an individual misidentified $\pi^0$ toward the single-photon score or cause a single photon to mimic a merged pair, guiding targeted detector and clustering improvements.
+\item \emph{Correlated observables and family grouping:} Because the 2,000 observables are computed from the same calorimeter cells, many are algebraically coupled (such as overlapping depth windows 10--45\% and 15--65\% at ranks~\nav{rank1}{1} and~\nav{rank4}{4}). Path-dependent TreeSHAP stays within the empirical split distribution and shares credit across correlated copies, whereas marginal (interventional) SHAP splices observables independently across showers and breaks those deterministic relations. Summing Shapley values over physically defined families (\hyperlink{categories}{p.\,\pageref*{tab:categories}}) and cross-checking with leave-one-family-out retraining would separate shared attribution from unique detector information.
+\end{itemize}
+\par\endgroup

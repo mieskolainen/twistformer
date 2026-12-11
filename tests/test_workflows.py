@@ -81,7 +81,8 @@ def test_checkpoint_resume_exact_and_fresh_process(tmp_path):
     subprocess.run(
         [
             sys.executable,
-            "scripts/predict.py",
+            "-m",
+            "twistformer.cli.predict",
             "--checkpoint",
             str(full / "checkpoints/best.pt"),
             "--output",

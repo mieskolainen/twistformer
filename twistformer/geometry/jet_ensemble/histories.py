@@ -7,6 +7,7 @@ from itertools import combinations
 
 import torch
 
+from ..numerics import EPS, TINY
 from .kinematics import Sequence, angles, boost, cosine, dot, dr, mass, mass2, packed, pt, pt2
 
 
@@ -37,7 +38,7 @@ def radiation(axes):
     fields[:2, membership.sum(1) == 1] = 1.0
     for k in range(2, n + 1):
         ix, a, b = [torch.tensor(v, device=axes.device) for v in partitions(n, k)]
-        zl = (weights[a] / (weights[a] + weights[b]).clamp_min(1.0e-10)).clamp(0.0001, 0.9999)
+        zl = (weights[a] / (weights[a] + weights[b]).clamp_min(EPS)).clamp(0.0001, 0.9999)
         zr = 1.0 - zl
         mp = m[ix, None]
         scale = 1000 / (100 + (mp.square() - m[a].square() - m[b].square()).clamp_min(1.0))
@@ -52,14 +53,15 @@ def radiation(axes):
         best = tp * torch.maximum(lb * rq, rb * lq)
         fields[:, ix] = torch.stack((q.sum(1), g.sum(1), w.sum(1), t.sum(1), w.amax(1), best.amax(1)))
     q, g, w, t, bw, bt = fields
-    z = (weights / weights[-1].clamp_min(1.0e-10)).clamp_max(1.0)
+    z = (weights / weights[-1].clamp_min(EPS)).clamp_max(1.0)
     outside = n - membership.sum(1)
     keep = (z >= 0.45) & (outside <= 3) & (membership.sum(1) > 0)
     weight = z.pow(8) * 0.45**outside * keep
-    rt, rw = t / q.clamp_min(1.0e-30), w / q.clamp_min(1.0e-30)
+    rt = torch.where(q > 0, t / q.clamp_min(TINY), 0.0)
+    rw = torch.where(q > 0, w / q.clamp_min(TINY), 0.0)
     joint = rt * weight
     best = joint.argmax()
-    ratio = lambda a, b: (a / b.clamp_min(1.0e-30)).log1p()
+    ratio = lambda a, b: torch.where(b > 0, a / b.clamp_min(TINY), 0.0).log1p()
     return packed(
         axes,
         m[-1],
@@ -68,8 +70,8 @@ def radiation(axes):
         ratio(joint.sum(), weight.sum()),
         ratio((rw * weight).sum(), weight.sum()),
         joint.max().log1p(),
-        joint @ m / joint.sum().clamp_min(1.0e-30),
-        joint @ z / joint.sum().clamp_min(1.0e-30),
+        torch.where(joint.sum() > 0, joint @ m / joint.sum().clamp_min(TINY), 0.0),
+        torch.where(joint.sum() > 0, joint @ z / joint.sum().clamp_min(TINY), 0.0),
         torch.where(joint[best] > 0, m[best], 0),
         torch.where(joint[best] > 0, z[best], 0),
         *[
@@ -111,7 +113,7 @@ def microjets(event):
         natural.append(sum(1 << j for j, k in enumerate(ids) if seq.members[k][0] in members))
     vec, which = subsets(micro)
     z, m = pt(vec), mass(vec)
-    distance = (torch.minimum(z[:, None].square(), z.square()) * dr(vec[:, None], vec).square()).clamp_min(1.0e-15)
+    distance = (torch.minimum(z[:, None].square(), z.square()) * dr(vec[:, None], vec).square()).clamp_min(EPS)
     paths = {}
 
     def collapse(groups, path):
@@ -146,12 +148,12 @@ def microjets(event):
     a, c = torch.where(hard, a, c), torch.where(hard, c, a)
     w = vec[a] + vec[c]
     mw, mt = mass(w), m[-1].expand(len(a))
-    den = mt.clamp_min(1.0e-9)
+    den = mt.clamp_min(EPS)
     aw, bw = boost(vec[a], w), boost(vec[b], w)
     hel = torch.where(mass2(w) > 1.0e-8, cosine(aw, bw).abs(), 0)
     m1, m2 = mass(vec[a] + vec[b]), mass(vec[c] + vec[b])
     da, dc = dr(vec[b], vec[a]), dr(vec[b], vec[c])
-    rpt = z[-1].clamp_min(1.0e-9)
+    rpt = z[-1].clamp_min(EPS)
     cols = [
         conventional,
         mt,
@@ -163,7 +165,7 @@ def microjets(event):
         (mt - 172.5).abs(),
         hel,
         pt(w) / rpt,
-        torch.minimum(z[a], z[c]) / (z[a] + z[c]).clamp_min(1.0e-10),
+        torch.minimum(z[a], z[c]) / (z[a] + z[c]).clamp_min(EPS),
         dr(vec[a], vec[c]),
         torch.minimum(da, dc),
         torch.maximum(da, dc),
@@ -180,7 +182,7 @@ def microjets(event):
                 m[g],
                 z[g] / rpt,
                 dot(vec[g], vec[-1]) / den.square(),
-                (membership * pt(micro)).amax(1) / scalar.clamp_min(1.0e-12),
+                (membership * pt(micro)).amax(1) / scalar.clamp_min(EPS),
                 membership @ mass(micro),
                 dr(vec[g], vec[-1]),
             )

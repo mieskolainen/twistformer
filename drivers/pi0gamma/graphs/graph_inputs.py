@@ -5,6 +5,7 @@
 import torch
 
 from twistformer.geometry.graph_polynomials import point_tensor
+from twistformer.geometry.numerics import EPS
 
 
 # Radial midpoints between the eleven ALLEGRO barrel samplings in mm
@@ -40,7 +41,7 @@ def shower_frame_hits(position, energy, feature_mode, *, include_radial=False):
     center = weight @ position
     radius = center.norm()
     rho = center[:2].norm()
-    if rho <= 1e-12 * (weight @ position.norm(dim=1)):
+    if rho <= EPS * (weight @ position.norm(dim=1)):
         raise ValueError("The shower azimuth axis is undefined")
     normal = center / radius
     delta = position - center
@@ -125,11 +126,11 @@ def oriented_core(xy, depth, weight, scales):
         center = core @ xy / core.sum()
     x, y = (xy - center).unbind(-1)
     dipole = weight @ x
-    if dipole.abs() <= 1e-12:
+    if dipole.abs() <= EPS:
         # Resolve a vanishing dipole with groups invariant under beam reflection
         keys = torch.stack((weight, depth, y, x.abs()), dim=1)
         groups, indices = torch.unique(keys, dim=0, return_inverse=True)
         signed = x.new_zeros(len(groups)).index_add_(0, indices, x)
         order = torch.arange(len(groups), device=x.device)
-        dipole = signed[order.masked_fill(signed.abs() <= 1e-12, 0).amax()]
-    return torch.stack((torch.where(dipole < -1e-12, -x, x), y), dim=1)
+        dipole = signed[order.masked_fill(signed.abs() <= EPS, 0).amax()]
+    return torch.stack((torch.where(dipole < -EPS, -x, x), y), dim=1)

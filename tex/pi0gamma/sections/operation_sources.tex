@@ -1,0 +1,34 @@
+% Elementary operations and their use in TWISTGRAPH
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\clearpage
+\subsection{Sources by operation family}\label{sec:operation-sources}
+The table gives the elementary operation and the choice of coordinates, cell weights and depth bands used in the ECAL.
+
+\begingroup\fontsize{10}{13}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.32}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.20\linewidth}>{\raggedright\arraybackslash}p{.31\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Operation family} & \textbf{Elementary operation} & \textbf{TWISTGRAPH definition}\\\midrule
+Phase width and alignment & Rayleigh's resultant of phase vectors~\cite{directional} and squared Fourier amplitude~\cite{power}. &
+Each cell contributes a phase set by its projected position. Compare band amplitudes or project their widths onto angular harmonics at an energy-dependent scale.\\\addlinespace[4pt]
+Cell-triplet correlation & Bispectrum~\cite{bispec} and the interferometric sum of phases~\cite{closure}. &
+Multiply three spatial Fourier amplitudes of the cell distribution. The real and imaginary parts give the amplitude-weighted cosine and sine of the phase combination.\\\addlinespace[4pt]
+Three-cell determinant & Fourier moment matrix~\cite{toeplitz,gram}. The product over three pairs also occurs in Tkachov's jet discriminator~\cite{jetcount,cflow}. &
+Use the three pair distances on the circle of projected cell phases. Their product gives the triplet weight in the determinant. Some entries divide by the squared phase width.\\\addlinespace[4pt]
+Profile peaks and containment & Strip width, secondary maximum and energy about the leading strip~\cite{atlas,atlasbeam}. &
+Project onto an angular grid, smooth the selected depth band, then measure heights, prominence, separation or energy within the specified bins.\\\addlinespace[4pt]
+Profile transport and distances & Monge transport~\cite{monge}, its mass-splitting formulation~\cite{mass}, one-dimensional distances~\cite{gini,wasserstein}, squared cumulative difference~\cite{cramer}, and the one- and two-sample suprema~\cite{kolmogorov,ks}. &
+Compare energy fractions in equal angular bins at two depths. The shape-only variant subtracts the absolute centroid displacement from the transport distance.\\\addlinespace[4pt]
+Profile overlap & Bhattacharyya's discrete overlap~\cite{bhattproc} and its full derivation~\cite{bhatt}. &
+Sum the geometric mean of the two profiles bin by bin after smoothing. Energy lost at the profile boundaries stays outside the sum.\\\addlinespace[4pt]
+Core fit and two-center distance ratio & Robust residual weights~\cite{geman} and jet subjettiness~\cite{kim,tau}. &
+Fit with successive kernel scales. Seed a second center from the residual response. Divide the mean distance to the nearer center by the mean distance to the first.\\\addlinespace[4pt]
+Axis moments and bimodality & Strip-based second moment~\cite{atlas} and the skewness--kurtosis coefficient~\cite{bc}. &
+Fit the core position versus depth. Measure residuals through a finite aperture. Use weighted population moments and explicit floors in the normalized ratios.\\\addlinespace[4pt]
+Other cell and depth operations & See the \hyperref[sec:pi-defs]{observable definitions}. &
+The entries specify the core response kernels, cross-depth tensor contractions, three-band phase product, angular-bin energies and local profile differences.\\
+\bottomrule
+\end{tabularx}
+\reportcaption{table}{The table relates elementary operations to depth-dependent calorimeter observables.}
+\endgroup

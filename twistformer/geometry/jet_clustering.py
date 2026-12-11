@@ -7,6 +7,8 @@ from typing import NamedTuple
 import torch
 from torch import Tensor
 
+from .numerics import TINY
+
 
 def pt2(p: Tensor) -> Tensor:
     """Return squared transverse momentum"""
@@ -28,8 +30,8 @@ def angles(p: Tensor) -> Tensor:
     z = p[..., 3]
     scale = p[..., 0] + z.abs()
     transverse = pt2(p)
-    y = .5 * ((transverse + mass2(p).clamp_min(0.)).clamp_min(1.e-300).log()
-              - 2. * scale.clamp_min(1.e-300).log())
+    y = .5 * ((transverse + mass2(p).clamp_min(0.)).clamp_min(TINY).log()
+              - 2. * scale.clamp_min(TINY).log())
     y = torch.where(z > 0., -y, y)
     beam = (transverse == 0.) & (p[..., 0] == z.abs())
     y = torch.where(beam, torch.where(z >= 0., 1.e5 + z.abs(), -1.e5 - z.abs()), y)
@@ -84,7 +86,7 @@ def splitting_history(vectors: Tensor, children: Tensor, sizes: Tensor, real: Te
     width = children.size(1) + 1
     parent_mass = mass(vectors[:, width:])
     parent_pt = transverse[:, width:].sqrt()
-    fields = torch.stack((soft_pt * angle, angle, soft_pt / total.clamp_min(1.e-300),
+    fields = torch.stack((soft_pt * angle, angle, soft_pt / total.clamp_min(TINY),
                           parent_mass, mass(vectors[event, hard]), mass(vectors[event, soft]), parent_pt,
                           delta[:, :, 1], delta[:, :, 0], sizes[event, soft].to(vectors.dtype)), 2)
     splits = torch.where(real.unsqueeze(2), fields, 0.)

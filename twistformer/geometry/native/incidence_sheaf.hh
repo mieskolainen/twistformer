@@ -19,7 +19,7 @@ inline void accumulate(Spatial &sum, const Spatial &v, double weight) {
 inline Spatial direction(const simplices::Vector &v) {
     Spatial n{v[1],v[2],v[3]};
     const double length = std::sqrt(inner(n,n));
-    if (length < 1.e-12) return {};
+    if (length < kEps) return {};
     for (double &x : n) x /= length;
     return n;
 }
@@ -27,7 +27,7 @@ inline Spatial direction(const simplices::Vector &v) {
 // Parallel transport along the short geodesic of the direction sphere
 inline Spatial carry(Spatial section, const Spatial &a, const Spatial &b, double cosine) {
     const double denominator = 1.+cosine;
-    if (denominator < 1.e-9) return {};
+    if (denominator < kEps) return {};
     const double scale = inner(section,b)/denominator;
     for (int k=0; k<3; ++k) section[k] -= scale*(a[k]+b[k]);
     return section;
@@ -93,7 +93,7 @@ inline void project(const JetList &input, const ClusterTree &tree, float *out) {
         }
         for (int i=0; i<count; ++i) {
             auto &s=stalks[i];
-            for (double &x:s.gradient) x/=std::max(1.e-14,s.weight);
+            for (double &x:s.gradient) x/=std::max(kEps,s.weight);
         }
         for (const auto &p:particles) {
             Spatial mixed{};
@@ -113,7 +113,7 @@ inline void project(const JetList &input, const ClusterTree &tree, float *out) {
         }
         for (int i=0; i<count; ++i) {
             auto &s=stalks[i];
-            const double norm=std::max(1.e-14,s.weight);
+            const double norm=std::max(kEps,s.weight);
             for (double &x:s.returned) x/=norm;
             double trace=0.,square_trace=0.,alignment=0.;
             for (int j=0; j<3; ++j) for (int k=0; k<=j; ++k) {

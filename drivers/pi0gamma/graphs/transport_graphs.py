@@ -6,6 +6,7 @@ from math import isfinite
 
 import torch
 
+from twistformer.geometry.numerics import EPS
 from .graph_inputs import ANGLE_UNIT_RAD, SHOWER_DEPTH_REGIONS, depth_indices, packed_hits
 
 BANDS = ((1, 2), (0, 3), (2, 7), (6, 11), (0, 11))
@@ -74,8 +75,8 @@ def transport_rows(showers, inner_radius_mm=None, device="cpu", *, shower_frame=
         depth = total(q*z)
         dz = z - depth[event]
         longitudinal = total(q*dz*dz)
-        slope_x = total(q*dz*x) / longitudinal.clamp_min(1e-12)
-        slope_y = total(q*dz*y) / longitudinal.clamp_min(1e-12)
+        slope_x = total(q*dz*x) / longitudinal.clamp_min(EPS)
+        slope_y = total(q*dz*y) / longitudinal.clamp_min(EPS)
         intercept_x = total(q*x) - slope_x*depth
         intercept_y = total(q*y) - slope_y*depth
     dx = x - intercept_x[event] - slope_x[event]*z
@@ -100,7 +101,7 @@ def transport_rows(showers, inner_radius_mm=None, device="cpu", *, shower_frame=
     for radius in (.24, .64, 1.6, mass_radius):
         mark = energy / (1 + r2 / radius**2)**3
         mass = pool(mark)
-        norm = mass.clamp_min(1e-30)
+        norm = mass.clamp_min(EPS)
         first = mark[:, None] * direction
         second = mark[:, None] * direction2
         moments = torch.stack((first, second, second*direction, second*direction2), dim=-1)
@@ -118,7 +119,7 @@ def transport_rows(showers, inner_radius_mm=None, device="cpu", *, shower_frame=
         # The diagonal variances recover twice the transverse covariance
         anis_x, anis_y = (vx - vy) / norm2, (vp - vm) / norm2
         align = anis_x * slope_difference + 2 * anis_y * slope_product
-        align = align / tilt2[:, None].clamp_min(1e-8)
+        align = align / tilt2[:, None].clamp_min(EPS)
         family = [mass / deposited[:, None], torch.hypot(anis_x, anis_y), anis_y.abs(), align]
         for term in (var, skew2, kurt - 3, (skew2 + 1) / kurt.clamp_min(1)):
             theta, phi, plus, minus = term.unbind(-1)

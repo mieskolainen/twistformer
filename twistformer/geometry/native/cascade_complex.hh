@@ -44,7 +44,7 @@ inline void project(const ClusterTree &tree, float *output) {
         const auto &node = *branch.node;
         auto hard = node.left, soft = node.right;
         if (hard->pt2() < soft->pt2()) std::swap(hard, soft);
-        const double z = soft->pt()/std::max(1.e-12, hard->pt()+soft->pt());
+        const double z = soft->pt()/std::max(kEps, hard->pt()+soft->pt());
         const int zbin = std::upper_bound(zcuts.begin(), zcuts.end(), z) - zcuts.begin();
         const int scale = resolution(node);
         ++output[(branch.order*scales+scale)*bands+zbin];
@@ -54,7 +54,7 @@ inline void project(const ClusterTree &tree, float *output) {
         if (hard->left && soft->left && node.m() > .01) {
             const auto a = plane(*hard, node), b = plane(*soft, node);
             const double norm2 = transport::inner(a,a)*transport::inner(b,b);
-            if (norm2 > 1.e-20) {
+            if (norm2 > kEps*kEps) {
                 const double cosine = std::abs(transport::inner(a,b))/std::sqrt(norm2);
                 const int angle = std::upper_bound(plane_cuts.begin(), plane_cuts.end(), cosine) - plane_cuts.begin();
                 ++adjacent[orders*scales*scales + (branch.order*bands+zbin)*bands+angle];

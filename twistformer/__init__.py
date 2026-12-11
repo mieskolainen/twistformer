@@ -9,7 +9,7 @@ import shutil
 from multiprocessing import current_process
 import torch
 
-__version__ = "0.0.2"
+__version__ = "0.0.3"
 
 def _system_summary() -> str:
     """

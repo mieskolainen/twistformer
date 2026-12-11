@@ -4,6 +4,8 @@
 
 import torch
 
+from .numerics import EPS
+
 
 def wrap_azimuth(phi):
     """
@@ -67,7 +69,7 @@ def spherical_transport(source, target):
     denominator = 1 + (source * target).sum(-1)[..., None, None]
     identity = torch.eye(3, dtype=source.dtype, device=source.device)
     correction = (source + target)[..., :, None] * target[..., None, :]
-    return torch.where(denominator > 1e-9, identity - correction / denominator.clamp_min(1e-9), 0.)
+    return torch.where(denominator > EPS, identity - correction / denominator.clamp_min(EPS), 0.)
 
 
 def transported_moment_edges(coordinates, offsets, covariance, edges):
@@ -96,7 +98,7 @@ def transported_moment_edges(coordinates, offsets, covariance, edges):
     for first, second in ((carried_dipole, dipole[..., target, :]),
                           (carried_quadrupole.flatten(-2), quadrupole[..., target, :, :].flatten(-2))):
         norms = torch.linalg.vector_norm(first, dim=-1) * torch.linalg.vector_norm(second, dim=-1)
-        alignment = ((first * second).sum(-1) / norms.clamp_min(1e-24)).clamp(-1, 1)
+        alignment = ((first * second).sum(-1) / norms.clamp_min(EPS)).clamp(-1, 1)
         residual = torch.linalg.vector_norm(first - second, dim=-1)
         fields.extend((alignment, residual))
     return torch.stack(fields, dim=-1)

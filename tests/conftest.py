@@ -14,9 +14,17 @@ def small_cpu_tests():
     torch.compiler.reset()
     torch.set_num_threads(1)
     torch.manual_seed(7)
-    backends = (torch.backends.cuda.matmul, torch.backends.cudnn.conv, torch.backends.cudnn.rnn)
-    precision = [backend.fp32_precision for backend in backends]
+    cudnn = getattr(torch.backends, "cudnn", None)
+    matmul = getattr(getattr(torch.backends, "cuda", None), "matmul", None)
+    controls = []
+    for target in (matmul, getattr(cudnn, "conv", None), getattr(cudnn, "rnn", None)):
+        if target is not None and hasattr(target, "fp32_precision"):
+            controls.append((target, "fp32_precision", target.fp32_precision))
+    if not controls:
+        for target in (matmul, cudnn):
+            if target is not None and hasattr(target, "allow_tf32"):
+                controls.append((target, "allow_tf32", target.allow_tf32))
     yield
-    for backend, original in zip(backends, precision, strict=True):
-        if backend.fp32_precision != original:
-            backend.fp32_precision = original
+    for target, attr, original in controls:
+        if getattr(target, attr) != original:
+            setattr(target, attr, original)

@@ -5,6 +5,8 @@
 from dataclasses import dataclass, field
 import numpy as np
 
+from twistformer.geometry.numerics import EPS
+
 FEATURES = ("x", "y", "z", "log_energy", "strip", "energy_fraction", "size_theta", "size_phi")
 LOCAL_FEATURES = FEATURES[:4]
 
@@ -41,7 +43,7 @@ def cartesian_features(position, energy, geometry):
     fraction = energy / total
     barycentre = fraction @ position
     radius = np.hypot(barycentre[0], barycentre[1])
-    if radius < 1e-12 * np.dot(fraction, rho):
+    if radius < EPS * np.dot(fraction, rho):
         raise ValueError("Cell azimuth barycentre is undefined")
     cosine, sine = barycentre[:2] / radius
     # Right-handed axes are negative beam, azimuth and outward radial
@@ -94,7 +96,7 @@ def angular_features(position, energy, geometry, *, snap_theta=False):
             (theta0 - geometry.theta_offset_rad) / geometry.theta_pitch_rad + 0.5
         ) * geometry.theta_pitch_rad
     sine, cosine = np.dot(fraction, np.sin(phi)), np.dot(fraction, np.cos(phi))
-    if np.hypot(sine, cosine) < 1e-12:
+    if np.hypot(sine, cosine) < EPS:
         raise ValueError("Cell azimuth barycentre is undefined")
     phi0 = np.arctan2(sine, cosine)
     dphi = np.arctan2(np.sin(phi - phi0), np.cos(phi - phi0))

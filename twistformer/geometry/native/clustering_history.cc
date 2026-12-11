@@ -16,8 +16,8 @@ double positive_mass(const Momentum &p) { return std::sqrt(std::max(0., p.m2()))
 // Write the ordered splittings, groomed jets and exclusive subjet correlations
 void clustering_history(const JetList &input, const ClusterTree &sequence, const double *mass_fit, float *&out) {
     auto root = sequence.exclusive_jets(1)[0];
-    const double pt = std::max(root.pt(), 1.e-8);
-    const double mass = std::max(positive_mass(root), 1.e-8);
+    const double pt = std::max(root.pt(), kEps);
+    const double mass = std::max(positive_mass(root), kEps);
     using Split = std::array<double, 10>;
     std::vector<Split> splits;
     std::vector<Momentum> stack{root};
@@ -30,7 +30,7 @@ void clustering_history(const JetList &input, const ClusterTree &sequence, const
         if (a.pt2() < b.pt2())
             std::swap(a, b);
         auto angle = a.delta_R(b);
-        auto z = b.pt() / std::max(1.e-12, a.pt() + b.pt());
+        auto z = b.pt() / std::max(kEps, a.pt() + b.pt());
         splits.push_back({b.pt() * angle, angle, z, positive_mass(p), positive_mass(a), positive_mass(b),
                           p.pt() / pt, a.delta_phi_to(b), b.rap() - a.rap(),
                           double(b.leaf_count)});
@@ -73,7 +73,7 @@ void clustering_history(const JetList &input, const ClusterTree &sequence, const
             tau2 += p.pt() * r2 / pt;
             tauhalf += p.pt() * std::sqrt(std::sqrt(r2)) / pt;
         }
-        for (double x : {tau, tau2, tauhalf, tau / std::max(1.e-10, last_tau)})
+        for (double x : {tau, tau2, tauhalf, tau / std::max(kEps, last_tau)})
             *out++ = x;
         last_tau = tau;
         if (n == 2 || n == 3 || n == 5) {
@@ -84,7 +84,7 @@ void clustering_history(const JetList &input, const ClusterTree &sequence, const
                     auto constituents = p.constituents();
                     double leading = 0., sq = 0., width = 0.;
                     for (const auto &q : constituents) {
-                        auto f = q.pt() / std::max(1.e-12, p.pt());
+                        auto f = q.pt() / std::max(kEps, p.pt());
                         leading = std::max(leading, f);
                         sq += f * f;
                         width += f * q.delta_R(p);
@@ -126,7 +126,7 @@ void clustering_history(const JetList &input, const ClusterTree &sequence, const
                             best = chi;
                             fitted_parent = t;
                             fitted_pair = v;
-                            pair_share = pair.pt() / std::max(parent.pt(), 1.e-10);
+                            pair_share = pair.pt() / std::max(parent.pt(), kEps);
                             fraction = parent.pt() / pt;
                             other =
                                 std::min(positive_mass(axes[i] + axes[k]), positive_mass(axes[j] + axes[k]));

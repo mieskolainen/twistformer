@@ -117,6 +117,7 @@ def test_kinematics15_and_rotation():
 def test_toptag_training_checkpoint_and_evaluation(tmp_path):
     pd = pytest.importorskip("pandas")
     pytest.importorskip("tables")
+    pytest.importorskip("hdf5plugin")
     values = np.zeros((16, 800), dtype=np.float32)
     for i in range(16):
         values[i, :3] = [5 + i / 10, 5, 2]

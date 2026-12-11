@@ -6,6 +6,7 @@ import torch
 
 from twistformer.geometry.angular import angular_distance_squared, wrap_azimuth
 from twistformer.geometry.graph_polynomials import angular_flow_graphs
+from twistformer.geometry.numerics import EPS
 
 
 RADII = (.025, .05, .1, .2, .4)
@@ -66,7 +67,7 @@ def subjet_rows(p, w, closest, axes, distance2):
     directions = axes.gather(1, rank[..., None].expand(-1, -1, 2))
     width = (assigned * distance2.sqrt()[..., None]).sum(1)
     stats = (charge, mass(subjet), membership.sum(1),
-             assigned.amax(1) / charge.clamp_min(1e-30), width / charge.clamp_min(1e-30))
+             assigned.amax(1) / charge.clamp_min(EPS), width / charge.clamp_min(EPS))
     prongs = torch.stack(tuple(value.gather(1, rank) for value in stats), -1)
     subjet = subjet.gather(1, rank[..., None].expand(-1, -1, 4))
     hard, soft = (0, 0, 1), (1, 2, 2)
@@ -74,7 +75,7 @@ def subjet_rows(p, w, closest, axes, distance2):
     angle = angular_distance_squared(directions[:, hard], directions[:, soft], periodic_azimuth=True).sqrt()
     subjet_pt = torch.linalg.vector_norm(subjet[..., 1:3], dim=-1)
     kt = torch.minimum(subjet_pt[:, hard], subjet_pt[:, soft]) * angle
-    pairs = torch.stack((pair_mass, pair_mass / mass(p.sum(1))[:, None].clamp_min(1e-6), angle, kt), -1)
+    pairs = torch.stack((pair_mass, pair_mass / mass(p.sum(1))[:, None].clamp_min(EPS), angle, kt), -1)
     pairs = pairs * (charge.gather(1, rank)[:, soft, None] > 0)
     return prongs, pairs
 
@@ -112,7 +113,7 @@ def resolved_prongs(p, points, w):
             charge = assigned.sum(1)
             # Update phi in the local chart of each subjet
             step = (assigned[..., None] * torch.stack((delta_eta, delta_phi), -1)).sum(1)
-            axes = axes + step / charge.clamp_min(1e-30)[..., None]
+            axes = axes + step / charge.clamp_min(EPS)[..., None]
         distance2, closest = angular_distance_squared(points[:, :, None], axes[:, None], periodic_azimuth=True).min(2)
         tau1.append((w * distance2.sqrt()).sum(1))
         tau2.append((w * distance2).sum(1))
@@ -121,7 +122,7 @@ def resolved_prongs(p, points, w):
         if n < 4:
             axes = torch.cat((axes, seed_axis(w * distance2, points, seed_order)), 1)
     fields = [value for pair in zip(tau1, tau2) for value in pair]
-    fields.extend(tau[i] / tau[i-1].clamp_min(1e-12) for tau in (tau1, tau2) for i in (1, 2, 3))
+    fields.extend(tau[i] / tau[i-1].clamp_min(EPS) for tau in (tau1, tau2) for i in (1, 2, 3))
     return torch.cat((torch.stack(fields, 1), prongs.flatten(1), pairs.flatten(1)), 1)
 
 

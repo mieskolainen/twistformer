@@ -1,0 +1,57 @@
+% Hadronic top-tagging interpretation
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\section{Physics interpretation}
+The leading split gain reflects two complementary constraints in a boosted hadronic top decay: sequential resonance masses (\(m_{q\bar q'}\approx m_W\) inside \(m_{bq\bar q'}\approx m_t\)) and three-prong angular geometry that survives even when a QCD jet fluctuates into the top mass window. Just two decay-partition scores capture 62.78\% of total split gain, and the ten leading observables account for 75.20\%.
+
+\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}rc>{\raggedright\arraybackslash}p{42mm}r>{\raggedright\arraybackslash}X@{}}\toprule
+Rank & Symbol & Observable & Gain & Physical interpretation\\\midrule
+\ranklink{1} & \tableicon{partition}\enspace \(\mathcal{P}\) & Five-subjet partition score & 40.13\% & Sums the weights of binary histories under the top and QCD hypotheses. A \(W\)-like pair inside a top-like system increases the relative top weight.\\
+\ranklink{2} & \tableicon{partition}\enspace \(\mathcal{P}\) & Seven-subjet partition score & 22.65\% & Tests the same hypotheses at finer resolution, where radiation from a decay prong can occupy several subjets.\\
+\ranklink{3} & \tableicon{fox}\enspace \(P_\ell\) & Rest-frame \(H_3\), 16 subjets & 2.85\% & Weights every subjet-pair angle with the third Legendre polynomial. It measures angular structure after the jet boost is removed.\\
+\ranklink{4} & \tableicon{fit}\enspace \(\chi^2\) & Smaller \(bq\) mass, eight C/A subjets & 2.00\% & Fits a \(W\) pair and a third subjet, then pairs that third subjet with each \(W\) daughter. The smaller mass probes the internal three-body kinematics.\\
+\ranklink{5} & \tableicon{shape}\enspace \(\tau\) & \(\tau_3^{(1)}/\tau_2^{(1)}\), \(k_t\) axes & 1.87\% & Measures how much the mean constituent distance drops when a third axis is added. A resolved third prong gives a small ratio.\\
+\ranklink{6} & \tableicon{partition}\enspace \(\mathcal{P}\) & Best six-of-seven partition score & 1.72\% & Tests whether removing one subjet makes the remaining jet more compatible with the decay while penalizing removal of a hard subjet.\\
+\ranklink{7} & \tableicon{partition}\enspace \(\mathcal{P}\) & Mass after removing one subjet & 1.48\% & Measures the invariant mass of the six retained subjets in the assignment at rank 6.\\
+\ranklink{8} & \tableicon{tree}\enspace \(\mathcal{T}\) & C/A mass at \(z>0.03\) & 0.94\% & Follows the harder branch past asymmetric splits. The mass at the first passing split measures the jet scale after soft branches are removed.\\
+\ranklink{9} & \tableicon{edge}\enspace \(A_{ij}\) & Neighbour count at \(\Delta R<0.25\) & 0.79\% & Counts nearby constituents around each constituent weighted by transverse momentum share, probing local radiation density.\\
+\ranklink{10} & \tableicon{ecf}\enspace \(e_n\) & Two-point correlation, \(\beta=1\) & 0.78\% & Weights each subjet pair by its opening angle and both momentum shares, measuring how widely jet momentum is spread.\\
+\bottomrule\end{tabularx}
+\capbelow{table}{The ten leading observables account for 75.20\% of the total split gain.}
+\endgroup
+\clearpage
+\subsection{Multi-resolution decay histories}
+The 20 decay-partition observables carry 67.05\% of total split gain, led by the five-subjet (\ranklink{1}, 40.13\%) and seven-subjet (\ranklink{2}, 22.65\%) binary history sums. Both evaluate the same physical hypothesis (a \(W\)-mass pair embedded in a top-mass decay tree against soft or collinear QCD splittings), so their individual split gains depend on which threshold the trees select first. Including both multiplicities matches two physical regimes at \(p_{T,J}\approx 600\)~GeV: five exclusive \(k_t\) subjets capture a clean three-prong decay plus one or two hard final-state emissions without over-splitting, whereas seven subjets resolve finer secondary radiation when a hard decay prong splits further.
+
+Wide-angle initial-state radiation or stray soft subjets can shift a full-jet mass above \(m_t\), populating the high-mass (\(m_J\ge200\)~GeV) and high-multiplicity (\(N_{\rm const}\ge80\)) intervals of Fig.~\ref{fig:roc}. Ranks~\ranklink{6} and~\ranklink{7} (3.20\% combined) address this directly by evaluating all six-of-seven subjet subsets with a transverse-momentum penalty that prevents discarding a true hard decay prong. Rank~\ranklink{8} (0.94\%) provides a tree-based counterpart, using Cambridge--Aachen declustering (\(z>0.03\)) to strip soft asymmetric branches before measuring the core invariant mass.
+
+\subsection{Mass-independent angular and radiation structure}
+Once a QCD jet fluctuates into the top mass window (\(150\le m_J<200\)~GeV, where \(R_{50}\) drops from 420 inclusively to 76.9 in Fig.~\ref{fig:roc}), total jet mass alone loses separation power. The next tier of leading observables isolates non-mass geometry and internal decay kinematics:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Rest-frame angular multipoles (rank~\ranklink{3}, 2.85\%):} Boosting to the jet rest frame removes the collimation along the jet axis. The third Fox--Wolfram moment \(H_3\) weights subjet-pair angles by the odd Legendre polynomial \(P_3(\cos\theta^*_{ab})\), separating three-body top topology from two-body QCD splittings without inserting \(m_W\) or \(m_t\).
+\item \emph{Internal three-body kinematics (rank~\ranklink{4}, 2.00\%):} Pairing the third subjet with each reconstructed \(W\) daughter and taking the smaller \(bq\) invariant mass probes the Dalitz phase-space boundary of \(t\to bW\to bq\bar q'\), which massive QCD three-subjet configurations do not share.
+\item \emph{Prong resolution and radiation density (ranks~\ranklink{5}, \ranklink{9} and~\ranklink{10}, 3.44\% combined):} The subjettiness ratio \(\tau_3^{(1)}/\tau_2^{(1)}\) directly tests three-prong over two-prong structure, while local constituent neighbour density (\(\Delta R<0.25\)) and two-point energy correlations separate compact quark prongs from broad, high-multiplicity gluon radiation, matching the strong decline with \(N_{\rm const}\) in Fig.~\ref{fig:roc}.
+\end{itemize}
+
+The remaining 1,376 observables account for 24.80\% of total split gain across Minkowski Gram graphs (3.62\%), constituent--subjet incidence transport (3.40\%), three-axis radiation geometry (2.53\%), rest-frame Durham subjets (2.13\%) and groomed trees (1.40\%). Although each individual gain share is small, this tail supplies complementary angular, color-flow and radiation-density information that brings QCD rejection to Particle Transformer accuracy.
+
+\subsection{Ablation and transfer benchmarks}
+Split gain measures how heavily trees rely on correlated inputs rather than the unique discrimination of each family. Retraining XGBoost with one observable family omitted at a time and comparing \(R_{50}\) and \(R_{30}\) both inclusively and inside narrow jet-mass intervals (\(150\le m_J<200\)~GeV) directly isolates non-redundant substructure power. Repeating the ranking at higher boost (\(p_{T,J}>1\)~TeV, where decay prongs merge within \(\Delta R\sim 2m_t/p_{T,J}<0.35\)), with pileup and across alternative parton-shower and hadronization models tests how well both the observable hierarchy and background rejection transfer beyond the clean \(550\text{--}650\)~GeV benchmark.
+\clearpage
+\subsection{Split gain and Shapley attribution}\label{sec:shapley}
+XGBoost split gain measures the cumulative training-objective reduction across tree splits using each observable. While direct and fast, split gain is greedy and split-order dependent: increasing a model's dependence on an observable can reduce its gain share when a correlated observable splits higher in the tree. Moreover, global split gain does not yield signed per-jet attributions or kinematic-bin breakdowns without retraining. All rankings reported in this note use split gain only, while Shapley attribution is not evaluated here and is left for future work.
+
+Shapley values~\cite{shapley,shap} assign each observable \(i\in F\) its unique additive contribution \(\phi_i(x)\) to a jet's log-odds output \(f(x)=\phi_0+\sum_{i\in F}\phi_i(x)\) satisfying local accuracy, missingness and consistency,
+\[
+ \phi_i(x)=\sum_{S\subseteq F\setminus\{i\}}\frac{|S|!\,(|F|-|S|-1)!}{|F|!}\,\Bigl[f_{S\cup\{i\}}(x)-f_S(x)\Bigr],
+\]
+where \(\phi_0=\mathbb{E}[f(X)]\) is the expected model output and \(f_S(x)\) denotes the prediction restricted to subset \(S\). For tree ensembles, TreeSHAP~\cite{treeshap} computes exact path-dependent Shapley values in polynomial time \(O(TLD^2)\) (for \(T\) trees of depth \(D\) and \(L\) leaves) together with pairwise interaction values \(\Phi_{ij}(x)\).
+
+In future hadronic top-tagging studies, TreeSHAP will complement split gain in three concrete ways:
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\item \emph{Mass- and multiplicity-resolved importance:} Evaluating \(\mathbb{E}[|\phi_i|\mid m_J, N_{\rm const}]\) on held-out test jets would separate what drives inclusive tagging (five- and seven-subjet partitions) from what drives pure substructure separation inside \(150\le m_J<200\)~GeV and dense radiation (\(N_{\rm const}\ge80\)), where rest-frame \(H_3\), smaller \(bq\) mass, \(\tau_3^{(1)}/\tau_2^{(1)}\), leave-one-subjet-out partitions and local neighbour counts are expected to play a larger role.
+\item \emph{Per-jet diagnostics and interactions:} Signed \(\phi_i(x)\) would identify which observables drive false positives (high-mass gluon jets) and false negatives (semileptonic \(H_b\) top decays), while interaction values \(\Phi_{ij}(x)\) would separate non-additive combinations of mass and angular observables from split-order sharing between ranks~\ranklink{1} and~\ranklink{2}.
+\item \emph{Correlated observable groups:} Because the 1,386 observables are derived from the same jet constituents, many are algebraically coupled (such as the five- and seven-subjet partitions, or \(\tau_3\), \(\tau_2\) and \(\tau_3/\tau_2\)). Path-dependent TreeSHAP stays within the empirical split distribution and shares credit across correlated copies, whereas marginal (interventional) SHAP splices observables independently across jets and breaks those deterministic relations. Summing \(\phi_i(x)\) within each physical family and pairing with leave-one-family-out retraining would separate shared attribution from unique discriminating power.
+\end{itemize}

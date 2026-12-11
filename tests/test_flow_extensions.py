@@ -1,4 +1,4 @@
-# Flow migration, optional backends and physical inference validation
+# Flow optional backends and physical inference validation
 #
 # mikael.mieskolainen@cern.ch (2026)
 
@@ -186,42 +186,6 @@ def test_onnx_sampling_from_independent_noise(tmp_path, kind):
     checkpoint = Trainer(tmp_path / kind).fit(build_experiment(config))
     file = export_onnx(checkpoint, tmp_path / f"{kind}.onnx", max_tokens=2)
     assert file.is_file()
-
-
-def test_legacy_lzmlp_import_against_original_field(tmp_path):
-    """
-    Verify migrated weights against the original Supraflow vector field
-
-    Args:
-        tmp_path:  Temporary migration files
-    """
-    from twistformer.flows.legacy import import_checkpoint
-
-    package = types.ModuleType("_flow_reference")
-    package.__path__ = [str(Path("supraflow-master/supraflow").resolve())]
-    sys.modules[package.__name__] = package
-    spec = importlib.util.spec_from_file_location("_flow_reference.nnet", Path(package.__path__[0]) / "nnet.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    original = module.VNET(module.LZMLP(6, 2, [8], activation="silu", layer_norm=True),
-                           x_dim=2, theta_dim=0, freqs=2, DCT_x=False, DCT_theta=False).eval()
-    config = configuration(network="lzmlp", frequencies=2, layer_norm=True)
-    experiment = build_experiment(config)
-    preprocessing = experiment.driver.create_preprocessor(config=config.preprocessing).fit(experiment.driver.dataset("train"))
-    x, time = torch.randn(8, 2), torch.linspace(0, 1, 8)[:, None]
-    reference = {"x": x, "t": time, "velocity": original(x, time).detach()}
-    checkpoint = tmp_path / "legacy.pth"
-    torch.save({"model_state": {"module.vnet." + name: value for name, value in original.state_dict().items()}}, checkpoint)
-    output = import_checkpoint(checkpoint, tmp_path / "native.pt", config, preprocessing.state, reference)
-    predictor = load_predictor(output, "cpu")
-    torch.testing.assert_close(predictor.model.flow.vector_field(x, time), reference["velocity"])
-    assert predictor.sample(events=3).shape == (3, 1, 2)
-    with pytest.raises(ValueError, match="no portable optimizer"):
-        Trainer(tmp_path / "resume", resume=output).fit(build_experiment(config))
-    with pytest.raises(AssertionError):
-        import_checkpoint(checkpoint, tmp_path / "wrong.pt", config, preprocessing.state,
-                           {**reference, "velocity": reference["velocity"] + 1})
-    assert not (tmp_path / "wrong.pt").exists()
 
 
 @pytest.mark.parametrize("dataset,shape", [("MNIST-SR", (1, 8, 8)), ("CIFAR10-SR", (3, 8, 8)), ("MNIST-DN", (1, 8, 8))])

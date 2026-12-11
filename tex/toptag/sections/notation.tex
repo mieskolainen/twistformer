@@ -1,0 +1,98 @@
+% Definitions of jet, decay and graph quantities
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\input{sections/notation_diagrams}
+\section{Mathematical notation and definitions}
+Each equation headed \emph{Observable} gives one scalar per jet. A subjet index selects the axis on which to evaluate the expression. A sum over axes appears when their values enter the same observable.
+\subsection{Four-momenta and clustering trees}\label{not:tree}\label{not:rest}\label{not:fit}\label{not:shape}
+Four-momentum addition turns a set of constituents into a subjet. The same clustering tree supplies the subjet axes for angular measurements and the candidate masses for a hadronic top decay.\par
+\jetTreeDiagram
+A constituent \(i\) has four-momentum \(p_i=(E_i,\vec p_i)\). For a set of constituents \(S\), write \(p_S=\sum_{i\in S}p_i\) and \(m(S)=\sqrt{\max(0,p_S^2)}\), using the metric \((+,-,-,-)\). Energies, masses and transverse momenta are in GeV. A star denotes the jet rest frame. Missing subjets or decay candidates can give a stored value of zero. In the lab, \(d_{ia}=\Delta R_{ia}=\sqrt{(y_i-y_a)^2+\mathrm{wrap}(\phi_i-\phi_a)^2}\), with rapidity \(y\) and azimuthal differences wrapped to \([-\pi,\pi]\).
+
+Cambridge--Aachen (C/A) clustering~\cite{cambridge,aachen} merges the closest pair in \(\Delta R\). Exclusive \(k_t\) clustering~\cite{exclusive,kt} merges the pair with smallest \(\min(p_{T,i}^2,p_{T,j}^2)\Delta R_{ij}^2\). Four-momentum addition gives the parent. Stopping with \(N\) active branches defines the \(N\) subjets. In the rest-frame Durham tree~\cite{durham} the distance is \(d_{ij}=2\min(E_i^{*2},E_j^{*2})(1-\cos\theta^*_{ij})\). At a lab-frame split with hard and soft daughters \(h,s\), set \(z=p_{T,s}/\max(10^{-12},p_{T,s}+p_{T,h})\) and \(k_t=p_{T,s}\Delta R_{hs}\).
+
+Durham observables are zero for fewer than three constituents, $m_J<10^{-4}$ GeV, or an unavailable subjet multiplicity.
+
+The angular moment about \(N\) axes is \(\tau_N^{(\beta)}=\sum_i[p_{T,i}/\max(10^{-12},p_{T,J})]\min_a(\Delta R_{ia})^\beta\). The implemented axis counts are 2, 3, 4, 5, 6 and 8. The ratio divides by the preceding $\tau^{(1)}$ with a floor of $10^{-12}$. The two-axis entry uses one as its denominator. The eight-axis entry uses six axes.
+
+A two-mass fit tests a candidate W pair, \(q_1,q_2\), and a distinct third subjet \(b\). The letter \(b\) denotes its assigned role. Write \(u_t=(m_{bq_1q_2}-172.5)/25\), \(u_W=(m_{q_1q_2}-80.4)/15\), \(\chi_h^2=u_t^2+u_W^2\), and \(L_R(m)=[1+((m-m_R^0)/\Gamma_R)^2]^{-1}\), with \((m_R^0,\Gamma_R)=(172.5,25)\) for \(t\) and \((80.4,15)\) for W. Subscript \(h\) labels an assignment. Fitted quantities use the lowest score. Numerical widths set the mass resolution of this observable.
+
+\clearpage
+\subsection{Weights of binary decay histories}\label{not:partition}
+The same subjets can arise from several binary histories. The leading score compares their summed weights under the top and QCD hypotheses.\par
+\jetHistoryDiagram
+For a set of subjets $S$, enumerate each division into two nonempty, disjoint sets $A,B$ once. For each split use
+\[
+ v=\max(0,m_S^2-m_A^2-m_B^2),\quad
+ k=\frac{100}{(v+25)\max(0.01,z(1-z))},\qquad d=\frac{100}{m_S^2+25}.
+\]
+Here $z=\min(p_{T,A},p_{T,B})/\max(10^{-12},p_{T,A}+p_{T,B})$ is the softer momentum fraction. The QCD factor $k$ favours soft or collinear splits. W and top resonances can occur at this split or lower in the tree. For a single subjet set $Q=1$, $W=T=0$. For larger sets,
+\begin{align*}
+ Q_S&=\sum k Q_AQ_B, &
+ D^W_S&=\sum d L_W(m_S)Q_AQ_B,\\
+ W_S&=D^W_S+\tfrac14\sum k(W_AQ_B+W_BQ_A), &
+ D^t_S&=\sum d L_t(m_S)(W_AQ_B+W_BQ_A),\\
+ T_S&=D^t_S+\sum k(T_AQ_B+T_BQ_A).
+\end{align*}
+For the full set the score is $\ln\max(10^{-12},T_S/Q_S)$, using five subjets at rank~\ranklink{1} and seven at rank~\ranklink{2}. Assignment $h$ specifies the W daughter branch. Its weight $\pi_h$ is its fraction of $D^t_S$. To test omitting subjet $i$, use $f_i=p_{T,i}/\max(10^{-12},p_{T,J})$ and $r_i=(T_{S\setminus i}/Q_{S\setminus i})/(1+16f_i^2)$ (zero if $Q_{S\setminus i}=0$). Remove the subjet with largest $r_i$. Log arguments have a lower bound of $10^{-12}$. Too few constituents for the requested number of subjets gives zero.
+
+\subsection{Momentum flow and angular correlations}\label{not:flow}\label{not:edge}\label{not:fox}\label{not:ecf}
+Angular correlations measure how momentum is distributed among nearby constituents, between subjets, or across the jet in its rest frame.\par
+\jetFlowDiagram
+For constituent flow use $z_i=p_{T,i}/\sum_j p_{T,j}$. The set $N_i=\{j\ne i:\Delta R_{ij}<R\}$ contains the neighbours of $i$. Its size is the degree $n_i$. The local momentum share is $s_i=z_i+\sum_{j\in N_i}z_j$. For the pull of a single prong use the definition in Sec.~\ref{not:color} with $u_i=p_{T,i}/\sum_{j\in a}p_{T,j}$ and axes in cyclic order of decreasing $p_T$.
+
+Tkachov's $m$-point discriminator weights distinct particle tuples by energy fractions and $\prod_{a<b}(1-\cos\theta_{ab})$ (Eq.~8.8 of Ref.~\cite{cflow}). Here the correlators use $p_T$ fractions and rapidity--azimuth distances~\cite{ecf}. Earlier two-point forms include fractional energy correlations~\cite{fractional} and jet correlations at fixed radius~\cite{jetscale}. For up to twelve exclusive $k_t$ subjets write $w_a=p_{T,a}/\sum_i p_{T,i}$, summing over the original constituents in the denominator. Each unordered set $I$ of $n$ subjets has weight $w_I=\prod_{a\in I}w_a$. With $\delta_{ab}=(\Delta R_{ab})^\beta$, the two sums are
+\[
+ e_n=\sum_{|I|=n}w_I\prod_{\{a,b\}\subset I}\delta_{ab},\qquad
+ M_n^{(p)}=\sum_{|I|=n}w_I\big(\min_{\{a,b\}\subset I}\delta_{ab}\big)^p .
+\]
+$M_n^{(2)}$ squares the smallest pair factor in each set. Fox--Wolfram moments~\cite{fox} sum the Legendre polynomial $P_\ell(c_{ab}^*)$ over ordered pairs, including $a=b$, with rest-energy weights. For the opening-angle cosine $c_{ab}^*$, divide the momentum dot product by $\max(10^{-12},|\vec p_a^*||\vec p_b^*|)$ and limit the result to $[-1,1]$. The mass scale is $\widetilde m_J=\max(m_J,0.001~\mathrm{GeV})$. Rest-frame flow entries are zero for $m_J^2<10^{-8}~\mathrm{GeV}^2$.
+
+\clearpage
+\subsection{Recursive grooming}\label{not:groomed}
+Undo a Cambridge--Aachen merge and test how the two daughters share transverse momentum. Repeat on the retained branches to obtain a groomed jet and a tree of candidate subsystems.\par
+\jetGroomDiagram
+Starting at the C/A root, retain both daughters when \(z\ge z_{\rm cut}(\Delta R/0.8)^\beta\) and groom each surviving branch. If the test fails, retain only the harder branch and continue. \(G\) denotes the sum of retained constituent four-momenta. Stored splitting scales and \(z\) use the original daughters at accepted nodes. The harder and softer final daughters are ordered by groomed \(p_T\). Their masses use the groomed momenta.
+
+For each candidate top node, test every internal descendant as a W candidate and set \(p_b=p_t-p_W\). The nested fit uses \(\chi_g^2=u_t^2+u_W^2+(m_b/25)^2\) and \(L_b=1/[1+(m_b/25)^2]\). A subscript \(*\) on a candidate selects the minimum-score assignment. The W daughters determine the two \(bq\) masses. Multiplicities count the surviving leaves.
+
+\subsection{Three-axis radiation geometry}\label{not:color}
+Three subjet axes define a candidate W pair and a third prong. Measure the radiation near each axis and in the region between a chosen pair of axes.\par
+\jetProngDiagram
+Of three axes, the pair whose mass is nearest 80.4~GeV defines \(q_1,q_2\), ordered by \(p_T\). The remaining axis is \(b\). Each constituent belongs to its nearest axis \(a\). Define \(f_i=p_{T,i}/\max(0.001,p_{T,J})\), \(u_i=p_{T,i}/\max(0.001,p_{T,a})\), and \(r_i=d_{ia}\). The core \(C_a\) contains assigned constituents within \(0.4\min_{b\ne a}d_{ab}\) of the axis and also denotes their summed four-momentum. The recentered version uses each core direction, retaining the previous axis if a core has zero transverse momentum, then repeats the W-pair selection and constituent assignment. The pull vector is $\vec t_a=\sum_{i\in a}u_i\Delta R_{ia}\,\mathbf r_{ia}$ with $\mathbf r_{ia}=(y_i-y_a,\mathrm{wrap}(\phi_i-\phi_a))$. Its component toward axis $b$ is $\vec t_a\cdot\mathbf r_{ba}/\max(10^{-6},\Delta R_{ab})$. These three axes have cyclic order $b,q_1,q_2$.
+
+For endpoints \(a,b\), let \(t_i\) be the signed projection of the displacement from \(a\) towards \(b\), divided by \(d_{ab}\). Let \(h_i\) be the perpendicular distance to that line divided by \(d_{ab}\). The gap \(D\) requires \(0.1<t_i<0.9\) and \(h_i^2<0.16\). The circular region \(B\), with the segment between the two axes as its diameter, requires \((d_{ia}^2+d_{ib}^2)/d_{ab}^2<1\). Both exclude constituents assigned to the opposite axis \(o\). Squared axis separations in denominators have a floor of \(10^{-12}\). Pair observables use \(u_i\le0.35\). The antenna weight is \(K_i=d_{ab}^2/[(0.0025+d_{ia}^2)(0.0025+d_{ib}^2)]\).
+
+\clearpage
+\subsection{Lorentz products and graph counts}\label{not:gram}\label{not:wedge}
+Consider the directions and energies of particles in the jet rest frame. A graph edge selects a pair of particles. Two edges meeting at a particle select a pair of neighbours around it.\par
+\jetGramDiagram
+Use mass-normalized four-momenta \(u_i=p_i^*/m_J\), rest-energy shares \(e_i=u_i^0\), Minkowski products \(g_{ij}=\max(0,u_i\cdot u_j)\), and \(c_{ij}=g_{ij}/\max(10^{-12},e_i e_j)\). Away from the denominator floor, massless constituents give \(c_{ij}=1-\cos\theta_{ij}^*\). Gram and incidence entries are zero for \(m_J<0.01~\mathrm{GeV}\) or fewer than two constituents. The local energy share compares one constituent with the nearby radiation,
+\[
+ \lambda_i=\frac{e_i}{\max\!\left(10^{-12},\,e_i+\sum_{j\ne i}e_j[0.055/(0.055+c_{ij})]^2\right)}.
+\]
+An edge count \(N_{IJ}(x\in K)\) counts each unordered pair once if its endpoints lie in the two stated intervals and its pair variable lies in \(K\). Constituent bins select the rest-energy fraction $e_i$, the local energy fraction $\lambda_i$, or $p_{T,i}$ in GeV. In the two-neighbour count, $n_i(k)$ is the number of neighbours of constituent $i$ with $c_{ij}$ in bin $C_k$. A constituent counts once if two distinct neighbours satisfy the specified angular selections. The two edges form a rooted wedge in the graph. All numbered bins include their lower edge and exclude their upper edge.
+
+\subsection{Cambridge--Aachen cascade}\label{not:cascade}
+Follow the harder and softer branches of the Cambridge--Aachen tree. These observables count selected splittings and compare the orientations of two daughter splittings.\par
+\jetCascadeDiagram
+Each internal vertex corresponds to a splitting into a harder and a softer daughter. Following the softer daughter increments the order, \(o=\min(2,\text{number of soft branches on the path})\). An adjacent pair uses the order of the child. When both daughters split, their four children define two planes. In the common parent rest frame the normal of each plane is the cross product of the two corresponding three-momenta. The plane count uses the absolute cosine between these normals. A plane count requires parent mass above 0.01 GeV and \( |\vec N_1|^2|\vec N_2|^2>10^{-24}\) for the two plane normals used by the kernel.
+
+\clearpage
+\subsection{Constituent--subjet incidence graph}\label{not:sheaf}
+Each constituent distributes its rest-frame energy among the subjet axes. The weighted links form a graph that describes both the energy around each axis and how the local directions compare.\par
+\jetIncidenceDiagram
+Boost the constituents and up to four exclusive \(k_t\) subjets to the jet rest frame. Order the axes by decreasing rest energy. With unit directions \(n_i,n_v\), set \(c_{iv}=1-n_i\cdot n_v\), \(a_{iv}\propto[r/(r+c_{iv})]^2\) and normalize \(\sum_v a_{iv}=1\). An edge carries energy \(e_i a_{iv}\). Define \(w_v=\sum_i e_i a_{iv}\), \(\langle X\rangle_v=\sum_i e_ia_{iv}X_i/\max(w_v,10^{-12})\), the tangent vector \(t_{iv}=n_i-(n_i\cdot n_v)n_v\), its mean \(s_v=\langle t\rangle_v\), and the second moment \(M_v=\langle tt^\top\rangle_v\).
+
+Let \(T_{ab}\) carry a tangent vector from direction \(n_a\) to \(n_b\) along the shorter great-circle arc. At the constituent, mix the transported axis vectors to form \(h_i\). Carry this mixture back to each axis to obtain \(u_v\).
+\[
+ T_{ab}x=x-\frac{x\cdot n_b}{1+n_a\cdot n_b}(n_a+n_b),\quad
+ h_i=\sum_v a_{iv}T_{vi}s_v,\qquad u_v=\langle T_{iv}h_i\rangle_v .
+\]
+The implementation assigns zero transport to near-antipodal directions, \(1+n_a\cdot n_b<10^{-12}\). A mean over axes uses the assigned energy fractions \(w_v\).
+
+\subsection{Lab-frame velocity and beam-axis projections}\label{not:reference}
+Use the beam direction and the jet transverse momentum as fixed laboratory axes. A single velocity gives a projection, two velocities a signed transverse area, and three velocities a signed volume.\par
+\jetVelocityDiagram
+Write \(v_i=\vec p_i/E_i\), \(z_i=E_i/E_J\), and \(\hat n_T=\vec p_{T,J}/p_{T,J}\). The transverse area $A(a,b)=a_xb_y-a_yb_x$ is signed. Relative to the jet, $a_i=A(\hat n_T,v_i)$ measures the perpendicular transverse component and $\delta_i=v_{iz}-p_{z,J}/E_J$ measures the longitudinal velocity difference. For a pair use $A_{ij}=A(v_i,v_j)$. For three subjets the signed volume $V_{ijk}=v_i\cdot(v_j\times v_k)$ vanishes when the velocities lie in one plane. For vanishing jet transverse momentum set \(\hat n_T=0\). Single-axis, pair and triple projections use the four exclusive \(k_t\) subjets in decreasing lab \(p_T\).

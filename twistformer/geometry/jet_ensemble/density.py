@@ -5,6 +5,7 @@
 from itertools import combinations
 
 import torch
+from ..numerics import EPS
 from .kinematics import boost, displacement, packed, pt, unit
 
 
@@ -72,10 +73,10 @@ def _peaks(p, points, d2, edges, z, sigma):
             fraction[i] += fraction[j]
     root = find(0)
     dying[root] = 1.0
-    norm = birth[root].clamp_min(1.0e-10)
+    norm = birth[root].clamp_min(EPS)
     life = (birth - death).clamp_min(0)
     life[root] = 0.0
-    peaks = torch.where(life >= 1.0e-12)[0]
+    peaks = torch.where(life >= EPS)[0]
     peaks = peaks[life[peaks].argsort(descending=True, stable=True)].tolist()
     values = life[peaks]
     total = values.sum()
@@ -105,7 +106,7 @@ def _peaks(p, points, d2, edges, z, sigma):
     membership = (group == torch.arange(4, device=p.device)[:, None]).to(p.dtype)
     weights = membership @ z
     axes = membership @ p
-    width = (membership @ (z * d2[torch.arange(n, device=p.device), seed]) / weights.clamp_min(1.0e-12)).sqrt()
+    width = (membership @ (z * d2[torch.arange(n, device=p.device), seed]) / weights.clamp_min(EPS)).sqrt()
     order = weights.argsort(descending=True, stable=True)
     out.append(torch.stack((weights, _mass(axes), width), 1)[order])
     a, b, c = axes[order[:3]]
@@ -147,5 +148,5 @@ def density_tree(event):
         d2 = (points[:, None] - points).square().sum(2)
         edges = _edges(d2)
         for scale in (0.13, 0.27, 0.52) if rest else (0.035, 0.08, 0.17):
-            out.append(_peaks(p, points, d2, edges, w / w.sum().clamp_min(1.0e-15), scale))
+            out.append(_peaks(p, points, d2, edges, w / w.sum().clamp_min(EPS), scale))
     return torch.cat(out)

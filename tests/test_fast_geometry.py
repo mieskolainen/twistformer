@@ -51,12 +51,12 @@ def test_precision_policy_uses_modern_controls():
     """
     for enabled in (True, False):
         configure_precision(TrainingConfig(tf32=enabled))
-        assert torch.backends.cuda.matmul.fp32_precision == (
-            "tf32" if enabled else "ieee"
-        )
-        assert torch.backends.cudnn.conv.fp32_precision == (
-            "tf32" if enabled else "ieee"
-        )
+        if hasattr(torch.backends.cuda.matmul, "fp32_precision"):
+            assert torch.backends.cuda.matmul.fp32_precision == ("tf32" if enabled else "ieee")
+            assert torch.backends.cudnn.conv.fp32_precision == ("tf32" if enabled else "ieee")
+        else:
+            assert torch.backends.cuda.matmul.allow_tf32 is enabled
+            assert torch.backends.cudnn.allow_tf32 is enabled
 
 
 def test_auto_amp_uses_native_cuda_precision(monkeypatch):

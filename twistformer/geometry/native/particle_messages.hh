@@ -73,7 +73,7 @@ void particle_messages(const JetList &input, const ClusterTree &tree, const doub
         const double dot = std::max(0.,minkowski(a,p));
         const int q1 = (bachelor+1)%3, q2 = (bachelor+2)%3;
         const double ring = axes.size()==3 ? (distance[q1]+distance[q2])/
-            std::max(1.e-8, axes[q1].squared_distance(axes[q2])) : 0.;
+            std::max(kEps, axes[q1].squared_distance(axes[q2])) : 0.;
         ParticleMessage row{};
         int k = 0;
         for (double x : {p.pt(), p.pt()/pt, rest_e/mt, p.squared_distance(root), std::abs(p.rap()),

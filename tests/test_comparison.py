@@ -706,7 +706,7 @@ def test_dashboard_starts_real_evaluation_job(tmp_path):
     (run / "experiment.json").write_text('{"status": "trained"}')
     path = checkpoint(run / "checkpoints/best.pt")
     job = start_evaluation(tmp_path, {"checkpoint": path.relative_to(tmp_path).as_posix()})
-    process = _jobs[str(tmp_path.resolve())]
+    _, process = _jobs[str(tmp_path.resolve())]
     assert process.wait(timeout=90) == 0
     output = tmp_path / job["id"]
     record = json.loads((output / "evaluation.json").read_text())

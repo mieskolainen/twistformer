@@ -27,7 +27,7 @@ inline int groom(const Momentum &p, double zcut, bool angular, std::vector<Node>
     const Momentum *a = p.left, *b = p.right;
     if (a->pt2() < b->pt2()) std::swap(a,b);
     const double angle = a->delta_R(*b);
-    const double z = b->pt()/std::max(1.e-12, a->pt()+b->pt());
+    const double z = b->pt()/std::max(kEps, a->pt()+b->pt());
     if (z < zcut*(angular ? angle/.8 : 1.)) return groom(*a, zcut, angular, nodes);
     int i = groom(*a, zcut, angular, nodes), j = groom(*b, zcut, angular, nodes);
     const auto &hard = nodes[i], &soft = nodes[j];
@@ -84,7 +84,7 @@ inline void groomed_histories(const ClusterTree &tree, const double *fit, float 
         nodes.clear();
         nodes.reserve(2*root.leaf_count);
         const int jet = groomed_decay::groom(root, trial == 1 ? .12 : .05, trial == 2, nodes);
-        groomed_decay::candidates(nodes, jet, std::max(root.pt(), 1.e-12), fit, output);
+        groomed_decay::candidates(nodes, jet, std::max(root.pt(), kEps), fit, output);
     }
 }
 } // namespace geometry

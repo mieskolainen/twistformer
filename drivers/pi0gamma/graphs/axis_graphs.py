@@ -7,6 +7,7 @@ from torch.nn.utils.rnn import pad_sequence
 
 from twistformer.geometry.angular import angular_distance_squared
 from twistformer.geometry.graph_polynomials import point_tensor
+from twistformer.geometry.numerics import EPS
 from .graph_inputs import ANGLE_UNIT_RAD, N_LAYERS, SHOWER_DEPTH_REGIONS, depth_indices, oriented_core
 
 
@@ -99,14 +100,14 @@ def axis_graph_rows(showers, device="cpu", *, shower_frame=False):
         out = value.new_zeros(count*n_layers)
         return out.index_add_(0, layer_ids, value.ravel()).reshape(count, n_layers)
     mass = pool(w)
-    norm = mass.clamp_min(1e-20)
-    soft_norm = pool(soft).clamp_min(1e-20)
-    hard_norm = pool(hard).clamp_min(1e-20)
+    norm = mass.clamp_min(EPS)
+    soft_norm = pool(soft).clamp_min(EPS)
+    hard_norm = pool(hard).clamp_min(EPS)
     depth_bins = torch.arange(n_layers, device=device)
     def weighted_center(q, fallback):
         weight = q.sum(1)
-        center = (q[:, :, None]*xy).sum(1)/weight.clamp_min(1e-20)[:, None]
-        return torch.where(weight[:, None]>1e-12, center, fallback)
+        center = (q[:, :, None]*xy).sum(1)/weight.clamp_min(EPS)[:, None]
+        return torch.where(weight[:, None]>EPS, center, fallback)
     def distance(center):
         return angular_distance_squared(xy, center[:, None])
 
@@ -137,12 +138,12 @@ def axis_graph_rows(showers, device="cpu", *, shower_frame=False):
         k2 = kernel[ids, second]
         root1, root2 = candidates[ids, first], candidates[ids, second]
         # One energy-barycentre update inside each half of the two-root graph
-        share = k2 / (k1+k2).clamp_min(1e-20)
+        share = k2 / (k1+k2).clamp_min(EPS)
         root1 = weighted_center(w*k1*(1-share), root1)
         root2 = weighted_center(w*k2*share, root2)
         d1, d2 = distance(root1), distance(root2)
         k1, k2 = (1+d1/s2).reciprocal().square(), (1+d2/s2).reciprocal().square()
-        share = k2 / (k1+k2).clamp_min(1e-20)
+        share = k2 / (k1+k2).clamp_min(EPS)
         gain = k2*(1-k1)
         overlap = k1*k2
         bridge = (1+distance((root1+root2)/2)/s2).reciprocal().square()
@@ -153,7 +154,7 @@ def axis_graph_rows(showers, device="cpu", *, shower_frame=False):
         def mean(value):
             return (w*value).sum(1)
         energy_opening = transverse_unit * total_energy * opening
-        tau21 = mean(_sqrt_zero_slope(torch.minimum(d1, d2))) / mean(_sqrt_zero_slope(d1)).clamp_min(1e-12)
+        tau21 = mean(_sqrt_zero_slope(torch.minimum(d1, d2))) / mean(_sqrt_zero_slope(d1)).clamp_min(EPS)
         result.extend((opening, delta[:, 0].abs(), delta[:, 1].abs(), energy_opening * _sqrt_zero_slope(balance),
                        balance, mean(k1), mean(k2), mean(gain), mean(overlap), mean(bridge), (hard*bridge).sum(1),
                        (soft*gain).sum(1), tau21, energy_radius))
@@ -164,18 +165,18 @@ def axis_graph_rows(showers, device="cpu", *, shower_frame=False):
                        pool(w*overlap.square())/norm, assigned/norm, pool(w*bridge)/norm,
                        pool(w*share*d2/(s2+d2))/norm, pool(soft*gain)/soft_norm,
                        pool(hard*gain)/hard_norm,
-                       pool(w*k2*offset[:, :, 0])/core2.clamp_min(1e-20), pool(w*k2*offset[:, :, 1])/core2.clamp_min(1e-20)))
+                       pool(w*k2*offset[:, :, 0])/core2.clamp_min(EPS), pool(w*k2*offset[:, :, 1])/core2.clamp_min(EPS)))
         for lo, hi in bands:
             region = slice(lo, hi)
             z = depth_bins[region]
             charge = mass[:, region].sum(1)
-            fraction = assigned[:, region].sum(1)/charge.clamp_min(1e-20)
-            p1 = core1[:, region]/core1[:, region].sum(1, keepdim=True).clamp_min(1e-20)
-            p2 = core2[:, region]/core2[:, region].sum(1, keepdim=True).clamp_min(1e-20)
+            fraction = assigned[:, region].sum(1)/charge.clamp_min(EPS)
+            p1 = core1[:, region]/core1[:, region].sum(1, keepdim=True).clamp_min(EPS)
+            p2 = core2[:, region]/core2[:, region].sum(1, keepdim=True).clamp_min(EPS)
             mu1, mu2 = (p1*z).sum(1), (p2*z).sum(1)
             result.append(fraction)
             if not shower_frame or (lo, hi) != (0, n_layers):
-                result.extend((gain2[:, region].sum(1)/charge.clamp_min(1e-20),
+                result.extend((gain2[:, region].sum(1)/charge.clamp_min(EPS),
                                energy_opening * _sqrt_zero_slope((fraction * (1 - fraction)).clamp_min(0))))
             variance = (p2*(z-mu2[:, None]).square()).sum(1)
             result.extend((mu1, mu2, _sqrt_zero_slope(variance), p2.square().sum(1)))

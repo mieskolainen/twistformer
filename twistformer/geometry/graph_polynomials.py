@@ -10,6 +10,8 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from .numerics import EPS
+
 from .angular import angular_distance_squared
 
 
@@ -220,7 +222,7 @@ def angular_flow_graphs(points, weights, radii, angular=True, *, periodic_azimut
             neighbor = transfer.sum(-1)
             edge = (weights * neighbor).sum(1)
             triangle = ((transfer @ transfer) * transfer.transpose(1, 2)).sum((1, 2))
-            fields.extend((edge, (weights * neighbor.square()).sum(1), triangle, triangle / edge.pow(3).clamp_min(1e-12)))
+            fields.extend((edge, (weights * neighbor.square()).sum(1), triangle, triangle / edge.pow(3).clamp_min(EPS)))
     return torch.stack(fields, 1) if fields else weights[:, :0]
 
 

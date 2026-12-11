@@ -25,7 +25,7 @@ inline double volume(const Vector &a, const Vector &b, const Vector &c) {
 }
 
 inline double chord(const Vector &a, const Vector &b) {
-    const double product = std::max(1.e-14, a[0]*b[0]);
+    const double product = std::max(kEps, a[0]*b[0]);
     return std::clamp(dot(a,b)/product, 0., 2.);
 }
 
@@ -94,7 +94,7 @@ inline int messages(const JetList &input, const ClusterTree &tree, const double 
             const auto &f=flow[i][s];
             r[13+4*s]=f[0];
             r[14+4*s]=std::max(0.,dot(f,f));
-            r[15+4*s]=dot(v[i],f)/std::max(1.e-12,v[i][0]*f[0]);
+            r[15+4*s]=dot(v[i],f)/std::max(kEps,v[i][0]*f[0]);
         }
         r[24]=std::abs(volume(v[i],flow[i][0],flow[i][2]));
         r[25]=dot(flow[i][0],flow[i][2]);
@@ -134,7 +134,7 @@ inline int messages(const JetList &input, const ClusterTree &tree, const double 
                     r[f+4]+=weight*plane;
                     r[f+5]+=weight*(flow[j][1][0]+flow[k][1][0]);
                     r[f+6]+=weight*(axes[j].leaf_count+axes[k].leaf_count);
-                    r[f+7]+=weight*std::abs(ab-ac)/std::max(1.e-12,ab+ac);
+                    r[f+7]+=weight*std::abs(ab-ac)/std::max(kEps,ab+ac);
                 }
                 if (as_b>best) {
                     best=as_b;
@@ -156,16 +156,16 @@ inline int messages(const JetList &input, const ClusterTree &tree, const double 
                     r[54]+=absdet;
                     r[55]=std::max<double>(r[55],absdet);
                     r[56]+=absdet*tw;
-                    r[57]+=absdet/(1.e-12+v[i][0]*v[j][0]*v[k][0]*v[h][0]);
+                    r[57]+=absdet/(kEps+v[i][0]*v[j][0]*v[k][0]*v[h][0]);
                 }
             }
         }
         for (int f : {30,38})
-            for (int t=2; t<8; ++t) r[f+t]/=std::max(1.e-12f,r[f]);
+            for (int t=2; t<8; ++t) r[f+t]/=std::max(static_cast<float>(kEps),r[f]);
         r[58]=strongest_w;
         r[59]=jet.pt();
         r[60]=std::abs(jet.rap());
-        r[61]=std::abs(volume(v[i],flow[i][1],flow[i][2]))/std::max(1.e-12,v[i][0]*flow[i][1][0]*flow[i][2][0]);
+        r[61]=std::abs(volume(v[i],flow[i][1],flow[i][2]))/std::max(kEps,v[i][0]*flow[i][1][0]*flow[i][2][0]);
     }
     // A second edge contraction carries neighboring triangle responses to each root
     for (int i=0; i<n; ++i) {

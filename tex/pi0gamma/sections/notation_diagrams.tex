@@ -1,0 +1,404 @@
+% Shared diagrams for the shower observables
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\tikzset{
+  shower notation/.style={x=1cm,y=1cm,text=ink,font=\small,
+    every node/.style={inner sep=1.5pt}},
+  diagram axis/.style={draw=muted,-{Stealth[length=1.4mm]},line width=.45pt},
+  diagram vector/.style={draw=accentblue,-{Stealth[length=1.6mm]},line width=.8pt},
+  diagram guide/.style={draw=muted,densely dashed,line width=.45pt},
+  diagram title/.style={font=\small\sffamily},
+  diagram mark/.style={circle,fill=accentblue,inner sep=1.65pt},
+  diagram second/.style={circle,fill=orange,inner sep=1.65pt}
+}
+\newcommand{\notationfigure}[3]{%
+  \par\smallskip\noindent\begin{minipage}{\linewidth}\centering
+  \begin{tikzpicture}[shower notation]#3\end{tikzpicture}\par
+  \reportcaption{figure}{#2\label{fig:notation-#1}}
+  \end{minipage}\par}
+
+\newcommand{\coordinateDiagram}{\notationfigure{coordinates}
+  {Radial depth starts at the innermost cell, projective depth starts at the shower center, and sampling rank counts occupied shells.}{
+  \begin{scope}
+    \node[diagram title] at (0,1.70) {Radial coordinates};
+    \draw[diagram axis] (-1.60,-.10) -- (1.65,-.10) node[right] {$z_{\rm beam}$};
+    \draw[diagram axis] (-1.60,-.10) -- (-1.60,1.35) node[left] {$\rho$};
+    \draw[diagram vector] (-1.6,-.1) -- (.65,1.08) node[diagram mark] {};
+    \draw[diagram guide] (.65,1.08) -- (-1.60,1.08) node[left] {$\rho_i$};
+    \draw[diagram guide] (-1.6,.54) -- (.05,.54) node[right] {$\rho_0$};
+    \draw[muted] (-1.06,-.10) arc[start angle=0,end angle=27.7,radius=.54];
+    \node at (-.77,.09) {$\theta_i$};
+    \node[above right] at (.65,1.08) {cell $i$};
+    \node at (0,-.53) {$D_i$ from $\rho_i-\rho_0$};
+  \end{scope}
+  \begin{scope}[xshift=5.55cm]
+    \node[diagram title] at (0,1.70) {Projective coordinates};
+    \draw[diagram axis] (-1.74,-.02) -- (1.66,.87) node[right] {$\mathbf n$};
+    \coordinate (centre) at (-.40,.33);
+    \coordinate (long) at (.75,.63);
+    \coordinate (point) at (.61,1.16);
+    \node[draw=ink,circle,fill=white,inner sep=1.6pt] at (centre) {};
+    \node[below=2pt] at (centre) {$\mathbf c$};
+    \draw[diagram vector] (centre) -- (long);
+    \draw[diagram guide] (long) -- (point);
+    \node[diagram mark] at (point) {};
+    \node[above right] at (point) {$\mathbf p_i$};
+    \node at (0,-.53) {$50\,\mathrm{mm}\,z_i=(\mathbf p_i-\mathbf c)\cdot\mathbf n$};
+  \end{scope}
+  \begin{scope}[xshift=11.1cm]
+    \node[diagram title] at (0,1.70) {Relative sampling rank};
+    \draw[diagram axis] (-1.74,.28) -- (1.70,.28) node[right] {$\rho$};
+    \foreach \x/\idx/\rank in {-1.40/0/0,-.29/1/5,1.10/2/10}{
+      \draw[diagram guide] (\x,.34) -- (\x,1.15);
+      \node[diagram mark] at (\x,.61) {};
+      \node[diagram mark] at (\x,.84) {};
+      \node[above] at (\x,1.02) {$s=\idx$};
+      \node[below] at (\x,.22) {$\rank$};
+    }
+    \node at (0,-.53) {$Q_i$ for three occupied shells};
+  \end{scope}
+}}
+
+\newcommand{\fourierDiagram}{\notationfigure{fourier}
+  {Pairs and triplets of points on the unit circle determine the width and Gram determinant, and the dot product of two band amplitudes measures their alignment.}{
+  \begin{scope}
+    \node[diagram title] at (0,1.30) {Contribution of a cell pair};
+    \draw[muted] (0,.28) circle[radius=.70];
+    \coordinate (p) at (.45,.816); \coordinate (q) at (.45,-.256);
+    \draw[diagram vector] (0,.28) -- (p);
+    \draw[diagram vector] (0,.28) -- (q);
+    \draw[orange,line width=1pt] (p) -- (q);
+    \node[right] at (p) {$z_i$}; \node[right] at (q) {$z_j$};
+    \node at (0,-.68) {$|z_i-z_j|^2/2=1-\cos(\psi_i-\psi_j)$};
+  \end{scope}
+  \begin{scope}[xshift=4.75cm]
+    \node[diagram title] at (0,1.30) {Harmonic correlation};
+    \draw[diagram axis] (-1.18,.13) -- (1.21,.13);
+    \draw[diagram vector] (0,.13) -- (1.03,.75) node[right] {$Z$};
+    \draw[diagram guide] (1.03,.75) -- (1.03,.13);
+    \draw[orange,line width=.95pt] (0,.13) -- (1.03,.13);
+    \node[below] at (.56,.11) {$\Re Z$};
+    \node at (0,-.68) {$Z=F_1^2F_2^*$ or $F_1F_2F_3^*$};
+  \end{scope}
+  \begin{scope}[xshift=8.80cm]
+    \node[diagram title] at (0,1.30) {Gram determinant};
+    \draw[muted] (0,.28) circle[radius=.70];
+    \begin{scope}[yshift=.28cm]
+      \draw[accentblue,line width=.85pt] (73:.70) -- (188:.70) -- (320:.70) -- cycle;
+      \foreach \a/\pos/\v in {73/above right/i,188/left/j,320/right/k}{
+        \node[diagram mark] at (\a:.70) {}; \node[\pos] at (\a:.70) {$z_\v$};
+      }
+    \end{scope}
+    \node at (0,-.68) {$|z_i-z_j|^2|z_j-z_k|^2|z_k-z_i|^2$};
+  \end{scope}
+  \begin{scope}[xshift=12.85cm]
+    \node[diagram title] at (0,1.30) {Alignment across depths};
+    \coordinate (O) at (-.9,-.17);
+    \draw[diagram axis] (O) -- (1.15,-.17);
+    \draw[diagram vector] (O) -- (.57,.92) node[right] {$F_{1,A}$};
+    \draw[diagram vector,draw=orange] (O) -- (.76,.26) node[right] {$F_{1,B}$};
+    \draw[diagram guide] (.57,.92) -- (.76,.26);
+    \node at (0,-.68) {$\Re(F_{1,A}F_{1,B}^*)$};
+  \end{scope}
+}}
+
+\newcommand{\spectralDiagram}{\notationfigure{spectral}
+  {Eight projections of the same deposits distinguish the mean shower width from its variation with direction.}{
+  \begin{scope}
+    \node[diagram title] at (0,1.83) {Cumulative shell energy};
+    \draw[diagram axis] (-1.46,0) -- (1.65,0) node[right] {$\rho$};
+    \draw[diagram axis] (-1.46,0) -- (-1.46,1.48);
+    \draw[accentblue,line width=.85pt] (-1.38,0) |- (-1.02,.18) |- (-.54,.52)
+      |- (-.12,.94) |- (.36,1.15) |- (.79,1.278) |- (1.29,1.28) -- (1.43,1.28);
+    \draw[diagram guide] (-1.46,1.274) -- (.36,1.274);
+    \draw[diagram guide] (.36,1.278) -- (.36,0);
+    \node[left] at (-1.46,1.274) {$0.995$};
+    \node[below] at (.36,-.02) {$\rho_{99.5}$}; \node[below] at (-1.38,-.02) {$\rho_0$};
+  \end{scope}
+  \begin{scope}[xshift=5.45cm]
+    \node[diagram title] at (0,1.83) {Cell weight in a depth window};
+    \draw[diagram axis] (-1.78,0) -- (1.75,0) node[right] {$t_i$};
+    \draw[diagram axis] (-1.78,0) -- (-1.78,1.43);
+    \node[anchor=west] at (-1.73,1.43) {$a_i/E_i$};
+    \draw[accentblue,line width=.9pt] (-1.58,0) -- (-1.19,0) -- (-.63,1.15)
+      -- (.63,1.15) -- (1.19,0) -- (1.52,0);
+    \foreach \x/\v in {-.91/l,.91/h}{
+      \draw[diagram guide] (\x,0) -- (\x,.575);
+      \node[below] at (\x,0) {$\v$};}
+    \node[left] at (-1.78,1.15) {$1$};
+  \end{scope}
+  \begin{scope}[xshift=10.95cm]
+    \node[diagram title] at (0,1.83) {Eight projection directions};
+    \foreach \j in {0,...,7}
+      \draw[diagram axis] (0,0) -- ({22.5*\j}:1.23);
+    \draw[diagram vector] (0,0) -- (45:1.23);
+    \node[right] at (1.27,0) {$\theta$};
+    \node[above] at (90:1.23) {$\phi$};
+    \node at (0,-.30) {$\alpha_j=j\pi/8$};
+  \end{scope}
+  \begin{scope}[yshift=-2.92cm]
+    \node[diagram title] at (0,1.83) {Mean and range of eight widths};
+    \draw[diagram axis] (-1.52,0) -- (1.50,0) node[right] {$j$};
+    \foreach \j/\w in {0/.38,1/.63,2/1.02,3/1.13,4/.95,5/.64,6/.40,7/.29}
+      \node[diagram mark] at ({-1.25+.33*\j},\w) {};
+    \draw[diagram guide] (-1.36,.68) -- (1.18,.68);
+    \draw[{Stealth[length=1.15mm]}-{Stealth[length=1.15mm]},orange] (1.25,.29) -- (1.25,1.13);
+    \node at (0,-.36) {mean $\langle W_{1,j}\rangle_j$};
+  \end{scope}
+  \begin{scope}[shift={(5.45,-2.92)}]
+    \node[diagram title] at (0,1.83) {Quadrupole weights};
+    \draw[diagram axis] (-1.36,.65) -- (1.50,.65) node[right] {$\alpha$};
+    \draw[accentblue,line width=.8pt] plot[domain=0:180,samples=45] ({-1.30+\x/68},{.65+.53*cos(2*\x)});
+    \draw[orange,dashed,line width=.8pt] plot[domain=0:180,samples=45] ({-1.30+\x/68},{.65+.53*sin(2*\x)});
+    \node[accentblue] at (-.76,1.41) {$\cos(2\alpha)$};
+    \node[orange] at (.85,1.41) {$\sin(2\alpha)$};
+    \node at (-1.30,-.02) {$0$}; \node at (1.35,-.02) {$\pi$};
+  \end{scope}
+  \begin{scope}[shift={(10.95,-2.92)}]
+    \node[diagram title] at (0,1.83) {Magnitude of an angular harmonic};
+    \draw[diagram axis] (-.92,.05) -- (1.20,.05) node[right] {$\Re$};
+    \draw[diagram axis] (-.92,.05) -- (-.92,1.36) node[left] {$\operatorname{Im}$};
+    \draw[diagram guide] (.80,.05) -- (.80,1.04) -- (-.92,1.04);
+    \draw[diagram vector] (-.92,.05) -- (.80,1.04) node[above right] {$c_q$};
+    \node at (0,-.36) {$c_q=\langle W_{1,j} e^{iq\alpha_j}\rangle_j$, $q=2,4$};
+  \end{scope}
+}}
+
+\newcommand{\coreDiagram}{\notationfigure{core}
+  {Positions relative to the fitted core determine the moments, the correlations between depths and the energy in each angular bin.}{
+  \begin{scope}
+    \node[diagram title] at (0,1.67) {Fit the shower core};
+    \foreach \x/\y in {-.80/.59,-.56/.30,-.53/.79,-.30/.56,-.42/.96,-.18/.67,.46/.20,1.18/.55}
+      \node[diagram mark] at (\x,\y) {};
+    \draw[muted] (-.10,.50) circle[radius=.82];
+    \draw[accentblue,dashed] (-.42,.61) circle[radius=.40];
+    \draw[diagram vector] (-.10,.50) -- (-.42,.61);
+    \node at (0,-.56) {successive radial weights};
+  \end{scope}
+  \begin{scope}[xshift=5.45cm]
+    \node[diagram title] at (0,1.67) {Bound the radial coordinate};
+    \draw[diagram axis] (-1.23,0) -- (1.55,0) node[right] {$r$};
+    \draw[diagram axis] (-1.23,0) -- (-1.23,1.38);
+    \draw[diagram guide] (-1.23,1.16) -- (1.47,1.16);
+    \node[left] at (-1.23,1.16) {$1$};
+    \draw[accentblue,line width=.85pt] plot[domain=0:2.6,samples=32]
+      ({-1.23+\x},{1.16*\x/sqrt(.16+\x*\x)});
+    \node at (0,-.56) {$\sqrt{u^2+v^2}=r/\sqrt{0.16+r^2}$};
+  \end{scope}
+  \begin{scope}[xshift=10.9cm]
+    \node[diagram title] at (0,1.67) {Radial windows};
+    \draw[diagram axis] (-1.23,0) -- (1.55,0) node[right] {$r$};
+    \draw[diagram axis] (-1.23,0) -- (-1.23,1.38) node[left] {$g$};
+    \draw[muted,dotted] (-1.23,1.10) -- (1.45,1.10);
+    \draw[accentblue,line width=.85pt] plot[domain=0:2.65,samples=35]
+      ({-1.23+\x},{1.10/(1+(\x/1.5)^2/.64)^2});
+    \draw[orange,dashed,line width=.85pt] plot[domain=0:2.65,samples=35]
+      ({-1.23+\x},{1.10/(1+(\x/1.5)^2/.09)^2});
+    \node[accentblue] at (.38,.52) {core}; \node[orange] at (-.72,.23) {inner};
+    \node at (0,-.56) {uniform weight $g=1$};
+  \end{scope}
+  \begin{scope}[yshift=-2.95cm]
+    \node[diagram title] at (0,1.67) {Covariance at two depths};
+    \draw[diagram axis] (-1.42,.50) -- (1.53,.50) node[right] {$u$};
+    \draw[diagram axis] (0,-.30) -- (0,1.39) node[left] {$v$};
+    \begin{scope}[shift={(0,.50)}]
+      \draw[accentblue,rotate=26,line width=.8pt] (0,0) ellipse[x radius=1.18,y radius=.31];
+      \draw[orange,dashed,rotate=6,line width=.8pt] (0,0) ellipse[x radius=1.06,y radius=.47];
+    \end{scope}
+    \node[accentblue] at (1.04,1.10) {$A$}; \node[orange] at (1.03,.05) {$B$};
+    \node at (0,-.56) {$\mathrm{tr}(C_A C_B)$};
+  \end{scope}
+  \begin{scope}[shift={(5.45,-2.95)}]
+    \node[diagram title] at (0,1.67) {Phases across depth bins};
+    \foreach \x/\v in {-1.24/A,0/B,1.24/C}{
+      \draw[muted] (\x,.60) circle[radius=.46];
+      \node[below] at (\x,.09) {$\v$};
+    }
+    \draw[diagram vector] (-1.24,.60) -- ++(10:.40);
+    \draw[diagram vector] (0,.60) -- ++(40:.34);
+    \draw[diagram vector] (1.24,.60) -- ++(70:.38);
+    \node at (0,-.56) {$\Re[H_A(H_B^*)^2 H_C]$ at fixed $\mathbf k$};
+  \end{scope}
+  \begin{scope}[shift={(10.9,-2.95)}]
+    \node[diagram title] at (0,1.67) {Energy in an angular bin};
+    \begin{scope}[shift={(-.80,-.29)},x=.23cm,y=.23cm]
+      \fill[accentblue!22] (4,3) rectangle (5,4);
+      \draw[step=.23cm,muted,line width=.25pt] (0,0) grid (7,7);
+      \node[diagram mark] at (4.34,3.62) {}; \node[diagram mark] at (4.70,3.30) {};
+    \end{scope}
+    \node at (0,-.56) {$\sum_{i\ \mathrm{in\ bin}} E_i/E$};
+  \end{scope}
+}}
+
+\newcommand{\profileDiagram}{\notationfigure{profiles}
+  {A projected energy profile gives peak heights and separations within a band and permits bin-by-bin comparisons between depths.}{
+  \begin{scope}
+    \node[diagram title] at (0,1.70) {Deposit into two bins};
+    \draw[diagram axis] (-1.61,.04) -- (1.66,.04);
+    \foreach \x/\v in {-.94/l,.81/l+1}{
+      \draw[muted] (\x,-.06) -- (\x,.15); \node[below] at (\x,-.07) {$\v$};
+    }
+    \node[diagram mark] at (-.34,1.01) {}; \node[above] at (-.34,1.03) {$E_i$};
+    \draw[diagram vector] (-.35,.95) -- (-.91,.18);
+    \draw[diagram vector] (-.32,.95) -- (.77,.18);
+    \node[left] at (-.71,.57) {$1-f$}; \node[right] at (.36,.56) {$f$};
+  \end{scope}
+  \begin{scope}[xshift=5.45cm]
+    \node[diagram title] at (0,1.70) {One smoothing pass};
+    \foreach \x/\v/\w in {-1.18/{j-1}/{1/4},0/j/{1/2},1.18/{j+1}/{1/4}}{
+      \node at (\x,1.13) {$p_{\v}$};
+      \draw[diagram vector] (\x,.90) -- ({.18*\x},.12);
+      \node[fill=white,font=\footnotesize] at ({.70*\x},.56) {$\w$};
+    }
+    \node[below] at (0,.10) {$p^{\rm new}_j$};
+  \end{scope}
+  \begin{scope}[xshift=10.9cm]
+    \node[diagram title] at (0,1.70) {Separated local maxima};
+    \draw[diagram axis] (-1.54,0) -- (1.60,0) node[right] {$j$};
+    \draw[accentblue,line width=.8pt] plot coordinates
+      {(-1.42,.15) (-1.10,.54) (-.80,1.20) (-.49,.69) (-.18,.30) (.13,.45) (.45,.80) (.76,.62) (1.07,.26) (1.38,.12)};
+    \node[above] at (-.80,1.20) {$H_1$}; \node[above] at (.45,.80) {$H_2$};
+    \draw[diagram guide] (-.18,.30) -- (.91,.30);
+    \draw[{Stealth[length=1.15mm]}-{Stealth[length=1.15mm]},orange] (.89,.30) -- (.89,.80);
+    \node at (0,-.35) {peak separation $|j_2-j_1|$ in bins};
+  \end{scope}
+  \begin{scope}[yshift=-2.80cm]
+    \node[diagram title] at (0,1.70) {Local changes in shape};
+    \draw[diagram axis] (-1.52,0) -- (1.59,0) node[right] {$j$};
+    \draw[accentblue,line width=.8pt] (-.93,.29) -- (0,1.07) -- (.93,.55);
+    \draw[diagram guide] (-.93,.29) -- (.93,.55);
+    \draw[orange,line width=.9pt] (0,.42) -- (0,1.07);
+    \foreach \x/\y in {-.93/.29,0/1.07,.93/.55} \node[diagram mark] at (\x,\y) {};
+    \node at (0,-.38) {$p_j-\tfrac12(p_{j-1}+p_{j+1})$};
+  \end{scope}
+  \begin{scope}[shift={(5.45,-2.80)}]
+    \node[diagram title] at (0,1.70) {Cumulative difference};
+    \fill[accentblue!22] (-1.03,.24) rectangle (-.18,.54);
+    \fill[orange!22] (-.18,.66) rectangle (.67,.90);
+    \draw[diagram axis] (-1.39,0) -- (1.50,0) node[right] {$j$};
+    \draw[diagram axis] (-1.39,0) -- (-1.39,1.38);
+    \draw[accentblue,line width=.8pt] (-1.31,0) -- (-1.03,0) |- (-.18,.24) |- (.67,.90) |- (1.32,1.20);
+    \draw[orange,dashed,line width=.8pt] (-1.31,0) -- (-1.03,0) |- (-.18,.54) |- (.67,.66) |- (1.32,1.20);
+    \node at (0,-.38) {shaded area $\sum_j|\Delta_j|$};
+  \end{scope}
+  \begin{scope}[shift={(10.9,-2.80)}]
+    \node[diagram title] at (0,1.70) {Bin-by-bin comparison};
+    \draw[diagram axis] (-1.45,0) -- (1.59,0) node[right] {$j$};
+    \foreach \x/\p/\q in {-1.1/.18/.42,-.58/.53/.91,-.06/1.12/.73,.46/.69/.42,.98/.25/.17}{
+      \fill[accentblue] (\x,0) rectangle ++(.15,\p);
+      \fill[orange] ({\x+.17},0) rectangle ++(.15,\q);
+    }
+    \node[accentblue] at (.65,1.19) {$p_j$}; \node[orange] at (1.21,1.19) {$q_j$};
+    \node at (0,-.38) {overlap $\sum_j\sqrt{p_jq_j}$};
+  \end{scope}
+}}
+
+\newcommand{\centersDiagram}{\notationfigure{axes}
+  {The response of each center decreases with distance and sets the fraction of each cell's energy assigned to that center.}{
+  \begin{scope}
+    \node[diagram title] at (0,1.78) {Select and refine two centers};
+    \foreach \x/\y in {-1.0/.80,-.74/.57,-.82/.90,-.52/.91,-.71/1.18,.50/.33,.63/.61,.88/.48,.34/.64}
+      \node[diagram mark] at (\x,\y) {};
+    \draw[diagram guide] (-1.12,.54) circle[radius=.13];
+    \draw[diagram guide] (.94,.76) circle[radius=.13];
+    \draw[diagram vector,draw=ink] (-1.02,.58) -- (-.75,.81);
+    \draw[diagram vector,draw=ink] (.87,.71) -- (.66,.53);
+    \foreach \x/\y/\v in {-.73/.84/1,.62/.52/2}{
+      \node[draw=ink,fill=white,circle,inner sep=1.8pt] at (\x,\y) {};
+      \node[below] at (\x,{\y-.27}) {$\mathbf c_\v$};
+    }
+    \node at (0,-.38) {second seed uses $1-K_{1i}$};
+  \end{scope}
+  \begin{scope}[xshift=5.40cm]
+    \node[diagram title] at (0,1.78) {Response and energy sharing};
+    \draw[diagram axis] (-1.70,0) -- (1.75,0) node[right] {$x$};
+    \draw[accentblue,line width=.8pt] plot[domain=-1.6:1.6,samples=50] (\x,{1.17/(1+((\x+.62)/.85)^2)^2});
+    \draw[orange,dashed,line width=.8pt] plot[domain=-1.6:1.6,samples=50] (\x,{1.17/(1+((\x-.62)/.85)^2)^2});
+    \node[above,accentblue] at (-.62,1.17) {$K_1$}; \node[above,orange] at (.62,1.17) {$K_2$};
+    \draw[diagram guide] (.16,0) -- (.16,1.02);
+    \node[below] at (.16,0) {cell $i$};
+    \node at (0,-.54) {$h_i=K_{2i}/\max(K_{1i}+K_{2i},10^{-12})$};
+  \end{scope}
+  \begin{scope}[xshift=10.85cm]
+    \node[diagram title] at (0,1.78) {Opening and overlap};
+    \draw[accentblue] (-.59,.69) circle[radius=.83];
+    \draw[orange,dashed] (.59,.69) circle[radius=.83];
+    \draw[diagram guide] (-.59,.69) -- (.59,.69);
+    \node[draw=ink,circle,fill=white,inner sep=1.7pt] at (-.59,.69) {};
+    \node[draw=ink,circle,fill=white,inner sep=1.7pt] at (.59,.69) {};
+    \node[diagram mark] at (0,.92) {};
+    \node[above] at (0,.97) {$i$};
+    \node at (0,.30) {$|\mathbf c_2-\mathbf c_1|$};
+    \node at (0,-.43) {shared response $K_{1i}K_{2i}$};
+  \end{scope}
+}}
+
+\newcommand{\axisMomentsDiagram}{\notationfigure{transport}
+  {Cell displacements from the fitted axis measure the width and orientation of the shower at each depth.}{
+  \begin{scope}
+    \node[diagram title] at (0,1.83) {Axis fit and cell residual};
+    \draw[diagram axis] (-1.69,-.07) -- (1.65,-.07) node[right] {$z$};
+    \draw[diagram axis] (-1.69,-.07) -- (-1.69,1.38) node[left] {$x$};
+    \draw[accentblue,line width=.8pt] (-1.48,.15) -- (1.37,.91);
+    \foreach \x/\y in {-1.15/.14,-.91/.41,-.44/.29,-.16/.70,.14/.48,.55/1.29,.81/.65,1.16/.95}
+      \node[diagram mark] at (\x,\y) {};
+    \draw[diagram vector,draw=orange] (.55,.691) -- (.55,1.29);
+    \node[right] at (.57,1.10) {$r_{i,x}$};
+    \node at (0,-.43) {$\mathbf x_{\rm axis}(z)=\mathbf c+\mathbf b z$};
+  \end{scope}
+  \begin{scope}[xshift=5.40cm]
+    \node[diagram title] at (0,1.83) {Aperture and projection};
+    \begin{scope}[shift={(-.34,.68)}]
+      \fill[accentblue!8] (0,0) circle[radius=.77];
+      \draw[muted,dashed] (0,0) circle[radius=.77];
+      \draw[diagram axis] (-1.10,-.33) -- (1.32,.40) node[right] {$\hat{\mathbf d}$};
+      \draw[diagram vector] (0,0) -- (.50,.61) node[diagram mark] {};
+      \draw[diagram guide] (.50,.61) -- (.63,.19);
+      \draw[orange,line width=.9pt] (0,0) -- (.63,.19);
+      \node[left] at (-.76,.38) {$R$};
+    \end{scope}
+    \node at (0,-.43) {$s_i=\hat{\mathbf d}\cdot\mathbf r_i$};
+  \end{scope}
+  \begin{scope}[xshift=10.85cm]
+    \node[diagram title] at (0,1.83) {Orientation in two bands};
+    \begin{scope}[shift={(-.85,.76)},rotate=35]
+      \draw[accentblue,line width=.8pt] (0,0) ellipse[x radius=.78,y radius=.32];
+      \draw[accentblue] (-.78,0) -- (.78,0);
+    \end{scope}
+    \begin{scope}[shift={(.85,.62)},rotate=-15]
+      \draw[orange,dashed,line width=.8pt] (0,0) ellipse[x radius=.72,y radius=.37];
+      \draw[orange] (-.72,0) -- (.72,0);
+    \end{scope}
+    \node[accentblue] at (-.85,-.01) {band $A$}; \node[orange] at (.85,-.01) {band $B$};
+    \node at (0,-.43) {alignment $\mathbf A_A\cdot\mathbf A_B$};
+  \end{scope}
+  \begin{scope}[yshift=-2.95cm]
+    \node[diagram title] at (0,1.83) {Radial aperture weight};
+    \draw[diagram axis] (-1.24,0) -- (1.55,0) node[right] {$|\mathbf r_i|$};
+    \draw[diagram axis] (-1.24,0) -- (-1.24,1.45);
+    \draw[accentblue,line width=.8pt] plot[domain=0:2.6,samples=45]
+      ({-1.24+\x},{1.23/(1+(\x/1.1)^2)^3});
+    \draw[diagram guide] (-.14,0) -- (-.14,.154) -- (-1.24,.154);
+    \node[below] at (-.14,0) {$R$};
+    \node[left] at (-1.24,.154) {$1/8$}; \node[left] at (-1.24,1.23) {$1$};
+  \end{scope}
+  \begin{scope}[shift={(5.40,-2.95)}]
+    \node[diagram title] at (0,1.83) {Central moments of the projection};
+    \draw[diagram axis] (-1.60,0) -- (1.60,0) node[right] {$s$};
+    \foreach \x/\w in {-1.10/.32,-.65/.80,-.20/1.14,.25/.54,.70/.32,1.15/.21}
+      \fill[accentblue!75] (\x,0) rectangle ++(.18,\w);
+    \draw[diagram guide] (-.064,0) -- (-.064,1.37) node[above] {$\bar s$};
+    \node at (0,-.43) {$\mu_n=\langle(s-\bar s)^n\rangle$, $n=2,3,4$};
+  \end{scope}
+  \begin{scope}[shift={(10.85,-2.95)}]
+    \node[diagram title] at (0,1.83) {Centroid and width at two depths};
+    \draw[accentblue] (-.52,.68) ellipse[x radius=.90,y radius=.50];
+    \draw[orange,dashed] (.53,.80) ellipse[x radius=.61,y radius=.32];
+    \node[diagram mark] at (-.52,.68) {};
+    \node[diagram second] at (.53,.80) {};
+    \draw[diagram vector,draw=ink] (-.49,.68) -- (.49,.80);
+    \node[accentblue,below] at (-.52,.51) {$A$}; \node[orange,above] at (.55,.91) {$B$};
+    \node at (0,-.43) {squared shift $|\langle\mathbf r\rangle_A-\langle\mathbf r\rangle_B|^2$};
+  \end{scope}
+}}

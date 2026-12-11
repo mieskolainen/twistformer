@@ -1,0 +1,38 @@
+% Elementary operations and their use in TWISTGRAPH
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\clearpage
+\subsection{Sources by operation family}\label{sec:operation-sources}
+Each row distinguishes a published jet observable or mathematical operation from the choices made for this study. Different subjet counts, angular bins and grooming parameters share the indicated source.
+
+\begingroup\fontsize{10}{13}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.20\linewidth}>{\raggedright\arraybackslash}p{.31\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Operation family} & \textbf{Elementary operation} & \textbf{TWISTGRAPH definition}\\\midrule
+Clustering and decay assignments & Durham~\cite{durham}, longitudinally invariant \(k_t\)~\cite{exclusive,kt}, angular ordering~\cite{cambridge,aachen} and hadronic top mass and helicity constraints~\cite{tag}. &
+Resolve a fixed number of subjets. Scan the W pair and third subjet with the stated mass score. Rest-frame entries use Durham clustering after the boost.\\\addlinespace[4pt]
+Binary decay histories & Shower deconstruction sums over signal and background histories~\cite{history,showers}. &
+Sum over unordered splits of five or seven subjets with explicit QCD and resonance weights. Repeat the sum with each subjet removed in turn. The score penalizes removal of a subjet with large transverse momentum.\\\addlinespace[4pt]
+Energy correlations & Energy--energy correlation~\cite{eec}, Tkachov's multipoint sums~\cite{cflow}, jet correlators and double ratios~\cite{ecf}, and minimum-angle correlators~\cite{gecf}. &
+Bin constituent pairs with momentum or count weights. Multipoint sums use up to twelve exclusive subjets. The squared-minimum term squares a single pair distance.\\\addlinespace[4pt]
+Rest-frame multipoles & Fox--Wolfram moments~\cite{fox} and their use in the reconstructed top rest frame~\cite{toprest}. &
+Replace momentum magnitudes by exclusive-subjet energies in the jet rest frame and normalize by the squared jet mass with the floor in the notation.\\\addlinespace[4pt]
+Subjettiness and prong shapes & Subjettiness~\cite{kim,tau}, integrated jet shape~\cite{jetshape}, radial moment~\cite{radial}, momentum dispersion~\cite{cmsdisp,dispersion}, angularities~\cite{eventangularity} and their generalization~\cite{angularity}. &
+Use exclusive axes. Subjettiness uses the vector jet \(p_T\). Prong moments use the momentum normalization specified in each definition.\\\addlinespace[4pt]
+Declustering and grooming & Lund emission plane~\cite{dipole}, reconstructed Lund jet plane~\cite{lund}, modified mass drop~\cite{mmdt}, Soft Drop~\cite{softdrop} and Recursive Soft Drop~\cite{rsd}. &
+Rank splittings by \(k_t\), count vertices or adjacent splits by branching order, or fit nested top and W candidates on the recursively groomed tree.\\\addlinespace[4pt]
+Color flow & Jet pull~\cite{pull}, dipolarity~\cite{dipolarity}, color ring~\cite{ring} and dipole radiation~\cite{antenna}. &
+Project pull toward selected axes. In each gap or ring, sum the selected soft radiation. The antenna weights use a regulated angular kernel.\\\addlinespace[4pt]
+Four-prong planes & Bengtsson--Zerwas four-jet angle~\cite{planes}. &
+Select a split with two splitting daughters. Pair the four grandchildren by ancestry and measure the angle between the planes in their common rest frame.\\\addlinespace[4pt]
+Radius graph & Radius-dependent two-point correlation~\cite{jetscale} and energy-flow graph products~\cite{cflow,efp}. &
+The star moments replace each angular factor by a radius cut and include the central constituent in its neighbourhood.\\\addlinespace[4pt]
+Incidence graph & Parallel transport on graphs~\cite{vector}. Cellular sheaf Laplacians provide a related construction~\cite{sheaf}. &
+Transport tangent vectors from subjet axes to each constituent, mix them there, then return them to the axes. Compare initial and returned vectors.\\\addlinespace[4pt]
+Other graph and lab operations & See the \hyperref[sec:jet-defs]{observable definitions}. &
+Count constituent pairs in bins of their Lorentz product, or count constituents with two neighbours in specified angular bins. The lab projections combine constituent velocities, subjet momenta and the beam direction.\\
+\bottomrule
+\end{tabularx}
+\capbelow{table}{The table relates elementary operations to observables built from jet constituents, subjets and clustering histories.}
+\endgroup

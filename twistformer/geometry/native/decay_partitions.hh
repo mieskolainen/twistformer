@@ -46,7 +46,7 @@ inline void decay_partition(const JetList &axes, const double *fit, float *&outp
         // Keep the lowest bit on the left to count each binary split once
         for (int right = rest; right; right = (right-1) & rest) {
             const auto &a = subsets[set^right], &b = subsets[right];
-            const double z = std::min(a.pt,b.pt) / std::max(1.e-12, a.pt+b.pt);
+            const double z = std::min(a.pt,b.pt) / std::max(kEps, a.pt+b.pt);
             const double soft = std::max(.01, z*(1.-z));
             const double virtuality = std::max(0., s.mass*s.mass-a.mass*a.mass-b.mass*b.mass);
             const double collinear = 100. / ((virtuality+25.) * soft);
@@ -80,8 +80,8 @@ inline void decay_partition(const JetList &axes, const double *fit, float *&outp
     double trim_sum = 0., trim_max = 0., trim_mass = 0., trim_pt = 0.;
     for (std::size_t i = 0; i < axes.size(); ++i) {
         const auto &part = subsets[full^(1 << i)];
-        const double fraction = axes[i].pt() / std::max(1.e-9, s.pt);
-        const double ratio = part.top/std::max(1.e-90, part.qcd) / (1.+16.*fraction*fraction);
+        const double fraction = axes[i].pt() / std::max(kEps, s.pt);
+        const double ratio = safe_ratio(part.top, part.qcd) / (1.+16.*fraction*fraction);
         trim_sum += ratio;
         if (ratio > trim_max) {
             trim_max = ratio;
@@ -90,8 +90,8 @@ inline void decay_partition(const JetList &axes, const double *fit, float *&outp
         }
     }
     for (double value : {s.w/s.qcd, s.top/s.qcd, s.w_direct/s.qcd, s.top_direct/s.qcd, trim_sum, trim_max})
-        *output++ = std::log(std::max(1.e-30, value));
-    for (double value : {s.top_direct/std::max(1.e-90,s.top), s.best_w, s.w_mean, s.b_mean,
+        *output++ = std::log(std::max(kEps, value));
+    for (double value : {safe_ratio(s.top_direct, s.top), s.best_w, s.w_mean, s.b_mean,
                          s.w_width, s.effective, trim_mass, trim_pt}) *output++ = value;
 }
 

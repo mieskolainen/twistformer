@@ -8,6 +8,7 @@ import torch
 from torch.nn.utils.rnn import pad_sequence
 
 from twistformer.geometry.graph_polynomials import point_tensor, unit_phase
+from twistformer.geometry.numerics import EPS
 from .graph_inputs import ANGLE_UNIT_RAD, RADIAL_DEPTH_UNIT_MM, packed_hits
 
 
@@ -85,7 +86,7 @@ def spectral_depth_rows(showers, device="cpu"):
                            pad_sequence(phases, batch_first=True))
     moments = torch.view_as_complex(summed.reshape(count, windows, *orders.shape[1:], 2))
     charge = energy.new_zeros((count, windows)).index_add_(0, event, weight)
-    first, second, third = (moments / charge.clamp_min(1e-20)[..., None, None, None]).unbind(-1)
+    first, second, third = (moments / charge.clamp_min(EPS)[..., None, None, None]).unbind(-1)
 
     width = (1-first.abs().square()).clamp_min(0)
     width2 = 1-second.abs().square()

@@ -125,7 +125,8 @@ def test_globals_training_reload_and_fresh_prediction(tmp_path, normalize):
     subprocess.run(
         [
             sys.executable,
-            "scripts/predict.py",
+            "-m",
+            "twistformer.cli.predict",
             "--checkpoint",
             str(best),
             "--input",

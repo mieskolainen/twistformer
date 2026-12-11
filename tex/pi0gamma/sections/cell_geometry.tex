@@ -1,0 +1,144 @@
+% Barrel cell segmentation, angular projection and first Fourier harmonic
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\clearpage
+\subsection{Cell geometry and Fourier phases}\label{sec:cell-geometry}
+The observable at \hyperlink{rank17}{rank~17} measures the difference in width along the two diagonals
+of the $(\theta,\phi)$ plane. Figure~\ref{fig:cell-geometry} follows two equal energy deposits
+from their strip cells to their contributions to the first Fourier amplitude.
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\small,text=ink,
+  axis/.style={-{Stealth[length=1.5mm]},draw=muted,line width=.45pt},
+  cell grid/.style={draw=muted,line width=.35pt},
+  cell i/.style={draw=accentblue,text=accentblue},
+  cell j/.style={draw=orange,text=orange},
+  guide/.style={draw=muted,densely dashed,line width=.45pt},
+  heading/.style={font=\sffamily\normalsize},
+  note/.style={font=\small,align=center},
+  vector/.style={-{Stealth[length=1.7mm]},line width=.85pt}
+]
+% Equal angular patches in two adjacent physical layers
+\begin{scope}
+  \node[heading] at (2.70,2.04) {Barrel readout cells};
+  \foreach \leftedge/\columns/\layername in {0.32/2/{Layer 0},2.97/8/{Layer 1 (strips)}} {
+    \begin{scope}[shift={(\leftedge,-.67)},x=.26cm,y=.867cm]
+      \ifnum\columns=8
+        \fill[accentblue!24] (4,1) rectangle (5,2);
+        \fill[orange!24] (3,0) rectangle (4,1);
+      \fi
+      \draw[cell grid] (0,0) rectangle (8,2);
+      \draw[cell grid] (0,1) -- (8,1);
+      \foreach \k in {1,...,\columns} {
+        \draw[cell grid] ({8*\k/\columns},0) -- ({8*\k/\columns},2);
+      }
+      \ifnum\columns=8
+        \node[text=accentblue,inner sep=0pt] at (4.5,1.5) {$i$};
+        \node[text=orange,inner sep=0pt] at (3.5,.5) {$j$};
+      \fi
+      \node[font=\sffamily\small] at (4,2.34) {\layername};
+    \end{scope}
+  }
+  \draw[axis] (.12,-.67) -- (.12,1.11) node[above,inner sep=1pt] {$\phi$};
+  \draw[axis] (.32,-.87) -- (2.40,-.87) node[right,inner sep=2pt] {$\theta$};
+  \node[note] at (2.70,-1.65) {Both patches cover the same angles.};
+\end{scope}
+% Angular offsets from the energy-weighted shower direction in radians
+\begin{scope}[shift={(8.32,.10)}]
+  \node[heading] at (0,1.94) {Angular projection};
+  \coordinate (mean) at (0,0);
+  \coordinate (hit i) at (.356,1.186);
+  \coordinate (hit j) at (-.356,-1.186);
+  \coordinate (foot) at (.771,.771);
+  \draw[axis] (-1.66,0) -- (1.86,0) node[right,inner sep=2pt] {$\Delta\theta$};
+  \draw[axis] (0,-1.35) -- (0,1.48) node[left,inner sep=2pt] {$\Delta\phi$};
+  \draw[guide] (-1.13,-1.13) -- (mean);
+  \draw[axis] (mean) -- (1.37,1.37) node[right,inner sep=2pt] {$\hat{\mathbf d}_{+}$};
+  \draw[axis,densely dashed] (mean) -- (1.19,-1.19) node[right,inner sep=2pt] {$\hat{\mathbf d}_{-}$};
+  \draw[cell i,vector] (mean) -- (hit i);
+  \draw[cell j,vector] (mean) -- (hit j);
+  \draw[guide] (hit i) -- (foot);
+  \draw[draw=muted,line width=.4pt]
+    (.700,.700) -- (.629,.771) -- (.700,.842);
+  \draw[cell i,vector] (mean) -- (foot);
+  \fill[ink] (mean) circle (1.15pt);
+  \fill[accentblue] (hit i) circle (1.6pt) node[above right,inner sep=1pt] {$i$};
+  \fill[orange] (hit j) circle (1.6pt) node[below left,inner sep=1pt] {$j$};
+  \node[below right,inner sep=1pt] at (.66,.60) {$\delta_i$};
+  \node[note] at (0,-1.75) {$\boldsymbol\delta_i=(\Delta\theta_i,\Delta\phi_i)$,\quad
+    $\delta_i=\hat{\mathbf d}_{+}\cdot\boldsymbol\delta_i$};
+\end{scope}
+% Unit phasors and their energy-weighted mean for the two selected cells
+\begin{scope}[shift={(14.30,.10)}]
+  \node[heading] at (0,1.94) {First harmonic};
+  % Illustrate conjugate phases at an arbitrary opening angle
+  \def\phasedeg{42}
+  \def\unitradius{1.12}
+  \coordinate (phase i) at (\phasedeg:\unitradius);
+  \coordinate (phase j) at (-\phasedeg:\unitradius);
+  \coordinate (moment) at ({\unitradius*cos(\phasedeg)},0);
+  \draw[draw=muted,line width=.5pt] (0,0) circle[radius=\unitradius];
+  \draw[axis] (-1.35,0) -- (1.48,0) node[right,inner sep=2pt] {$\Re$};
+  \draw[axis] (0,-1.27) -- (0,1.42) node[above,inner sep=1pt] {$\operatorname{Im}$};
+  \draw[guide] (phase j) -- (phase i);
+  \draw[cell i,vector] (0,0) -- (phase i);
+  \draw[cell j,vector] (0,0) -- (phase j);
+  \draw[accentblue,-{Stealth[length=1mm]},line width=.45pt]
+    (.44,0) arc[start angle=0,end angle=\phasedeg,radius=.44];
+  \node[text=accentblue,inner sep=0pt] at (.64,.16) {$\psi_i$};
+  \draw[ink,vector] (0,0) -- (moment);
+  \fill[ink] (moment) circle (1.5pt);
+  \draw[ink,line width=.4pt] (moment) -- (1.16,-.28) -- (1.32,-.28)
+    node[right,inner sep=1pt] {$F_1$};
+  \fill[accentblue] (phase i) circle (1.5pt)
+    node[above right,inner sep=1pt] {$e^{i\psi_i}$};
+  \fill[orange] (phase j) circle (1.5pt)
+    node[below right,inner sep=1pt] {$e^{i\psi_j}$};
+  \node[note] at (0,-1.75) {$\psi_i=\delta_i/\lambda$,\quad $F_1=\sum_{k\in B}p_k e^{i\psi_k}$};
+\end{scope}
+\end{tikzpicture}\par
+\reportcaption{figure}{The two cells lie on opposite sides of the shower center, so their phase vectors have opposite angles on the unit circle.\label{fig:cell-geometry}}
+\end{minipage}\par
+\subhead{Angular offset and phase}
+The ALLEGRO barrel has eleven layers, numbered 0--10 from the inner face.
+The polar pitch is 2.454~mrad in strip layer~1 and 9.817~mrad in the other ten layers.
+The azimuthal pitch is 8.181~mrad in every layer.
+\par
+Measure each cell position relative to the energy-weighted shower direction.
+For cell $k$, the offsets are $\Delta\theta_k=\theta_k-\bar\theta$ and
+$\Delta\phi_k=\mathrm{wrap}(\phi_k-\bar\phi)$, with the azimuthal difference in $[-\pi,\pi]$.
+The signed projections onto the two diagonals and their spatial phases are
+\[
+  \delta_{k,\pm}=\frac{\Delta\theta_k\pm\Delta\phi_k}{\sqrt{2}},
+  \qquad
+  \psi_{k,\pm}=\frac{\delta_{k,\pm}}{\lambda},
+  \qquad
+  \lambda=\sqrt{(m/E)^2+0.001^2}\;\mathrm{rad}.
+\]
+Rank~17 uses the fixed mass scale $m=0.24$~GeV. The measured energy $E$ determines the angular scale $\lambda$ in each shower.
+In the example, the cell centers are one strip pitch apart in each coordinate. Write these pitches as
+$h_\theta,h_\phi$ in radians. Equal deposits place the energy-weighted center halfway between the cells, giving
+\[
+  \psi_{i,\pm}=\frac{h_\theta\pm h_\phi}{2\sqrt{2}\,\lambda},
+  \qquad \psi_{j,\pm}=-\psi_{i,\pm}.
+\]
+
+\subhead{From phase to shower width}
+Rank~17 includes all radial depth bins ($0\leq D_k<11$). Along diagonal $d$, add the unit vectors
+at the cell phases, each with its energy fraction $p_k=E_k/E$. The length of that sum is $|F_1(d)|$.
+It equals one when all phases coincide, giving zero width.
+\[
+  F_1(d)=\sum_k p_k e^{i\psi_{k,d}},
+  \qquad W_{1,d}=\big[1-|F_1(d)|^2\big]_+ .
+\]
+For the two cells in the figure, $p_i=p_j=1/2$ and $\psi_{j,d}=-\psi_{i,d}$. Their imaginary parts
+cancel, so $F_1(d)=\cos\psi_{i,d}$. Each diagonal therefore gives a width $\sin^2\psi_{i,d}$.
+The single number passed to the classifier is
+\[
+  \text{Observable}=\big|W_{1,+}-W_{1,-}\big|
+  =\big|\sin^2\psi_{i,+}-\sin^2\psi_{i,-}\big|.
+\]

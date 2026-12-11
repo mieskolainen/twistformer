@@ -7,6 +7,7 @@ from itertools import combinations
 import torch
 from torch.nn.functional import pad
 
+from twistformer.geometry.numerics import EPS
 from .graph_inputs import ANGULAR_GRID_STEP, N_LAYERS, SHOWER_DEPTH_REGIONS, depth_indices, packed_hits
 
 
@@ -62,7 +63,7 @@ def peak_contrasts(profile, peaks, pitch):
     bridge = (bins >= torch.minimum(first, second)) & (bins <= torch.maximum(first, second))
     prominence = (low - profile.masked_fill(~bridge, 1.).amin(-1)).clamp_min(0.)
     distance = (first-second)[..., 0].abs().to(profile.dtype) * pitch
-    return torch.stack((high, low, prominence, low / high.clamp_min(1e-20), prominence * distance,
+    return torch.stack((high, low, prominence, low / high.clamp_min(EPS), prominence * distance,
                         distance.masked_fill(low <= 0, 0.), *((profile * (offset <= r)).sum(-1) for r in (1, 3, 6))))
 
 
@@ -97,7 +98,7 @@ def profile_graph_rows(showers, device="cpu", *, shower_frame=False, angular_gri
         charge = charge + energy.new_zeros(size).index_add_(0, BINS*group + (left+1).clamp_max(BINS-1), energy*share)
         charge = charge.reshape(count, n_layers, BINS)
         groups = torch.stack([charge[:, lo:hi].sum(1) for lo, hi in regions], dim=1)
-        groups = groups / groups.sum(-1, keepdim=True).clamp_min(1e-30)
+        groups = groups / groups.sum(-1, keepdim=True).clamp_min(EPS)
         cdf = groups[:, :n_layers].cumsum(-1)
         diff = cdf[:, first] - cdf[:, second]
         valid = (cdf[:, first, -1] > .5) & (cdf[:, second, -1] > .5)

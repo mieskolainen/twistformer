@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Top tagging with sheaf and Gram observables
+# Train and evaluate the toptag TwistGraph model
 #
 # mikael.mieskolainen@cern.ch (2026)
 
@@ -14,6 +14,6 @@ fi
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 output="runs/$run_name"
 python -m twistformer.cli.train \
-    --config configs/toptag/twistgraph_sheaf_gram.yml --output "$output" --device cuda
+    --config configs/toptag/twistgraph.yml --output "$output" --device cuda
 python -m twistformer.cli.evaluate \
     --checkpoint "$output/checkpoints/best.pt" --split test --device cuda

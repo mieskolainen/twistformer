@@ -478,7 +478,8 @@ def test_tau3_regression_train_reload_evaluate_predict(tmp_path, family):
     subprocess.run(
         [
             sys.executable,
-            "scripts/predict.py",
+            "-m",
+            "twistformer.cli.predict",
             "--checkpoint",
             str(checkpoint),
             "--input",

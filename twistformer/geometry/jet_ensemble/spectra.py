@@ -7,6 +7,7 @@ from math import cos, exp, lgamma, log, pi, sin, sqrt
 import torch
 import torch.nn.functional as F
 
+from ..numerics import EPS
 from .kinematics import Sequence, boost, cosine, displacement, dr, mass, mass2, packed, pt, pt2, signed_mass, unit
 
 
@@ -46,7 +47,7 @@ def multipole(event):
     phi = displacement(root, p)[:, 1]
     u, v = eta - z @ eta, phi - z @ phi
     alpha = 0.5 * torch.atan2(2 * (weights * u * v).sum(), (weights * (u * u - v * v)).sum())
-    scale = (mass(root) / pt(root).clamp_min(1.0e-10)).clamp_min(0.08)
+    scale = (mass(root) / pt(root).clamp_min(EPS)).clamp_min(0.08)
     x, y = (alpha.cos() * u + alpha.sin() * v) / scale, (-alpha.sin() * u + alpha.cos() * v) / scale
     x = torch.where((weights * x.pow(3)).sum() >= 0, x, -x)
     y = torch.where((weights * y.pow(3)).sum() >= 0, y, -y)
@@ -72,7 +73,7 @@ def _quantiles(points, weight, dirs):
     cw = w[:, ids].cumsum(2)
     levels = points.new_tensor([0.02, 0.07, 0.15, 0.25, 0.37, 0.5, 0.63, 0.75, 0.85, 0.93, 0.98])
     where = torch.searchsorted(
-        cw.contiguous(), (w.sum(1)[:, None, None] * levels - 1.0e-12).expand(-1, len(dirs), -1).contiguous()
+        cw.contiguous(), (w.sum(1)[:, None, None] * levels - EPS).expand(-1, len(dirs), -1).contiguous()
     ).clamp_max(len(points) - 1)
     return x.expand(3, -1, -1).gather(2, where).transpose(0, 1).flatten()
 
@@ -82,14 +83,14 @@ def radon(event):
     p, root = event.p, event.kt.axes(1)[0]
     axes = event.kt.axes(3)
     dy = displacement(axes[0], axes[1]) if len(axes) > 1 else displacement(root, axes[0])
-    cs, sn = dy / dy.norm().clamp_min(1.0e-12)
+    cs, sn = dy / dy.norm().clamp_min(EPS)
     sign = 1.0
     if len(axes) > 2:
         u, v = displacement(axes[0], axes[2])
         sign = 1.0 if -sn * u + cs * v >= 0 else -1.0
     u, v = displacement(root, p).T
     points = torch.stack((cs * u + sn * v, sign * (-sn * u + cs * v)), 1) / (
-        mass(root) / pt(root).clamp_min(1.0e-12)
+        mass(root) / pt(root).clamp_min(EPS)
     ).clamp_min(0.075)
     lab = _quantiles(points, pt(p), p.new_tensor([(cos(j * pi / 8), sin(j * pi / 8)) for j in range(8)]))
     if mass2(root) < 1.0e-8:
@@ -120,7 +121,7 @@ def radon(event):
             ]
         )
     )
-    return torch.cat((lab, _quantiles(points, event.rest[:, 0].clamp_min(1.0e-12), dirs)))
+    return torch.cat((lab, _quantiles(points, event.rest[:, 0].clamp_min(EPS), dirs)))
 
 
 def _resolution(p, maximum, seq=None):
@@ -134,7 +135,7 @@ def _resolution(p, maximum, seq=None):
         d = dr(p[:, None], seq.axes(n)).amin(1)
         out[n - 1, :3] = torch.stack((w @ d.sqrt(), w @ d, w @ d.square()))
         out[n - 1, 6] = d.mean()
-    out[1:, 3:6] = torch.where(out[:-1, :3] >= 1.0e-12, out[1:, :3] / out[:-1, :3].clamp_min(1.0e-12), 0.0)
+    out[1:, 3:6] = torch.where(out[:-1, :3] >= EPS, out[1:, :3] / out[:-1, :3].clamp_min(EPS), 0.0)
     return out.flatten()
 
 
@@ -229,13 +230,13 @@ def diffusion(event):
             for weight in (energy, energy.sqrt()):
                 w = weight / weight.sum().clamp_min(0.001)
                 affinity = w[:, None] * kernel * w
-                degree = affinity.sum(1).clamp_min(1.0e-18)
+                degree = affinity.sum(1).clamp_min(EPS)
                 inv = degree.rsqrt()
                 vals, vec = torch.linalg.eigh(inv[:, None] * affinity * inv)
                 ev = vals.flip(0).clamp(0.0, 1.0)
                 padded = F.pad(ev, (0, max(0, 8 - len(ev))))
                 trace = ev.sum()
-                rel = ev[ev > 1.0e-12] / trace
+                rel = ev[ev > EPS] / trace
                 out += [
                     padded[1:8],
                     padded[1:5] - padded[2:6],
@@ -258,7 +259,7 @@ def diffusion(event):
                     labels = F.one_hot(ids, 3).T.double()
                     weighted = labels * w
                     ws = weighted.sum(1, keepdim=True)
-                    center = torch.where(ws > 0, (weighted @ coords) / ws.clamp_min(1.0e-15), center)
+                    center = torch.where(ws > 0, (weighted @ coords) / ws.clamp_min(EPS), center)
                 groups = labels @ lab
                 rank = pt2(groups).argsort(descending=True, stable=True)
                 a, b, c = groups[rank]

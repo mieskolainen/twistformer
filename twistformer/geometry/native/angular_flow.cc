@@ -111,9 +111,9 @@ void angular_flow(const JetList &input, const ClusterTree &seq, float *&out) {
                     }
                 }
             }
-        for (double x : {e2, e3, e4, e5, min3, min4, min5, path4, e3 / std::max(1.e-15, e2 * e2 * e2),
-                         e4 * e2 / std::max(1.e-15, e3 * e3), e5 * e3 / std::max(1.e-15, e4 * e4),
-                         min4 / std::max(1.e-14, min3), min5 / std::max(1.e-14, min4)})
+        for (double x : {e2, e3, e4, e5, min3, min4, min5, path4, e3 / std::max(kEps, e2 * e2 * e2),
+                         safe_ratio(e4 * e2, e3 * e3), safe_ratio(e5 * e3, e4 * e4),
+                         min4 / std::max(kEps, min3), min5 / std::max(kEps, min4)})
             *out++ = x;
     }
     // Rest-frame Fox Wolfram moments from exclusive kT subjets
@@ -134,7 +134,7 @@ void angular_flow(const JetList &input, const ClusterTree &seq, float *&out) {
                 auto &b = rest[j];
                 double den = std::sqrt(a.modp2() * b.modp2());
                 double c = std::clamp(
-                    (a.x * b.x + a.y * b.y + a.z * b.z) / std::max(1.e-12, den), -1., 1.);
+                    (a.x * b.x + a.y * b.y + a.z * b.z) / std::max(kEps, den), -1., 1.);
                 double w = (i == j ? 1. : 2.) * (a.energy / mass) * (b.energy / mass);
                 double prev = 1., curr = c;
                 for (int h = 2; h <= 10; h++) {

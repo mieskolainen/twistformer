@@ -53,7 +53,7 @@ inline void project(const JetList &input,const Momentum &jet,float *&out) {
         for (int j=0;j<i;++j) {
             auto &b=nodes[j];
             const double gram=std::max(0.,simplices::dot(a.v,b.v));
-            const double chord=gram/std::max(1.e-14,a.v[0]*b.v[0]);
+            const double chord=gram/std::max(kEps,a.v[0]*b.v[0]);
             const int band=bin(chord,opening);
             edges[edge++]={static_cast<unsigned char>(band),static_cast<unsigned char>(bin(gram,invariant))};
             const double kernel=.055/(.055+chord);
@@ -66,7 +66,7 @@ inline void project(const JetList &input,const Momentum &jet,float *&out) {
     edge=0;
     for (int i=0;i<n;++i) {
         auto &a=nodes[i];
-        a.local_bin=bin(a.v[0]/std::max(1.e-12,a.local_energy),sharing);
+        a.local_bin=bin(a.v[0]/std::max(kEps,a.local_energy),sharing);
         for (int j=0;j<i;++j) {
             const auto &b=nodes[j];
             const auto e=edges[edge++];

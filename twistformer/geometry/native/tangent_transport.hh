@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include "numerics.hh"
 
 namespace geometry::transport {
 
@@ -30,20 +31,20 @@ inline void observables(int n,const std::array<Four,8> &v,const std::array<std::
     for (int i=0;i<n;++i) {
         axis[i]={v[i][1],v[i][2],v[i][3]};
         const double norm=std::sqrt(inner(axis[i],axis[i]));
-        if (norm<1.e-12) continue;
+        if (norm < kEps) continue;
         for (double &x:axis[i]) x/=norm;
         for (int s=0;s<3;++s) {
             const auto &f=flow[i][s];
             const Spatial q{f[1],f[2],f[3]};
             const double radial=inner(q,axis[i]);
-            for (int k=0;k<3;++k) section[s][i][k]=(q[k]-radial*axis[i][k])/std::max(1.e-12,f[0]);
+            for (int k=0;k<3;++k) section[s][i][k]=(q[k]-radial*axis[i][k])/std::max(kEps,f[0]);
         }
     }
     for (int i=0;i<n;++i) {
         for (int j=0;j<i;++j) {
             auto normal=cross(axis[i],axis[j]);
             const double sin_angle=std::sqrt(inner(normal,normal));
-            if (sin_angle<1.e-8) continue;
+            if (sin_angle < kEps) continue;
             for (double &x:normal) x/=sin_angle;
             const auto ti=cross(normal,axis[i]), tj=cross(normal,axis[j]);
             const double pull=(pair_mass[i][j]-fit[1])/fit[3];
@@ -68,7 +69,7 @@ inline void observables(int n,const std::array<Four,8> &v,const std::array<std::
                 const double det=sin_angle*inner(normal,axis[k]);
                 const double denominator=1.+inner(axis[i],axis[j])+inner(axis[j],axis[k])+inner(axis[k],axis[i]);
                 // Squared rotation induced by transport around the spherical triangle
-                const double half_sine2=det*det/std::max(1.e-18,det*det+denominator*denominator);
+                const double half_sine2=det*det/std::max(kEps,det*det+denominator*denominator);
                 const double weights3[]{v[i][0]*v[j][0]*v[k][0],1.};
                 for (int w=0;w<2;++w) {
                     float *f=out+48+6*w;

@@ -7,6 +7,7 @@ from math import isfinite
 import torch
 
 from twistformer.geometry.graph_polynomials import unit_phase
+from twistformer.geometry.numerics import EPS
 from .graph_inputs import ANGLE_UNIT_RAD, SHOWER_DEPTH_REGIONS, depth_indices, packed_hits
 
 
@@ -129,7 +130,7 @@ def energy_scaled_depth_rows(depth, event, energy, orders, count, *, shower_fram
         moments = moments.reshape(count, n_layers, *orders.shape[1:])
         charge = torch.stack([mass[:, lo:hi].sum(1) for lo, hi in regions], dim=1)
         phases = torch.stack([moments[:, lo:hi].sum(1) for lo, hi in regions], dim=1)
-        f1, f2, f3 = (phases / charge.clamp_min(1e-30)[..., None, None, None]).unbind(-1)
+        f1, f2, f3 = (phases / charge.clamp_min(EPS)[..., None, None, None]).unbind(-1)
         present = (charge > 0)[..., None, None]
         width = (1 - f1.abs().square()).clamp_min(0)
         width2 = width.square()

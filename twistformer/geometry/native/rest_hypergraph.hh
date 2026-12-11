@@ -43,7 +43,7 @@ inline void snapshot(const std::vector<Axis> &axes, const std::vector<int> &acti
     *out++ = std::sqrt(scale);
     for (int i = 0; i < 3; ++i) {
         const auto &a = *sorted[i];
-        const double energy = std::max(a.p.energy, 1.e-12);
+        const double energy = std::max(a.p.energy, kEps);
         for (double v : {energy/mass, a.p.m(), double(a.count), a.leading/energy, a.energy2/(energy*energy),
                          a.lab_pt/total_pt, std::sqrt(a.split), a.p.m()/energy}) *out++ = v;
     }
@@ -67,9 +67,9 @@ inline void snapshot(const std::vector<Axis> &axes, const std::vector<int> &acti
                     second = best;
                     best = chi2;
                     const double hi = std::max(pairs[i][k], pairs[j][k]), lo = std::min(pairs[i][k], pairs[j][k]);
-                    values = {chi2, 0., 0., m, w, hi, lo, (hi*hi-lo*lo)/std::max(1.e-12, m*m-w*w),
+                    values = {chi2, 0., 0., m, w, hi, lo, (hi*hi-lo*lo)/std::max(kEps, m*m-w*w),
                               parent.energy/mass, pair.energy/mass, b.p.m(), double(b.count),
-                              b.leading/std::max(1.e-12, b.p.energy), b.lab_pt/total_pt};
+                              b.leading/std::max(kEps, b.p.energy), b.lab_pt/total_pt};
                 } else {
                     second = std::min(second, chi2);
                 }

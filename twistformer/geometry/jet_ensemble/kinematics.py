@@ -8,6 +8,7 @@ from itertools import combinations
 import torch
 
 from ..jet_clustering import angles, angular_difference, distance2, mass, mass2, pt2
+from ..numerics import EPS, TINY
 
 
 def pt(p):
@@ -28,24 +29,24 @@ def signed_mass(p):
 
 def unit(v):
     """Normalize spatial directions"""
-    return v / v.norm(dim=-1, keepdim=True).clamp_min(1.0e-15)
+    return v / v.norm(dim=-1, keepdim=True).clamp_min(EPS)
 
 
 def cosine(p, q):
     """Measure the spatial opening angle cosine"""
     v, w = p[..., 1:], q[..., 1:]
-    return ((v * w).sum(-1) / (v.norm(dim=-1) * w.norm(dim=-1)).clamp_min(1.0e-15)).clamp(-1.0, 1.0)
+    return ((v * w).sum(-1) / (v.norm(dim=-1) * w.norm(dim=-1)).clamp_min(EPS)).clamp(-1.0, 1.0)
 
 
 def boost(p, reference, inverse=False):
     """Boost measured momenta into or out of the reference rest frame"""
-    m = mass(reference).clamp_min(1.0e-15)
+    m = mass(reference).clamp_min(EPS)
     e = reference[..., 0]
     vec = reference[..., 1:]
     projection = p[..., 1] * vec[..., 0] + p[..., 2] * vec[..., 1] + p[..., 3] * vec[..., 2]
     sign = 1.0 if inverse else -1.0
     energy = (sign * projection + e * p[..., 0]) / m
-    factor = (p[..., 0] + energy) / (e + m).clamp_min(1.0e-15)
+    factor = (p[..., 0] + energy) / (e + m).clamp_min(EPS)
     return torch.cat((energy.unsqueeze(-1), p[..., 1:] + sign * factor.unsqueeze(-1) * vec), -1)
 
 
@@ -135,7 +136,7 @@ class Sequence:
         scale = pt2(momentum)
         if algorithm == "ca":
             return torch.ones_like(scale)
-        return scale.clamp_min(1.0e-300).reciprocal() if algorithm == "antikt" else scale
+        return scale.clamp_min(TINY).reciprocal() if algorithm == "antikt" else scale
 
     @staticmethod
     def pair_cost(a, b, xy_a, xy_b, scale_a, scale_b, algorithm, radius):

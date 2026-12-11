@@ -1,0 +1,179 @@
+% Mathematical notation and shower observable definitions
+%
+% mikael.mieskolainen@cern.ch (2026)
+
+\input{sections/notation_diagrams}
+\bookmarksetup{startatroot}
+\clearpage\section{Mathematical notation and definitions}
+\firstreferencepage{coordinates}{Cell coordinates and depth}{Each retained cell $i$ has a position $\mathbf p_i$ in mm and an energy $E_i$ in GeV. Write $E=\sum_i E_i$ for the shower energy and $w_i=E_i/E$ for the cell's energy fraction. The following coordinates locate a cell across the shower and in depth.}
+\coordinateDiagram
+\subhead{Radial view}
+Let $(\theta_i,\phi_i)$ be the polar and azimuthal angles of the cell as seen from the interaction point. Measure both angles relative to the energy-weighted shower direction. Use a circular mean for $\phi$ so that deposits on either side of the azimuthal boundary stay close together. In units of $a=25$ mrad, the transverse coordinates are
+\[
+ \bar\theta=\sum_i w_i\theta_i,\qquad \bar\phi=\arg\sum_i w_i e^{i\phi_i},\qquad
+ (x_i,y_i)=\big(\theta_i-\bar\theta,\,\mathrm{wrap}(\phi_i-\bar\phi)\big)/a .
+\]
+Here $\mathrm{wrap}$ returns an angle in $[-\pi,\pi]$. Let $\rho_i$ be the distance from the beam axis and $\rho_0=\min_i\rho_i$. The radial depth bin $D_i$ is the distance from the innermost retained cell, rounded to the nearest 40~mm step and limited to bins 0--10,
+\[
+ D_i=\clip\!\left(\left\lfloor(\rho_i-\rho_0)/(40\,\mathrm{mm})+\tfrac12\right\rfloor,0,10\right).
+\]
+\subhead{Projective view}
+The line from the interaction point to the energy-weighted center $\mathbf c=\sum_iw_i\mathbf p_i$ defines the longitudinal direction $\mathbf n=\mathbf c/|\mathbf c|$. Unit vectors in the directions of increasing azimuth and polar angle are
+\[
+ \mathbf e_\phi=\frac{(-c_y,c_x,0)}{\sqrt{c_x^2+c_y^2}},\qquad
+ \mathbf e_\theta=\mathbf e_\phi\times\mathbf n .
+\]
+Write $\Delta\mathbf p_i=\mathbf p_i-\mathbf c$ for the displacement in mm. Seen from the interaction point, the cell has the following angular offsets from $\mathbf n$, in units of $a$,
+\[
+ x_i=\frac{\operatorname{atan2}(\Delta\mathbf p_i\cdot\mathbf e_\theta,\mathbf p_i\cdot\mathbf n)}{a},\qquad
+ y_i=\frac{\operatorname{atan2}(\Delta\mathbf p_i\cdot\mathbf e_\phi,\mathbf p_i\cdot\mathbf n)}{a}.
+\]
+The signed depth $z_i=\Delta\mathbf p_i\cdot\mathbf n/(50\,\mathrm{mm})$ is zero at the shower center. The corresponding bin is $D_i=\clip(\lfloor z_i+5.5\rfloor,0,10)$, so the center lies in bin 5.
+\subhead{Relative sampling rank}
+Order the cells by $\rho_i$. Start with shell $s_i=0$ and start a new shell whenever two successive radii differ by more than 0.5~mm. If the last shell has index $s_{\rm last}$, cell $i$ has rank
+\[
+ Q_i=\left\lfloor\frac{10s_i}{\max(s_{\rm last},1)}+\tfrac12\right\rfloor.
+\]
+A shower with three occupied shells has ranks 0, 5 and 10, regardless of the gaps between shells. A single shell has rank 0. In a depth band $[l,h)$, the lower edge is included and the upper edge is excluded.
+\subhead{Reading the observable definitions}
+The left-hand side \emph{Observable} identifies the scalar passed to XGBoost. The subscript $d$ specifies a projection. We use $[v]_+=\max(0,v)$ and $\clip(v,l,h)=\min(h,\max(l,v))$. Cell weights apply within a shower. Event weights apply to training and histograms. For \texttt{log\_sum\_energy}, the energy sum includes all cells passing selection before the 1,200-cell limit.
+\vfill\sourcecode{drivers/pi0gamma/reader.py, graphs/graph\_inputs.py, graphs/sampling\_rank\_graphs.py}
+
+\input{sections/cell_geometry}
+
+\referencepage{fourier}{Energy-scaled Fourier moments}{Project each cell onto a line in the $(\theta,\phi)$ plane. A Fourier moment measures how the deposits are distributed along that line at a chosen angular scale. Changing the projection measures the same shower along a different direction.}
+\fourierDiagram
+\subhead{From a cell position to a Fourier amplitude}
+Write $\boldsymbol\delta_i=(\theta_i-\bar\theta,\mathrm{wrap}(\phi_i-\bar\phi))$ in radians. The dot product $\hat{\mathbf d}\cdot\boldsymbol\delta_i$ is the signed angular offset along direction $d$. For a mass scale $m$ and measured shower energy $E$, both in GeV, define
+\[
+ \lambda=\sqrt{(m/E)^2+0.001^2}\ \mathrm{rad},\quad
+ \psi_i=\frac{\hat{\mathbf d}\cdot\boldsymbol\delta_i}{\lambda},\quad
+ F_n(d)=\sum_{i\in B}p_i e^{in\psi_i},\qquad n=1,2,3 .
+\]
+Here $p_i=a_i/\max(\sum_{j\in B}a_j,10^{-12})$, with $a_i=E_i$ or $\sqrt{E_i}$. Each depth band $B$ has its own weights. A required empty band gives zero. The phase changes by one radian over an angular distance $\lambda$ for $n=1$, and over $\lambda/n$ for harmonic $n$. Figure~\ref{fig:cell-geometry} illustrates the sum for two cells.
+\subhead{Directional widths}
+The four projection directions are $\theta$, $\phi$ and the diagonals $\hat{\mathbf d}_\pm=(1,\pm1)/\sqrt2$. In one direction the phase widths are $W=[1-|F_1|^2]_+$ and $W_2=1-|F_2|^2$. Cells at the same phase add coherently and give zero width. For two equal deposits separated by a projected angle $\Delta$, $W=\sin^2(\Delta/(2\lambda))$. At small separations $W\simeq\Delta^2/(4\lambda^2)$. The diagonal difference $|W_+-W_-|$ measures how much this width changes between the two diagonals.
+\subhead{Cell pairs and triplets}
+For a nonempty band write $z_i=e^{i\psi_i}$, a point on the unit circle. The width is a weighted sum over ordered cell pairs. The Fourier Gram determinant $G$ is a weighted sum over distinct cell triplets,
+\[
+ 1-|F_1|^2=\sum_{i,j}p_i p_j[1-\cos(\psi_i-\psi_j)],\qquad
+ G=\sum_{i<j<k}p_i p_j p_k\,|z_i-z_j|^2|z_j-z_k|^2|z_k-z_i|^2 .
+\]
+Each factor $|z_i-z_j|^2$ is a squared chord length. A triplet contributes only if its three phases are distinct. The implementation evaluates $U=F_2-F_1^2$ and $G=[W^2-|U|^2]_+$. The normalized determinant is $G/(W^2+10^{-5})$. Tkachov's jet discriminator also multiplies three pair factors, using physical opening angles between particles~\cite{jetcount,cflow}. Here the angles are differences of projected cell phases.
+\subhead{Correlations between harmonics and depth bands}
+Let $\varphi_n=\arg F_n$. The star denotes complex conjugation and $\Re$ takes the real part. Two correlations compare the phases of different harmonics,
+\[
+ C_{112}=\Re(F_1^2F_2^*)=|F_1|^2|F_2|\cos(2\varphi_1-\varphi_2),\qquad
+ C_{123}=\Re(F_1F_2F_3^*) .
+\]
+The second product has phase $\varphi_1+\varphi_2-\varphi_3$. A common shift of all cell positions cancels in both phase combinations. In the cell sum for $C_{112}$, the angle $\psi_i+\psi_j-2\psi_k$ compares cell $k$ with the midpoint of cells $i,j$. Indices may repeat.
+\par For two depth bands $A,B$, $|F_{1,A}-F_{1,B}|^2$ measures the squared distance between their amplitudes. Their alignment $\Re(F_{1,A}F_{1,B}^*)$ is the dot product of the two amplitude vectors. For the centered second harmonic the alignment is $\Re(U_AU_B^*)/(W_AW_B+10^{-4})$. These definitions also apply to overlapping bands.
+\vfill\sourcecode{drivers/pi0gamma/graphs/energy\_scaled\_graphs.py, sampling\_rank\_graphs.py}
+
+\referencepage{spectral}{Fourier moments in radial depth intervals}{Select a depth interval and project its deposits along eight lines in the transverse plane. The mean width measures the overall spread. Its variation with direction measures elongation.}
+\spectralDiagram
+\subhead{Depth and cell weights}
+Sum the shell energies in order of increasing radius (p.\,\pageref*{ref:coordinates}). Let $\rho_{99.5}$ be the smallest radius in the first shell where the sum reaches 99.5\% of the shower energy. The relative depth $t_i$ starts at zero and is limited to one,
+\[
+ t_i=\min\left(1,\frac{\rho_i-\rho_0}{\max(\rho_{99.5}-\rho_0,10\,\mathrm{mm})}\right).
+\]
+For a depth interval $[l,h]$, use $C(v)=\clip(v,0,1)$ and give each cell the weight
+\[
+ a_i=E_i\,C\!\left(\frac{t_i-l+0.04}{0.08}\right) C\!\left(\frac{h-t_i+0.04}{0.08}\right).
+\]
+The weight rises from zero to $E_i$ across $l\pm0.04$ and falls to zero across $h\pm0.04$. At either boundary it equals $E_i/2$. The energy fraction in the window is $\sum_i a_i/E$.
+\subhead{Eight projections}
+Take $\alpha_j=j\pi/8$ for $j=0,\ldots,7$, measured from the $\theta$ axis. In direction $\hat{\mathbf d}_j=(\cos\alpha_j,\sin\alpha_j)$ use the cell offsets and scale $\lambda$ from p.\,\pageref*{ref:fourier}. All directions use the same cell weights,
+\[
+ p_i=\frac{a_i}{\max(\sum_k a_k,10^{-12})},\qquad
+ F_n(j)=\sum_i p_i\exp\!\left(in\,\hat{\mathbf d}_j\cdot\boldsymbol\delta_i/\lambda\right).
+\]
+For each direction calculate the widths $W_{1,j},W_{2,j}$ or the correlations $C_{112,j},C_{123,j}$ defined on p.\,\pageref*{ref:fourier}. An empty window gives zero amplitude, unit directional widths and zero harmonic correlations.
+\subhead{Mean, range and angular harmonics}
+Let $X_j$ denote one of these four quantities. Its mean is $\bar X=\tfrac18\sum_j X_j$ and its range is $\max_j X_j-\min_j X_j$. The angular harmonics are
+\[
+ c_q=\tfrac18\sum_{j=0}^7 X_j e^{iq\alpha_j},\qquad q=2,4 .
+\]
+$\Re c_2$ compares directions near the polar and azimuthal axes. $\operatorname{Im}c_2$ compares directions near the two diagonals. The ranked entry specifies $\Re c_2$, $|\operatorname{Im}c_2|$, $|c_2|$ or $|c_4|$. For example, \hyperlink{rank1}{rank~1} uses $|\operatorname{Im}c_2|$ with $X_j=W_{1,j}$. Equal widths in all eight directions give zero for this observable.
+\vfill\sourcecode{drivers/pi0gamma/graphs/spectral\_depth\_graphs.py}
+
+\referencepage{harmonics}{Core moments and spatial Fourier amplitudes}{Fit a common transverse center to the shower. In each depth bin, moments about this center measure the spread and asymmetry of the deposits. Fourier amplitudes compare their angular patterns at a specified spatial frequency.}
+\coreDiagram
+\subhead{Position relative to the core}
+Use the radial or projective coordinates $\mathbf x_i=(x_i,y_i)$, in units of 25~mrad. Start at the energy-weighted center $\mathbf c$. For $s=1.6,0.6,0.35$ in turn, replace $\mathbf c$ by the mean cell position with weights $w_i(1+|\mathbf x_i-\mathbf c|^2/s^2)^{-2}$. Each step gives less weight to cells far from the current center. This weight follows from the robust loss $u^2/(1+u^2)$ with $u=|\mathbf x_i-\mathbf c|/s$~\cite{geman}.
+\par Subtract the fitted center from every position. Choose the sign of $x$ so that $\sum_i w_i x_i$ is positive when it is nonzero. If this dipole vanishes within numerical precision, groups of cells with the same weight, depth, $y$ and $|x|$ fix the sign.
+\subhead{Moments in a depth bin}
+Let $r_i^2=x_i^2+y_i^2$. Map the centered positions into the unit disk, so that distant cells have bounded coordinates. The moment of orders $p,q$ in bin $D$ is
+\[
+ (u_i,v_i)=\frac{(x_i,y_i)}{\sqrt{0.16+r_i^2}},\qquad
+ M_{pq,D}=\frac{\sum_{i\in D}a_i g_i\,u_i^p v_i^q}{\sum_{i\in D}a_i g_i}.
+\]
+Use $a_i=w_i$ or $\sqrt{w_i}$ as specified in the entry. The radial weight $g_i$ is 1 for the full bin, $(1+r_i^2/0.64)^{-2}$ for the core, and $(1+r_i^2/0.09)^{-2}$ for the inner core. A weight fraction uses $\sum_{i\in D}a_i g_i$ divided by $\sum_i a_i$ over the whole shower. An empty bin contributes zero.
+\subhead{Comparison of transverse shapes}
+With $g_i=1$ form the covariance matrix $C$ of $(u,v)$ in each bin. For example, $C_{uv}=M_{11}-M_{10}M_{01}$. The overlap $\mathrm{tr}(C_A C_B)$ is large when both bins have substantial spread along the same direction. It is zero if either bin is empty.
+\subhead{Spatial frequencies and angular bins}
+Use the centered, oriented positions $(x_i,y_i)$ before the map into the disk. A wave vector $\mathbf k$ sets the direction and wavelength. Its phase at cell $i$ is $k_x x_i+k_y y_i$, and the amplitude in bin $D$ is
+\[
+ H_D(\mathbf k)=\frac{\sum_{i\in D}a_i e^{i(k_x x_i+k_y y_i)}}{\sum_{i\in D}a_i}.
+\]
+Set $H_D=0$ for an empty bin. Correlations within a bin compare $\mathbf k$ and $2\mathbf k$. Correlations between bins use the same $\mathbf k$ at each depth.
+\par The angular-bin observables use a $7\times7$ grid centered on the core. Each returns the energy in one grid bin at one depth divided by $E$. The grid pitch is 5~mrad in the projective view and 2.5~mrad in the radial view.
+\vfill\sourcecode{drivers/pi0gamma/graphs/harmonic\_graphs.py, graph\_inputs.py}
+
+\referencepage{profiles}{Projected energy profiles}{Project the energy in a depth band onto the polar or azimuthal axis. The resulting profile gives the fraction of the band's energy as a function of angle. Its local maxima locate concentrations of energy along that axis.}
+\profileDiagram
+\subhead{Energy in angular bins}
+Use the radial angular offset $\delta=\theta_i-\bar\theta$ or $\mathrm{wrap}(\phi_i-\bar\phi)$ in radians. The grid has 65 bins with pitch 2.5~mrad and zero offset at bin 32. For each cell, find its position $b$ on this grid,
+\[
+ b=\clip(32+\delta/0.0025,0,64),\qquad l=\lfloor b\rfloor,\qquad f=b-l .
+\]
+Deposit $(1-f)E_i$ in bin $l$ and $fE_i$ in bin $\min(l+1,64)$. Divide each bin total by the energy in the depth band to obtain $p^{(0)}_j$. An empty band gives a zero profile.
+\subhead{Smoothing}
+Each pass averages a bin with its two neighbors, giving twice as much weight to the central bin,
+\[
+ p^{(s)}_j=\tfrac14\left(p^{(s-1)}_{j-1}+2p^{(s-1)}_j+p^{(s-1)}_{j+1}\right).
+\]
+Values outside the grid are zero. After smoothing, the bins still use the original band energy as their denominator, so their sum can fall below one at the edges.
+\subhead{Peak height, prominence and separation}
+A peak is a local maximum of the smoothed profile. Its height is the energy fraction in that bin. Select the highest peak at $j_1$, then the highest positive local maximum at least two bins away at $j_2$. Its prominence is its height above the lowest bin between the two peaks. Its separation from the first peak is $2.5\,|j_2-j_1|$ mrad. If there is no second peak, its height, prominence and separation are zero.
+\par A flat maximum can contain several bins. Select the first bin in a tie, repeat with the bin order reversed and average the two values of the observable. The mean separation can therefore be a multiple of 1.25~mrad.
+\subhead{Comparison of two depths}
+For unsmoothed profiles $p_j,q_j$, the cumulative difference $\Delta_j=\sum_{k\le j}(p_k-q_k)$ compares the energy fractions up to the same angle. The distance $\sum_j|\Delta_j|$ is the mean number of bin spacings through which energy must move to match the profiles. Bin-by-bin comparisons use the stated number of smoothing passes. A comparison gives zero if either depth bin is empty.
+\vfill\sourcecode{drivers/pi0gamma/graphs/profile\_graphs.py}
+
+\referencepage{axes}{Two fitted shower centers}{Fit two positions in the transverse plane using all retained cells. The first center follows a concentration of energy. The second gives more weight to energy poorly described by the first. Their separation and the energy assigned to each are shower observables.}
+\centersDiagram
+\subhead{Choosing the centers}
+Use projective coordinates centered on the shower core as on p.\,\pageref*{ref:harmonics}, with successive radii $2,0.8,0.4$. A trial center $\mathbf c$ at distance $|\mathbf x_i-\mathbf c|$ from cell $i$ gives the response
+\[
+ K_s(\mathbf x_i,\mathbf c)=\left(1+|\mathbf x_i-\mathbf c|^2/s^2\right)^{-2}.
+\]
+The aperture $s$ sets the angular range. The response is one at the center and $1/4$ at distance $s$. Candidates are the positions of up to 24 cells with the largest $E_i$ and up to 24 with the largest $w_i|\mathbf x_i|^2/(s^2+|\mathbf x_i|^2)$. Choose $\mathbf c_1$ to maximize $\sum_iw_i K_s(\mathbf x_i,\mathbf c_1)$. For $\mathbf c_2$, replace $w_i$ by $w_i[1-K_s(\mathbf x_i,\mathbf c_1)]$ in the same sum over cells.
+\subhead{Sharing each cell's energy}
+Write $K_{ai}=K_s(\mathbf x_i,\mathbf c_a)$ for center $a=1,2$. The fraction of cell $i$ assigned to center 2 is $h_i=K_{2i}/\max(K_{1i}+K_{2i},10^{-12})$. Update each center once. Take the mean cell position with weights $w_i K_{1i}(1-h_i)$ for center 1 and $w_i K_{2i}h_i$ for center 2. Keep the original center if its total update weight is at most $10^{-12}$. Recalculate the distances $d_{ai}=|\mathbf x_i-\mathbf c_a|$, responses and shares using the final positions.
+\subhead{Separation, mass and overlap}
+The angular separation is $\Delta\alpha=0.025\,|\mathbf c_2-\mathbf c_1|$ rad. In a band $B$, write $\langle g\rangle_B=\sum_{i\in B}w_i g_i/\sum_{i\in B}w_i$. The energy fraction assigned to center 2 in that band is $f=\langle h\rangle_B$. For the whole shower use $f=\sum_i w_i h_i$. A normalized band observable is zero for an empty band.
+\par For two massless particles of total energy $E$, energy fractions $f,1-f$ and opening angle $\alpha$, $m^2=2E^2f(1-f)(1-\cos\alpha)$. The shower mass estimate uses the small-angle expression $E\,\Delta\alpha\sqrt{f(1-f)}$ with the measured shower energy.
+\par The product $K_{1i}K_{2i}$ selects cells close to both centers. The factor $K_{2i}(1-K_{1i})$ selects cells close to center 2 with little response at center 1. A third response can be evaluated at the midpoint of the two centers. Entries with square-root weights use $\sqrt{w_i}/\sum_j\sqrt{w_j}$ over the indicated cells.
+\vfill\sourcecode{drivers/pi0gamma/graphs/axis\_graphs.py}
+
+\referencepage{transport}{Transverse moments relative to the fitted shower axis}{Fit a straight line through the shower core. At each cell depth, measure the transverse displacement from the line. The distribution of these displacements gives the shower width, asymmetry and direction of elongation.}
+\axisMomentsDiagram
+\subhead{Shower-axis fit}
+Write $\mathbf x_i=(x_i,y_i)$ for the transverse position and $z_i$ for the depth in the entry's coordinate system. The line $\mathbf x_{\rm axis}(z)=\mathbf c+\mathbf b z$ has intercept $\mathbf c$ and slope $\mathbf b$. Start with $\mathbf c=\sum_iw_i\mathbf x_i$ and $\mathbf b=0$. Refit the line twice, with $s=1.2$ and then $s=0.5$. For each fit use weights proportional to $E_i(1+|\mathbf x_i-\mathbf x_{\rm axis}(z_i)|^2/s^2)^{-2}$.
+\par With these weights, $\mathbf b=\mathrm{Cov}(z,\mathbf x)/\max(\mathrm{Var}(z),10^{-12})$ and $\mathbf c=\langle\mathbf x\rangle-\mathbf b\langle z\rangle$. The final displacement is $\mathbf r_i=\mathbf x_i-\mathbf x_{\rm axis}(z_i)$.
+\subhead{Moments along one direction}
+Express the aperture radius $R$ in units of 25~mrad. A fixed aperture of 40~mrad, for example, has $R=1.6$. For the energy-dependent aperture use $R=\sqrt{0.1^2+[0.24/(0.025E)]^2}$ with $E$ in GeV. In the chosen depth band, normalize $q_i\propto E_i(1+|\mathbf r_i|^2/R^2)^{-3}$ to sum to one. Before normalization a cell at distance $R$ contributes one eighth of its energy.
+\par Project the displacement along $\hat{\mathbf d}$ to get $s_i=\hat{\mathbf d}\cdot\mathbf r_i$. With $\bar s=\sum_i q_i s_i$, the central moments are
+\[
+ \mu_n=\sum_i q_i(s_i-\bar s)^n,\qquad V=\max(\mu_2,0.0004),\qquad
+ S^2=\mu_3^2/V^3,\qquad K=\max(0,\mu_4/V^2).
+\]
+The projected variance is $[\mu_2]_+$. The lower bound in $V$ keeps the standardized moments finite for narrow deposits. Squared skewness $S^2$ measures asymmetry in either direction. Excess kurtosis is $K-3$. The bimodality coefficient is $(1+S^2)/\max(K,1)$.
+\subhead{Ellipticity and orientation}
+Let $v_x,v_y,v_+,v_-$ be the variances along $\theta$, $\phi$ and the two diagonals. Their differences measure two components of elongation,
+\[
+ L=\max(v_x+v_y,0.0004),\qquad A_x=(v_x-v_y)/L,\qquad A_y=(v_+-v_-)/L .
+\]
+Ellipticity is $\sqrt{A_x^2+A_y^2}$. For two depth bands the dot product of their $(A_x,A_y)$ vectors is positive for parallel elongations and negative for perpendicular elongations. The tilt observable compares this orientation with the fitted slope $(b_x,b_y)$ using $[A_x(b_x^2-b_y^2)+2A_y b_x b_y]/\max(|\mathbf b|^2,10^{-12})$. A required empty band gives zero.
+\vfill\sourcecode{drivers/pi0gamma/graphs/transport\_graphs.py}

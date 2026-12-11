@@ -3,6 +3,7 @@
 # mikael.mieskolainen@cern.ch (2026)
 
 import torch
+from ..numerics import EPS, TINY
 from .kinematics import angles, boost, pt2, displacement, dot, dr, mass, mass2, packed, pt
 
 
@@ -28,7 +29,7 @@ def _split(seq, rows):
     p, h, s = (v[i] for i in ids[:3])
     angle = dr(h, s)
     rel = pt(s) * angle
-    z = pt(s) / (pt(h) + pt(s)).clamp_min(1.0e-10)
+    z = pt(s) / (pt(h) + pt(s)).clamp_min(EPS)
     count = v.new_tensor([len(seq.members.get(i, [])) for i in range(len(v))])
     where = torch.zeros(len(v), dtype=torch.long, device=v.device)
     where[ids[0]] = torch.arange(len(p), device=v.device)
@@ -39,7 +40,7 @@ def shower(event):
     """Measure 32 ranked splittings for each clustering metric"""
     root = event.root
     out = root.new_zeros((2, 32, 52))
-    rpt, mt = pt(root).clamp_min(1.0e-8), mass(root).clamp_min(0.001)
+    rpt, mt = pt(root).clamp_min(EPS), mass(root).clamp_min(0.001)
     for mode, seq in enumerate((event.ca, event.kt)):
         rows = branch_ids(seq)
         if not rows:
@@ -103,7 +104,7 @@ def shower(event):
             vals = [mass(h + q), mass(s + q), dr(s, q) - dr(h, q)]
             if start == 43:
                 line = displacement(p, q)
-                vals.append((delta * line).sum(1) / (d * dr(p, q)).clamp_min(1.0e-10))
+                vals.append((delta * line).sum(1) / (d * dr(p, q)).clamp_min(EPS))
             f[:, start : start + len(vals)] = torch.where((relative >= 0)[:, None], torch.stack(vals, 1), 0)
         f[:, 50] = rel / f[:, 13].clamp_min(0.01)
         f[:, 51] = d / f[:, 15].clamp_min(0.005)
@@ -119,7 +120,7 @@ def objects(event, family):
     seq = event.ca if family else event.kt
     particles = event.p
     root = event.kt.axes(1)[0]
-    rpt, mt = pt(root).clamp_min(1.0e-12), mass(root).clamp_min(0.001)
+    rpt, mt = pt(root).clamp_min(EPS), mass(root).clamp_min(0.001)
     if family:
         rows = branch_ids(seq)
         if not rows:
@@ -155,7 +156,7 @@ def objects(event, family):
     f[:, 9 : 9 + len(axes)] = ds
     f[:, 12 : 12 + len(axes)] = pt(axes) / rpt
     f[:, 15:21] = torch.stack(
-        (nearest, pt(p) / pt(a).clamp_min(1.0e-12), mass(a), displacement(root, a)[:, 0], dr(a, p), mass(p + a)), 1
+        (nearest, pt(p) / pt(a).clamp_min(EPS), mass(a), displacement(root, a)[:, 0], dr(a, p), mass(p + a)), 1
     )
     if len(axes) == 3:
         b, c = axes[(nearest + 1) % 3], axes[(nearest + 2) % 3]
@@ -166,8 +167,8 @@ def objects(event, family):
                 mass(b + c),
                 mass(b + p),
                 mass(c + p),
-                (offset * displacement(a, b)).sum(1) / d1.clamp_min(1.0e-10),
-                (offset * displacement(a, c)).sum(1) / d2.clamp_min(1.0e-10),
+                (offset * displacement(a, b)).sum(1) / d1.clamp_min(EPS),
+                (offset * displacement(a, c)).sum(1) / d2.clamp_min(EPS),
                 d1,
                 d2,
             ),
@@ -200,7 +201,7 @@ def objects(event, family):
                 torch.where(valid, z[pi], 0),
                 depth,
                 soft,
-                torch.where(valid, pt(p) / pt(seq.vectors[par]).clamp_min(1.0e-15), 1),
+                torch.where(valid, pt(p) / pt(seq.vectors[par]).clamp_min(EPS), 1),
             ),
             1,
         )
@@ -266,7 +267,7 @@ def particle_cascade(event):
             continue
         if frame:
             q = boost(p, root)
-            points = q[:, 1:] / (pt2(q) + q[:, 3].square()).sqrt().clamp_min(1.0e-15)[:, None]
+            points = q[:, 1:] / (pt2(q) + q[:, 3].square()).sqrt().clamp_min(EPS)[:, None]
             w = q[:, 0].clamp_min(0.0)
         else:
             transverse = pt2(p)
@@ -274,19 +275,19 @@ def particle_cascade(event):
             # Evaluate the rapidity logarithm after the squared energy ratio
             def rapidity(v):
                 ratio = (pt2(v) + mass2(v).clamp_min(0.0)) / (v[..., 0] + v[..., 3].abs()).square().clamp_min(
-                    1.0e-300
+                    TINY
                 )
-                return torch.where(v[..., 3] > 0.0, -0.5, 0.5) * ratio.clamp_min(1.0e-300).log()
+                return torch.where(v[..., 3] > 0.0, -0.5, 0.5) * ratio.clamp_min(TINY).log()
 
             offset = torch.stack((rapidity(p) - rapidity(root), displacement(root, p)[:, 1]), 1)
-            points = offset / (mass(root) / pt(root).clamp_min(1.0e-12)).clamp_min(0.075)
+            points = offset / (mass(root) / pt(root).clamp_min(EPS)).clamp_min(0.075)
             w = transverse.sqrt()
-        w = w / w.cumsum(0)[-1].clamp_min(1.0e-15)
+        w = w / w.cumsum(0)[-1].clamp_min(EPS)
         d2 = (points[:, None] - points).square().sum(2)
         for k, r in enumerate((0.18, 0.5, 1.0, 2.0)):
             kernel = w * (1 - d2 / r**2).clamp_min(0)
             first = kernel.cumsum(1)[:, -1]
-            norm = first.clamp_min(1.0e-16)
+            norm = first.clamp_min(EPS)
             q = kernel / norm[:, None]
             second = (kernel * first).cumsum(1)[:, -1]
             mean = second / norm
@@ -307,7 +308,7 @@ def particle_cascade(event):
                     path,
                     (fork - mean.square()).clamp_min(0),
                     2 * trace.clamp_min(0),
-                    torch.where(trace > 1.0e-12, (trace2 / trace.square()).clamp(0, 1), 0),
+                    torch.where(trace > EPS, (trace2 / trace.square()).clamp(0, 1), 0),
                 ),
                 1,
             )
@@ -346,6 +347,6 @@ def pool(event, dictionaries):
                     s.square().mean(),
                     s.max(),
                     s.min(),
-                    (s * w[take]).sum() / w[take].sum().clamp_min(1.0e-10),
+                    (s * w[take]).sum() / w[take].sum().clamp_min(EPS),
                 )
     return result.flatten()

@@ -471,7 +471,8 @@ def test_ema_inference_selection_and_fresh_process(tmp_path, ema_eval):
     subprocess.run(
         [
             sys.executable,
-            "scripts/predict.py",
+            "-m",
+            "twistformer.cli.predict",
             "--checkpoint",
             str(checkpoint),
             "--output",

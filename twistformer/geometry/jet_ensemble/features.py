@@ -8,6 +8,7 @@ import torch
 from torch.nn.functional import pad
 
 from ..lund_graphs import jet_rows, MassHypothesis
+from ..numerics import EPS
 from . import branches, decays, density, histories, spectra
 from .kinematics import Event, pt
 
@@ -23,7 +24,7 @@ def overlap(event):
         labels.append(label)
     return torch.stack(
         [weight.new_zeros(16).scatter_add_(0, 4 * a + b, weight) for a, b in combinations(labels, 2)]
-    ).reshape(6, 4, 4) / weight.sum().clamp_min(1.0e-12)
+    ).reshape(6, 4, 4) / weight.sum().clamp_min(EPS)
 
 
 MEASUREMENTS = dict(

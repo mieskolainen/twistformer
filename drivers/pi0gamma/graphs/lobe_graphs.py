@@ -7,6 +7,7 @@ from torch.nn.utils.rnn import pad_sequence
 
 from twistformer.geometry.angular import angular_distance_squared, transported_moment_edges
 from twistformer.geometry.graph_polynomials import point_tensor
+from twistformer.geometry.numerics import EPS
 from .graph_inputs import ANGLE_UNIT_RAD
 from .spectral_depth_graphs import normalized_depth
 
@@ -60,7 +61,7 @@ def longitudinal_coherence(energy):
     """
     front, middle, back = energy.unbind(-1)
     edges = front * middle + front * back + middle * back
-    return edges / energy.square().sum(-1).clamp_min(1e-24)
+    return edges / energy.square().sum(-1).clamp_min(EPS)
 
 
 def transport_descriptors(centers, narrow_centers, covariance, support):
@@ -141,34 +142,34 @@ def lobe_graph_rows(showers, device="cpu", *, include_lobes=True, include_transp
         cores = torch.stack((first_basis, second_basis), dim=1)
         band_support = cores @ marks
         band_centers = (cores @ position_marks).reshape(len(hits), 2, len(DEPTH_NAMES), 2)
-        band_centers = band_centers / band_support.clamp_min(1e-24)[..., None]
+        band_centers = band_centers / band_support.clamp_min(EPS)[..., None]
         if include_transport:
             narrow = cores.square()
             narrow_centers = (narrow @ position_marks).reshape_as(band_centers)
-            narrow_centers = narrow_centers / (narrow @ marks).clamp_min(1e-24)[..., None]
+            narrow_centers = narrow_centers / (narrow @ marks).clamp_min(EPS)[..., None]
             second_moment = (cores @ product_marks).reshape(*band_centers.shape, 2)
-            covariance = second_moment / band_support.clamp_min(1e-24)[..., None, None]
+            covariance = second_moment / band_support.clamp_min(EPS)[..., None, None]
             covariance = covariance - band_centers[..., :, None] * band_centers[..., None, :]
             transport_fields.append(transport_descriptors(band_centers, narrow_centers, covariance, band_support))
         if not include_lobes:
             continue
         core_fraction = band_support.sum(-1)
-        centers = (band_centers * band_support[..., None]).sum(2) / core_fraction.clamp_min(1e-24)[..., None]
+        centers = (band_centers * band_support[..., None]).sum(2) / core_fraction.clamp_min(EPS)[..., None]
         drift = ((band_centers - centers[:, :, None]).square().sum(-1) * band_support).sum(-1)
-        drift = (drift / core_fraction.clamp_min(1e-24)).sqrt() * ANGLE_UNIT_RAD
+        drift = (drift / core_fraction.clamp_min(EPS)).sqrt() * ANGLE_UNIT_RAD
         first_fraction, second_fraction = core_fraction.unbind(1)
         active = second_fraction > 0
         opening = (centers[:, 0] - centers[:, 1]).norm(dim=-1) * ANGLE_UNIT_RAD * active
-        share = second_basis / (first_basis + second_basis).clamp_min(1e-24)
+        share = second_basis / (first_basis + second_basis).clamp_min(EPS)
         assigned = (weight * share).sum(1)
-        profile = band_support / core_fraction.clamp_min(1e-24)[..., None]
+        profile = band_support / core_fraction.clamp_min(EPS)[..., None]
         overlap = (profile[:, 0] * profile[:, 1]).sqrt().sum(1)
         fields.append(torch.stack((opening, total * opening * (first_fraction * second_fraction).sqrt(),
                                    total * opening * (assigned * (1 - assigned)).clamp_min(0).sqrt(), assigned,
                                    overlap, drift[:, 0], drift[:, 1], coherence[indices, second] * active), dim=1))
         band_opening = (band_centers[:, 0] - band_centers[:, 1]).norm(dim=-1) * ANGLE_UNIT_RAD
         band_opening = band_opening * (band_support > 0).all(1)
-        fractions = band_support / band_energy.clamp_min(1e-24)[:, None]
-        shares = (share[..., None] * marks).sum(1) / band_energy.clamp_min(1e-24)
+        fractions = band_support / band_energy.clamp_min(EPS)[:, None]
+        shares = (share[..., None] * marks).sum(1) / band_energy.clamp_min(EPS)
         fields.append(torch.stack((band_opening, fractions[:, 0], fractions[:, 1], shares), dim=-1).flatten(1))
     return torch.cat(fields + transport_fields, dim=1).float()

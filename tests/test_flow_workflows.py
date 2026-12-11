@@ -3,6 +3,7 @@
 # mikael.mieskolainen@cern.ch (2026)
 
 from dataclasses import replace
+import importlib.util
 from pathlib import Path
 import json
 import math
@@ -128,9 +129,13 @@ def test_flow_presets_build_without_external_data():
     """
     Resolve all flow presets without reading production datasets
     """
+    has_pyg = importlib.util.find_spec("torch_geometric") is not None
     files = list(Path("configs/flow").glob("*.yml")) + [Path("configs/tau3_regression/flow.yml")]
     for file in files:
-        experiment = build_experiment(load_config(file))
+        cfg = load_config(file)
+        if cfg.flow.condition == "graph" and not has_pyg:
+            continue
+        experiment = build_experiment(cfg)
         assert experiment.task.spec.name.startswith("flow_")
 
 

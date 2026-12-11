@@ -6,6 +6,7 @@ from itertools import combinations
 
 import torch
 
+from ..numerics import EPS
 from .kinematics import (
     Sequence,
     angles,
@@ -53,7 +54,7 @@ def _decay(p, root):
                     continue
                 a = axes[i]
                 members = seq.members[ids[i]]
-                fractions = rest[members, 0] / a[0].clamp_min(1.0e-12)
+                fractions = rest[members, 0] / a[0].clamp_min(EPS)
                 d = 1.0 - cos[members, i]
                 out.extend(
                     (
@@ -166,12 +167,12 @@ def candidate(event):
                 dr(w, b),
                 dr(b, a),
                 dr(b, c),
-                pt(a) / pt(w).clamp_min(1.0e-9),
+                pt(a) / pt(w).clamp_min(EPS),
                 mass(root),
                 angles(root)[0].abs(),
                 len(p),
                 len(groups[k]),
-                (dot(a, b) - dot(c, b)).abs() / dot(w, b).clamp_min(1.0e-9),
+                (dot(a, b) - dot(c, b)).abs() / dot(w, b).clamp_min(EPS),
                 (mw - 80.4).abs(),
                 (mt - 172.5).abs(),
                 (mw / mt - 80.4 / 172.5).abs(),
@@ -179,7 +180,7 @@ def candidate(event):
             for g in (k, i, j):
                 axis = axes[g]
                 parts = p[groups[g]]
-                z = pt(parts) / pt(parts).sum().clamp_min(1.0e-9)
+                z = pt(parts) / pt(parts).sum().clamp_min(EPS)
                 dy = displacement(axis, parts)
                 d = dy.norm(dim=1)
                 fields.extend((z.square().sum(), z.sqrt().sum(), (z * d).sum(), (z * d.square()).sum(), z.max()))
@@ -190,7 +191,7 @@ def candidate(event):
                 )
             for left, right, third in ((a, c, b), (c, b, a), (b, a, c)):
                 line = displacement(left, right)
-                denom = line.square().sum().clamp_min(1.0e-8)
+                denom = line.square().sum().clamp_min(EPS)
                 delta = displacement(left, p)
                 along = (delta @ line) / denom
                 height = (delta[:, 0] * line[1] - delta[:, 1] * line[0]).abs() / denom
@@ -221,7 +222,7 @@ def antenna(event):
     output = p.new_zeros((4, 2, 62))
     for mode, groups in enumerate(event.groups):
         axes = torch.stack([p[g].sum(0) for g in groups])
-        if pt(axes).min() < 1.0e-8:
+        if pt(axes).min() < EPS:
             continue
         hard, directions = unit(axes[:, 1:]), unit(p[:, 1:])
         sep = (1 - hard @ hard.T).clamp_min(0.0)
@@ -235,7 +236,7 @@ def antenna(event):
         z, near, d, soft, v = z[keep], near[keep], ds[keep], soft[keep], directions[keep]
 
         def ratio(x, y):
-            return (x.clamp_min(1.0e-12) / y.clamp_min(1.0e-12)).log().clamp(-6.0, 6.0)
+            return (x.clamp_min(EPS) / y.clamp_min(EPS)).log().clamp(-6.0, 6.0)
 
         f = p.new_zeros((3, 62))
         for b in range(3):

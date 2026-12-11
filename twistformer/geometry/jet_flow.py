@@ -8,6 +8,7 @@ import torch
 
 from .jet_clustering import angles, angular_difference, distance2, mass, mass2, pt2
 from .jet_history import axis_fields
+from .numerics import EPS, TINY
 
 
 SUBJET_COMBINATIONS = {n: torch.tensor(list(combinations(range(12), n))) for n in range(2, 6)}
@@ -37,9 +38,10 @@ def energy_correlations(axes, scalar_pt):
         e2, e3, e4, e5 = [(w * product.pow(beta)).sum(1) for w, product, _ in by_order]
         m3, m4, m5 = [(w * shortest.pow(beta)).sum(1) for w, _, shortest in by_order[1:]]
         path = (by_order[2][0] * by_order[2][2].pow(2 * beta)).sum(1)
-        result.extend((e2, e3, e4, e5, m3, m4, m5, path, e3 / e2.pow(3).clamp_min(1.e-15),
-                       e4 * e2 / e3.square().clamp_min(1.e-15), e5 * e3 / e4.square().clamp_min(1.e-15),
-                       m4 / m3.clamp_min(1.e-14), m5 / m4.clamp_min(1.e-14)))
+        result.extend((e2, e3, e4, e5, m3, m4, m5, path, e3 / e2.pow(3).clamp_min(EPS),
+                       torch.where(e3.square() > 0, e4 * e2 / e3.square().clamp_min(TINY), 0.),
+                       torch.where(e4.square() > 0, e5 * e3 / e4.square().clamp_min(TINY), 0.),
+                       m4 / m3.clamp_min(EPS), m5 / m4.clamp_min(EPS)))
     return torch.stack(result, 1)
 
 
@@ -53,14 +55,14 @@ def rest_moments(axes, root):
     Returns:
         rows:  Rest-frame angular and energy observables
     """
-    m = mass(root).clamp_min(1.e-12)
+    m = mass(root).clamp_min(EPS)
     direction = root[:, None, 1:]
     projection = (axes[:, :, 1:] * direction).sum(2)
     energy = (root[:, 0:1] * axes[:, :, 0] - projection) / m[:, None]
-    factor = (projection / (root[:, 0:1] + m[:, None]).clamp_min(1.e-12) - axes[:, :, 0]) / m[:, None]
+    factor = (projection / (root[:, 0:1] + m[:, None]).clamp_min(EPS) - axes[:, :, 0]) / m[:, None]
     vector = axes[:, :, 1:] + factor[:, :, None] * direction
     norm = vector.norm(dim=2)
-    cosine = ((vector @ vector.transpose(1, 2)) / (norm[:, :, None] * norm[:, None, :]).clamp_min(1.e-12)).clamp(-1., 1.)
+    cosine = ((vector @ vector.transpose(1, 2)) / (norm[:, :, None] * norm[:, None, :]).clamp_min(EPS)).clamp(-1., 1.)
     share = energy / m[:, None].clamp_min(.001)
     weights = share[:, :, None] * share[:, None, :]
     prev, curr = torch.ones_like(cosine), cosine
@@ -85,7 +87,7 @@ def flow_rows(p, valid, tree):
     """
     root = tree.axes[1][:, 0]
     pt = pt2(p).sqrt()
-    scalar_pt = pt.sum(1).clamp_min(1.e-300)
+    scalar_pt = pt.sum(1).clamp_min(TINY)
     z = pt / scalar_pt[:, None]
     result = [torch.stack((angles(root)[:, 0].abs(), pt2(root).sqrt(), mass(root).clamp_min(.001), valid.sum(1)), 1)]
     for cut in (.5, 1., 2., 4., 8., 16.):
@@ -114,7 +116,7 @@ def flow_rows(p, valid, tree):
         result.append(rest_moments(tree.axes[n], root))
     axes, member, active, delta, radius = axis_fields(p, tree, 3, valid)
     share = pt[:, None] * member
-    share = share / share.sum(2, keepdim=True).clamp_min(1.e-300)
+    share = share / share.sum(2, keepdim=True).clamp_min(TINY)
     fields = []
     for weight in (share, member):
         for cut in (.025, .05, .075, .1, .15, .25):

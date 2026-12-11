@@ -9,6 +9,7 @@
 #include <limits>
 #include <numeric>
 #include <vector>
+#include "numerics.hh"
 
 namespace geometry {
 
@@ -39,9 +40,9 @@ struct Momentum {
             rapidity = std::copysign(1.e5 + std::abs(z), z);
         } else {
             const double scale = energy + std::abs(z);
-            const double mt2 = std::max(1.e-300, transverse2 + std::max(0., m2()));
-            rapidity = mt2 == 1.e-300 ? .5*std::log(mt2) - std::log(scale)
-                                      : .5*std::log(mt2 / (scale * scale));
+            const double mt2 = std::max(kTiny, transverse2 + std::max(0., m2()));
+            rapidity = mt2 == kTiny ? .5*std::log(mt2) - std::log(scale)
+                                    : .5*std::log(mt2 / (scale * scale));
             if (z > 0.) rapidity = -rapidity;
         }
     }

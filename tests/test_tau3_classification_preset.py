@@ -61,8 +61,12 @@ def test_tau3_preset_optimizer_groups_and_runtime(monkeypatch):
             )
             assert group["weight_decay"] == (0 if excluded else 0.01)
     configure_precision(cfg.training)
-    assert torch.backends.cuda.matmul.fp32_precision == "tf32"
-    assert torch.backends.cudnn.conv.fp32_precision == "tf32"
+    if hasattr(torch.backends.cuda.matmul, "fp32_precision"):
+        assert torch.backends.cuda.matmul.fp32_precision == "tf32"
+        assert torch.backends.cudnn.conv.fp32_precision == "tf32"
+    else:
+        assert torch.backends.cuda.matmul.allow_tf32 is True
+        assert torch.backends.cudnn.allow_tf32 is True
     configure_precision(replace(cfg.training, tf32=False))
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     loader = make_loader([], cfg.training, train=False)
